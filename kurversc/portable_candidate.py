@@ -12,9 +12,9 @@ from contextlib import contextmanager
 from dataclasses import asdict
 import numpy as np
 import pandas as pd
+from graphreduce import request_propagation as fast_propagation
 from . import (
     fast,
-    fast_propagation,
     secondary_transfer as st,
     frozen_base,
     learners,
@@ -128,8 +128,18 @@ def confirm(src, v, ref, pred):
 
 
 class Trial:
-    def __init__(self, context, base, out, *, learner=None, history_dir=None):
+    def __init__(
+        self,
+        context,
+        base,
+        out,
+        *,
+        learner=None,
+        history_dir=None,
+        generate_history=None,
+    ):
         self.history_dir = history_dir
+        self.generate_history = generate_history
         self.src = src = task_source.ContextTaskSource(context)
         self.t = t = src.task
         self.keys = [t.entity_col, t.time_col]
@@ -306,6 +316,13 @@ class Trial:
         with self.graph(stage, columns=cols, history=support) as g:
             x, tr, q = g.materialize()
             self.align(q, stage)
+            if (
+                inner
+                and recipe.regularized
+                and self.generate_history
+                and g.available == len(tr)
+            ):
+                self.sampling_inputs = (x, tr, q, recipe)
             if not inner and recipe.regularized and self.history_dir is not None:
                 from . import history_evidence, sampled_history
 
@@ -391,6 +408,11 @@ class Trial:
                         self.plan.update(
                             accepted=False, reason="replication inconclusive"
                         )
+        if self.generate_history:
+            from .history_generation import generate
+
+            generate(self, self.history_dir, **self.generate_history)
+            self.sampling_inputs = None
         print("decision", self.plan["method"], self.plan["reason"], flush=True)
         save(self.out / "decision.json", self.plan)
         gc.collect()
@@ -411,10 +433,17 @@ class Trial:
         return self.plan
 
 
-def run(context, base, out, *, learner=None, history_dir=None):
+def run(context, base, out, *, learner=None, history_dir=None, generate_history=None):
     started = time.monotonic()
     out.mkdir(exist_ok=False, parents=True)
-    trial = Trial(context, base, out, learner=learner, history_dir=history_dir)
+    trial = Trial(
+        context,
+        base,
+        out,
+        learner=learner,
+        history_dir=history_dir,
+        generate_history=generate_history,
+    )
     print("candidate", trial.plan["method"], flush=True)
     decision = trial.run()
     receipt = dict(

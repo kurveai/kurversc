@@ -5,7 +5,7 @@
 [Workflow PDF](output/pdf/kurversc-execution-and-architecture.pdf) · [0.3.0 run guide](docs/kurversc-0.3.0/README.md) · [Task scores](#per-task-comparison) · [Runtime and RAM chart](#measured-resources)
 
 **KurveRSC 0.3.0** improved on 0.2.0 on **16 of 21 tasks** in the December 20
-local run. The workers took **2 h 6 min 24 s** in total on a Mac with four
+local run with precomputed historical forecasts. The workers took **2 h 6 min 24 s** in total on a Mac with four
 CPU threads per task. The highest sampled worker RSS was **20.24 GiB**.
 
 KurveRSC is an integrated relational representation and model-selection
@@ -81,7 +81,9 @@ fit when the same learner improves across earlier periods. The worker writes
 predictions before a separate evaluator sees the test labels.
 
 The [run guide](docs/kurversc-0.3.0/README.md) explains the GraphReduce source
-dependency and the historical forecasts used in this benchmark.
+dependency. Use `--auto-history` with `--portable-challengers` to build
+[historical comparisons](kurversc/history_generation.py) directly from a masked
+context. The worker records the periods, decisions and additional runtime.
 See the [execution diagram](output/figures/kurversc-workflow.png),
 [optimization diagram](output/figures/kurversc-speedup.png) and
 [GraphReduce additions](output/pdf/kurversc-graphreduce.pdf).
@@ -133,7 +135,9 @@ learned relational program at new cutoff dates.
 
 ## RelArena performance
 
-On December 20, 2026 we ran all 21 tasks locally with CatBoost, seed 0.
+These tables describe the **earlier December 20 research run** with CatBoost,
+seed 0 and precomputed historical forecasts. The current worker can generate
+its own historical evidence. Its runtime includes that additional work.
 KurveRSC 0.3.0 won **10** head-to-head comparisons and TabPFN-Rel 4 won **11**.
 Against the entire 20-method field, the local Elo calculation placed KurveRSC
 first at **2,071.2** and TabPFN-Rel 4 second at **2,049.0**. Elo accounts for

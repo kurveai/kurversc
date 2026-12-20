@@ -10,7 +10,7 @@ import pyarrow.parquet as pq
 import pytest
 
 from kurversc.fast_graph import SharedGraph
-from kurversc.fast_propagation import Propagation
+from graphreduce.request_propagation import Propagation
 
 
 def table(path, frame, key, parents, date):

@@ -13,11 +13,11 @@ from tempfile import TemporaryDirectory
 import numpy as np
 import pandas as pd
 
+from graphreduce import request_propagation as fast_propagation
 from . import (
     cohort_calibration,
     context_median,
     fast,
-    fast_propagation,
     fast_selection,
     forecast_support,
     history_portfolio,

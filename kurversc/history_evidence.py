@@ -9,6 +9,18 @@ from kurversc.cohort_calibration import CohortCalibration
 from kurversc import pooled_history
 
 
+# Within a single task the support, pooled fallback, class sampling and offset
+# decisions can each change the forecast. Each selector additionally corrects
+# for its own paired contrasts. Dataset count never enters the policy.
+INTERVENTIONS = ("support", "pooled", "sampling", "offset")
+
+
+def comparison_alpha(alpha=0.05):
+    if not 0 < alpha < 1:
+        raise ValueError("Expected 0 < history_alpha < 1")
+    return alpha / len(INTERVENTIONS)
+
+
 def metadata(src, backend, history_dir):
     doc = json.loads((history_dir / (src.identity_digest + ".json")).read_text())
     if doc["backend"] != backend or doc["context"] != src.identity_digest:
@@ -52,7 +64,14 @@ def sampled(src, model, recipe, history_dir):
     require_mature(src, study)
     if doc["budget"]["seed"] != recipe.seed:
         raise ValueError("Historical sampling seed changed")
-    return len(study["estimates"]) == 4 and supported(study["estimates"])
+    required = (
+        len(study.get("controls", ())) or 4
+    )  # legacy two-control, two-seed archives
+    return (
+        required >= 2
+        and len(study["estimates"]) == required
+        and supported(study["estimates"])
+    )
 
 
 def fallback(src, backend, arm, history_dir):
@@ -86,7 +105,7 @@ def fallback(src, backend, arm, history_dir):
         learner=backend,
         as_of=pd.Timestamp(src.manifest["outer_cutoff"]),
         primary_arm=arm,
-        alpha=0.05 / 12,
+        alpha=doc.get("alpha", comparison_alpha()),
     )
 
 
@@ -97,18 +116,16 @@ def offset_context(src, backend, frame, history_dir):
     require_mature(src, data)
     if not supported(list(data["evidence"].values())):
         raise ValueError("Insufficient evidence for historical offset")
-    vals = []
-    for col, transform in data["keys"]:
-        v = frame[col].to_numpy(dtype=float, na_value=np.nan)
-        finite = np.isfinite(v)
-        if transform not in ("seen", "log"):
-            raise ValueError("Unknown offset transform")
-        if transform == "seen":
-            vals.append(finite.astype(float))
-        else:
-            clean = np.where(finite, v, 0.0)
-            vals.append(np.sign(clean) * np.log1p(abs(clean)))
-    x = np.column_stack(vals)
+    return apply_offset(frame, data)
+
+
+def apply_offset(frame, data):
+    """Apply the same transforms at validation and deployment."""
+    from .history_adjustments import _matrix
+
+    if any(mode not in ("seen", "log") for _, mode in data["keys"]):
+        raise ValueError("Unknown offset transform")
+    x = _matrix(frame, data["keys"])
     return np.clip((x - data["center"]) / data["scale"], -3, 3) @ np.asarray(
         data["beta"]
     )

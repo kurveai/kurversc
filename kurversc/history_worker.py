@@ -9,10 +9,10 @@ import time
 import gc
 from . import history_evidence
 import pandas as pd
+from graphreduce import request_propagation as fast_propagation
 from kurversc import (
     fast,
     learners,
-    fast_propagation,
     fast_search,
     recovery_context as rc,
     recovery_search as rs,
@@ -89,7 +89,11 @@ def choose(src, backend, budget, history_dir):
         t, train, ids, cutoff=cut, query_times=query[t.time_col], budget=budget
     )
     choice = policy.select(
-        history, support, learner=backend, as_of=cut, alpha=0.05 / 12
+        history,
+        support,
+        learner=backend,
+        as_of=cut,
+        alpha=meta.get("alpha", history_evidence.comparison_alpha()),
     )
     receipt.update(
         arm=choice.arm,
@@ -101,14 +105,29 @@ def choose(src, backend, budget, history_dir):
 
 
 def fit(
-    src, settings, choice, ref, out, threads, memory, budget, history_dir, pooled=False
+    src,
+    settings,
+    choice,
+    ref,
+    out,
+    threads,
+    memory,
+    budget,
+    history_dir,
+    pooled=False,
+    *,
+    learner=None,
 ):
     t = src.task
-    adapter = learners.resolve(choice.backend, threads=2 if pooled else threads)
-    assert not learners.bounded(adapter)
+    adapter = learners.resolve(
+        choice.backend if learner is None else learner, threads=threads
+    )
+    if learners.bounded(adapter) or adapter.name != choice.backend:
+        raise ValueError("History must use the primary unbounded learner")
     support = "pool" if pooled else choice.support.name
     frozen = history_evidence.metadata(src, choice.backend, history_dir)["schema"]
-    assert (pooled or frozen["support"] == support) and budget.seed == frozen["seed"]
+    if budget.seed != frozen["seed"]:
+        raise ValueError("Changed historical forecast seed")
     plan = th.TimingPlan(
         support, tuple(frozen["columns"]), frozen["families"], budget.seed
     )
@@ -143,7 +162,7 @@ def fit(
                     and g.edges == settings["edges"]
                 )
                 pd.testing.assert_frame_equal(q[keys], ref[keys], check_dtype=False)
-                if pooled:
+                if pooled or support != frozen["support"]:
                     varying = [
                         c for c in x if x[c].iloc[: len(tr)].nunique(dropna=False) > 1
                     ]
@@ -163,7 +182,7 @@ def fit(
                         q,
                         settings["columns"],
                         adapter,
-                        2 if pooled else threads,
+                        threads,
                         {},
                     )
                     pred, audit = th.predict_companion(phase, frames, plan=plan)
@@ -192,7 +211,7 @@ def fit(
                 g.backing.cleanup()
 
 
-def finish(context, out, threads, memory, history_dir):
+def finish(context, out, threads, memory, history_dir, *, learner=None):
     start = time.perf_counter()
     src = ContextTaskSource(context)
     if src.manifest["heldout_targets_present"]:
@@ -243,6 +262,7 @@ def finish(context, out, threads, memory, history_dir):
             budget,
             history_dir,
             pooled,
+            learner=learner,
         )
         if pooled:
             ref["prediction"] = choice.apply(

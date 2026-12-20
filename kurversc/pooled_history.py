@@ -63,7 +63,7 @@ class Decision:
 
 
 def select(history, *, learner, as_of, primary_arm, alpha):
-    """Use a multiplicity-adjusted alpha across tasks. Retain prior decisions.
+    """Use a multiplicity-adjusted alpha across interventions. Retain prior decisions.
 
     A fallback requires a positive paired lower bound, a positive gain in
     each of three periods, and an unambiguous winner. The paired selector

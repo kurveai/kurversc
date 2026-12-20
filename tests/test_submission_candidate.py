@@ -5,14 +5,14 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from kurversc import recovery_search as search, submission, submission_policy as policy
+from kurversc import recovery, recovery_search as search, submission, submission_policy as policy
 
 
 def test_same_versioned_policy_for_any_bundle(monkeypatch, tmp_path):
     def capture(context, output, **settings):
         return context, output, settings
 
-    monkeypatch.setattr(submission.recovery, "run", capture)
+    monkeypatch.setattr(recovery, "run", capture)
     a, b, options = submission.run_bundle(
         tmp_path / "unknown", tmp_path / "trial", seed=38, model_backend="sklearn"
     )

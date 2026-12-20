@@ -13,13 +13,13 @@ import pandas as pd
 import pyarrow as pa
 
 from graphreduce import base_reliability, relationship_state
+from graphreduce import request_relationships as replay_relationships
 from . import (
     completed_history,
     fast,
     fast_selection,
     recovery_context,
     recovery_search,
-    replay_relationships,
 )
 from .fast_graph import SharedGraph, col, DAY
 

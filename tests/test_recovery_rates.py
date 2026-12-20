@@ -6,7 +6,9 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from kurversc import fast_propagation, recovery_context, recovery_rates, recovery_search
+from graphreduce import request_propagation as fast_propagation
+from graphreduce import request_rates as recovery_rates
+from kurversc import recovery_context, recovery_search
 from kurversc.recovery_graph import RecoveryGraph
 from test_fast_propagation import fixture, table
 

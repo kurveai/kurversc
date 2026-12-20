@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 
 from . import fast, fast_search, fast_selection, recovery_context, recovery_search
-from .request_families import request_frames, _observations
+from graphreduce.request_families import request_frames, observations
 
 
 SUPPORTS = ("recent", "five", "pool")
@@ -25,7 +25,7 @@ def history_view(graph, tempo_blocks, *, frozen=None):
             if x.shape[1]:
                 blocks.append(graph.compact(x))
     info["tempo"] = []
-    if next(_observations(graph, "direct"), None) is not None:
+    if next(observations(graph, "direct"), None) is not None:
         expected = None if frozen is None else frozen["tempo"]
         for signature, block in tempo_blocks(graph, expected):
             info["tempo"].append(signature)

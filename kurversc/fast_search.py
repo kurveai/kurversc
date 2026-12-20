@@ -12,14 +12,8 @@ import numpy as np
 
 from . import learners
 
-from . import (
-    fast,
-    fast_graph,
-    fast_learners,
-    fast_propagation,
-    fast_selection,
-    modeling,
-)
+from graphreduce import request_propagation as fast_propagation
+from . import fast, fast_graph, fast_learners, fast_selection, modeling
 from .fast_learners import Learner
 from .task_source import ContextTaskSource
 

@@ -7,7 +7,7 @@ import pytest
 from sklearn.metrics import roc_auc_score
 from test_fast_propagation import fixture
 from kurversc.fast_graph import SharedGraph
-from kurversc.fast_propagation import Propagation
+from graphreduce.request_propagation import Propagation
 from kurversc import fast_selection, recovery_context as rc, recovery_search as rs
 from kurversc.recovery_graph import RecoveryGraph
 

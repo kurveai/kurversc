@@ -5,7 +5,8 @@ from contextlib import contextmanager
 import numpy as np
 import pandas as pd
 
-from . import fast_graph, recovery_context, recovery_events
+from graphreduce import request_events as recovery_events
+from . import fast_graph, recovery_context
 
 
 class RecoveryGraph(fast_graph.SharedGraph):
@@ -97,7 +98,10 @@ class RecoveryGraph(fast_graph.SharedGraph):
         self, propagation, profile, events, *, adaptive=False, feature_plan=None
     ):
         if adaptive or feature_plan is not None:
-            from . import fast_propagation, recovery_features
+            from graphreduce import (
+                request_propagation as fast_propagation,
+                request_features as recovery_features,
+            )
 
             if adaptive and feature_plan is not None:
                 raise ValueError("Use either the inner planner or a frozen plan")

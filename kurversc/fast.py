@@ -248,10 +248,9 @@ def run(
         profile = "shared-auto-v2" if auto else "shared-propagation-v1"
         if auto:
             sources.append(Path(fast_selection.__file__))
-        sources.extend(
-            Path(__file__).with_name(f)
-            for f in ("fast_propagation.py", "shared_context.py")
-        )
+        from graphreduce import request_graph, request_propagation
+
+        sources.extend(Path(m.__file__) for m in (request_graph, request_propagation))
     sources.extend(learners.source_files(learner))
     stages = {
         "learner": learner.name,
@@ -378,7 +377,7 @@ def main():
     args = parser.parse_args()
     plan = None
     if not args.baseline:
-        from .fast_propagation import Propagation
+        from graphreduce.request_propagation import Propagation
 
         plan = Propagation(
             max_depth=args.max_depth,

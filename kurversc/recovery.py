@@ -11,20 +11,23 @@ import numpy as np
 
 from . import learners
 
+from graphreduce import (
+    request_propagation as fast_propagation,
+    request_graph,
+    request_rates as recovery_rates,
+    request_events as recovery_events,
+)
 from . import (
     fast,
     fast_graph,
     fast_learners,
-    fast_propagation,
     fast_search,
     fast_selection,
     modeling,
     ordered_regression,
     ordinal_regression,
     recovery_context,
-    recovery_events,
     recovery_graph,
-    recovery_rates,
     recovery_search,
     task_source,
 )
@@ -64,6 +67,7 @@ def run(
         for m in (
             fast,
             fast_graph,
+            request_graph,
             fast_learners,
             fast_propagation,
             fast_search,
@@ -92,7 +96,8 @@ def run(
     hashes = {p.name: fast.digest(p) for p in sources}
     feature_plan = None
     if adaptive_features:
-        from . import adaptive_search, recovery_features
+        from graphreduce import request_features as recovery_features
+        from . import adaptive_search
 
         for module in (adaptive_search, recovery_features, recovery_features.library()):
             path = Path(module.__file__)
@@ -365,18 +370,6 @@ def run(
     return receipt
 
 
-def add_learner_arguments(p):
-    """Keep the backend contract identical for recovery and submission."""
-    p.add_argument(
-        "--model-backend",
-        choices=learners.FAST_BACKENDS,
-        default=learners.DEFAULT_BACKEND,
-    )
-    p.add_argument("--device", default=None)
-    p.add_argument("--estimators", type=int, default=None)
-    p.add_argument("--model-path")
-
-
 def cli_learner(p, a):
     if a.model_path and a.model_backend != "tabpfn_v3_5":
         p.error("--model-path is specific to TabPFN")
@@ -399,7 +392,7 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--context", required=True, type=Path)
     p.add_argument("--output", required=True, type=Path)
-    add_learner_arguments(p)
+    learners.add_learner_arguments(p)
     p.add_argument("--threads", type=int, default=4)
     p.add_argument("--memory", default="5GiB")
     p.add_argument("--rows", type=int, default=250000, help="Maximum fit rows")

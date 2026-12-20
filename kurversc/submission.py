@@ -4,8 +4,8 @@ import argparse
 from importlib.util import find_spec
 from pathlib import Path
 
-from . import learners, recovery
-from .recovery_context import Budget
+from . import learners
+
 
 PROFILE = "kurversc-0.3.0-rc1"
 
@@ -22,6 +22,15 @@ def require_engine():
         "relationship_state",
         "request_reduction",
         "request_time",
+        "request_graph",
+        "request_propagation",
+        "request_events",
+        "request_features",
+        "request_payloads",
+        "request_families",
+        "request_rates",
+        "request_relationships",
+        "source_annotation",
     )
     missing = [name for name in modules if find_spec(f"graphreduce.{name}") is None]
     if missing:
@@ -44,7 +53,16 @@ def run_bundle(
     context_search=False,
     portable_challengers=False,
     history_dir=None,
+    auto_history=False,
+    history_alpha=0.05,
 ):
+    from .history_evidence import comparison_alpha
+
+    alpha = comparison_alpha(history_alpha)
+    if auto_history and (history_dir is not None or not portable_challengers):
+        raise ValueError(
+            "Automatic evidence requires --portable-challengers and no --history-dir"
+        )
     if history_dir is not None:
         if not portable_challengers:
             raise ValueError("Historical selection requires --portable-challengers")
@@ -52,7 +70,8 @@ def run_bundle(
         if not history_dir.is_dir():
             raise NotADirectoryError(history_dir)
     require_engine()
-    from . import submission_policy
+    from . import recovery, submission_policy
+    from .recovery_context import Budget
 
     policy = submission_policy
     if context_search:
@@ -101,12 +120,21 @@ def run_bundle(
     if out.exists():
         raise FileExistsError(out)
     out.parent.mkdir(parents=True, exist_ok=True)
+    if auto_history:
+        history_dir = out / "history"
     adapter = learners.resolve(model_backend, threads=threads)
     with TemporaryDirectory(dir=out.parent) as tmp:
         base = Path(tmp) / "primary"
         result = primary(base, adapter, export_challengers=True)
         receipt = portable_candidate.run(
-            Path(context), base, out, learner=adapter, history_dir=history_dir
+            Path(context),
+            base,
+            out,
+            learner=adapter,
+            history_dir=history_dir,
+            generate_history=dict(threads=threads, memory=memory, alpha=alpha)
+            if auto_history
+            else None,
         )
         audit = out / "primary"
         audit.mkdir()
@@ -126,7 +154,7 @@ def run_bundle(
             from . import history_worker
 
             return history_worker.finish(
-                Path(context), out, threads, memory, history_dir
+                Path(context), out, threads, memory, history_dir, learner=adapter
             )
         return receipt
 
@@ -135,7 +163,7 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--context", required=True)
     p.add_argument("--output", required=True)
-    recovery.add_learner_arguments(p)
+    learners.add_learner_arguments(p)
     p.add_argument("--threads", type=int, default=4)
     p.add_argument(
         "--portable",
@@ -162,6 +190,17 @@ def main(argv=None):
         type=Path,
         help="Optional context-keyed validation forecasts for historical support selection",
     )
+    p.add_argument(
+        "--auto-history",
+        action="store_true",
+        help="Generate evidence from released inner periods for this context",
+    )
+    p.add_argument(
+        "--history-alpha",
+        type=float,
+        default=0.05,
+        help="Error budget across historical interventions within this task",
+    )
     p.add_argument("--memory", default="12GiB")
     p.add_argument("--seed", type=int, default=0)
     args = p.parse_args(argv)
@@ -169,10 +208,14 @@ def main(argv=None):
         require_engine()
     except ImportError as exc:
         p.error(str(exc))
+    from . import recovery
+
     run_bundle(
         args.context,
         args.output,
         history_dir=args.history_dir,
+        auto_history=args.auto_history,
+        history_alpha=args.history_alpha,
         seed=args.seed,
         threads=args.threads,
         memory=args.memory,

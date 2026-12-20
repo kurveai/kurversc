@@ -5,15 +5,14 @@ from functools import partial
 
 import pandas as pd
 
+from graphreduce import request_payloads as recovery_payloads, source_annotation
 from . import (
     compact_history,
     history_portfolio,
     learners,
     median_challenger,
     portable_text_policy as text,
-    recovery_payloads,
     recovery_search,
-    source_annotation,
     submission_policy,
 )
 

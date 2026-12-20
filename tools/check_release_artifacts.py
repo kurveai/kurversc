@@ -21,8 +21,22 @@ def check(root):
     wheel, = (root/'dist').glob('kurversc-*.whl')
     source, = (root/'dist').glob('kurversc-*.tar.gz')
     stages = stage_sources(root)
+    expected_modules = {
+        str(file.relative_to(root)) for file in (root / 'kurversc').rglob('*.py')
+        if '_staged' not in file.parts
+    }
+
+    def check_modules(names):
+        actual = {name for name in names if name.startswith('kurversc/')
+                  and name.endswith('.py') and not name.startswith('kurversc/_staged/')}
+        assert actual == expected_modules, {
+            'unexpected': sorted(actual - expected_modules),
+            'missing': sorted(expected_modules - actual),
+        }
+
     with ZipFile(wheel) as archive:
         names = set(archive.namelist())
+        check_modules(names)
         metadata_name, = (name for name in names if name.endswith('.dist-info/METADATA'))
         metadata = BytesParser().parsebytes(archive.read(metadata_name))
         assert metadata['Version'] == '0.3.0'
@@ -41,6 +55,7 @@ def check(root):
         members = archive.getnames()
         prefix = members[0].split('/')[0]+'/'
         names = {name.removeprefix(prefix) for name in members}
+        check_modules(names)
         assert 'staged_build.py' in names
         assert all(str(file.relative_to(root)) in names for file in stages)
         assert not any(name.startswith(('results/', 'data/', 'catboost_info/')) for name in names)

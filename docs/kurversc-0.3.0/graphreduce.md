@@ -10,8 +10,22 @@ GraphReduce turns a connected history into features for one entity at one foreca
 
 The local GraphReduce research code also adds tools for tracking changes in group membership, summarizing prior interactions, measuring how fresh the evidence is, and comparing rates across different exposure levels. These are reusable capabilities. The churn experiment does not establish a separate gain for each one.
 
-## What changed in KurveRSC
+## Where the operations live
 
-All 43 GraphReduce source files match across the December 19 and 20 run snapshots. The latest change is **how KurveRSC uses those features**. It chooses a training window using distinct entities, class balance and date coverage. It compares the existing forecast with two equal-weight blends, one using a plain second model and one using the additional GraphReduce features. A blend must improve both earlier periods and pass an adjusted statistical check. The original forecast remains the fallback.
+GraphReduce now owns request-time joins, ancestor availability, direct and
+linked reductions, payload selection, event timing, peer rates, relationship
+state and propagation. Its `request_graph` and `request_families` modules
+provide these operations to other callers. Under a field limit, a bounded
+training sample ranks eligible payloads by observed coverage and variation.
+Unresolved ties at the boundary are omitted. The specific profile and
+selected fields can change the learned representation.
 
-[Worked example](../../output/figures/kurversc-graphreduce.png) · [Feature assembly](../../kurversc/request_families.py) · [Window selection](../../kurversc/adaptive_support.py) · [Forecast decision](../../kurversc/support_policy.py)
+KurveRSC owns task masking, training supports, historical refits, learner
+adapters and forecast selection. [The run guide](README.md) identifies the
+companion implementation and explains how to generate the historical evidence.
+
+## Earlier benchmark snapshots
+
+All 43 GraphReduce source files match across the December 19 and 20 run snapshots. Those runs differed in **how KurveRSC used those features**. It chooses a training window using distinct entities, class balance and date coverage. It compares the existing forecast with two equal-weight blends, one using a plain second model and one using the additional GraphReduce features. A blend must improve both earlier periods and pass an adjusted statistical check. The original forecast remains the fallback.
+
+[Worked example](../../output/figures/kurversc-graphreduce.png) · [Historical comparisons](../../kurversc/history_generation.py) · [Window selection](../../kurversc/adaptive_support.py) · [Forecast decision](../../kurversc/support_policy.py)

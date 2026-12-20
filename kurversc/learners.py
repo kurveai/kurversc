@@ -411,3 +411,15 @@ def stage_params(backend, *, threads, materialize=False):
     if backend == "sklearn" and materialize:
         return {"max_iter": 1}
     return {}
+
+
+def add_learner_arguments(p):
+    """Keep the backend contract identical for recovery and submission."""
+    p.add_argument(
+        "--model-backend",
+        choices=FAST_BACKENDS,
+        default=DEFAULT_BACKEND,
+    )
+    p.add_argument("--device", default=None)
+    p.add_argument("--estimators", type=int, default=None)
+    p.add_argument("--model-path")

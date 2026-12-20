@@ -4,7 +4,8 @@ from dataclasses import dataclass
 
 import numpy as np
 import pandas as pd
-from . import fast, fast_search, learners, request_families, recovery_search
+from graphreduce import request_families
+from . import fast, fast_search, learners, recovery_search
 
 
 @dataclass(frozen=True)
@@ -107,9 +108,15 @@ def predict_companion(phase, frames, *, plan):
 
 
 def _inputs(phase, frames, plan):
-    if not {"wait", "tempo"} <= frames.keys() <= {"linked", "wait", "tempo"} or set(
-        frames
-    ) != set(plan.families):
+    # The frozen schema records an empty linked plan for graphs without a
+    # usable second hop. It has no matrix block, unlike the required clocks.
+    expected = set(plan.families)
+    if plan.families.get("linked") == []:
+        expected.discard("linked")
+    if (
+        not {"wait", "tempo"} <= frames.keys() <= {"linked", "wait", "tempo"}
+        or set(frames) != expected
+    ):
         raise ValueError("Missing timing inputs")
     if not phase.x.index.equals(pd.RangeIndex(len(phase.x))) or any(
         not x.index.equals(phase.x.index) for x in frames.values()

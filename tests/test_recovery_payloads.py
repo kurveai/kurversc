@@ -7,7 +7,10 @@ import pandas as pd
 import pytest
 from test_fast_propagation import fixture, table
 
-from kurversc import fast_propagation, recovery_payloads as payloads
+from graphreduce import (
+    request_propagation as fast_propagation,
+    request_payloads as payloads,
+)
 from kurversc.fast_graph import SharedGraph
 
 

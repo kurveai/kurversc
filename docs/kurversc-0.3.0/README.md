@@ -8,24 +8,23 @@ The native API, the earlier staged pipeline and the optimized worker have separa
 CatBoost is the default learner and is now an optional installation extra.
 For the native quickstart, run `python -m pip install ".[catboost]"` from the repository root.
 
-**The optimized worker currently needs a GraphReduce research checkout.**
-The public GraphReduce 1.10.24 wheel lacks modules used for point-in-time
-reductions, reliability and event histories. The source used in the benchmark
-identifies itself as 1.10.19, so a version string alone cannot identify it.
-[The environment record](environment.json) lists SHA-256 hashes for the 43
-GraphReduce Python files in the run. The dependency is maintained separately.
-The optimized worker checks the required modules before fitting.
+**The optimized worker requires the companion GraphReduce implementation.**
+The tested source is commit `0f46f060f4b29838c41d297d40f80e3d926d1f20`
+(`1.10.25.dev0`, branch `feature/point-in-time-reductions-20261220`), based on
+`ce6d6a37c366b5c9f0eb608fc3112ab6227ab32e`. It is a development dependency.
+The public 1.10.24 wheel lacks the request APIs. The native quickstart and
+the staged pipeline keep their previous dependency requirements.
 
-With a compatible GraphReduce checkout, install in a clean environment and
-point Python at the directory containing its `graphreduce/` package.
+In a clean environment, point the first argument below at the companion
+checkout or replace it with the path to its wheel. The optimized entry point
+checks for the required GraphReduce modules before fitting.
 
 ```bash
-python -m pip install ".[optimized,catboost]"
-export PYTHONPATH="/path/to/graphreduce${PYTHONPATH:+:$PYTHONPATH}"
+python -m pip install /path/to/graphreduce ".[optimized,catboost]"
 python -c 'from kurversc.submission import require_engine; require_engine()'
 kurversc-optimized --context ./context --output ./predictions \
   --seed 0 --model-backend catboost --threads 4 --memory 12GiB \
-  --portable --text-ensemble --context-search --portable-challengers
+  --portable --text-ensemble --context-search --portable-challengers --auto-history
 ```
 
 Use a new output directory and a masked version-2 bundle produced by
@@ -41,15 +40,37 @@ backend and provide any required weights separately. The table reports only
 the CatBoost configuration. The text option allows a separate sparse linear
 model subject to validation.
 
-## Optional historical selection
+## Automatic historical evidence
 
-The December 20 run added `--history-dir PATH` to the command above. This
-directory holds released validation forecasts, keyed by context digest.
-The worker checks learner identity, budget, availability and file hashes.
-It can retain the primary prediction, select a historically supported
-companion, or apply an eligible sampling or offset adjustment. With no
-history directory the worker runs the portable search alone. It does not
-reproduce the history-assisted scores in that mode.
+With `--auto-history`, [the generator](../../kurversc/history_generation.py)
+uses the inner training ledger and validation requests of this one context.
+Held-out targets must be absent. It writes a context-keyed record to
+`predictions/history/`, including the reason for abstaining when no comparison
+is possible. This work is part of the prediction worker's elapsed time.
+
+- A binary task needs at least two non-overlapping, completed forecast windows
+  with both classes. Each refit uses only labels released by its cutoff.
+  The feature graph hides each prediction window's labels. Older controls use
+  fixed recent and pooled fits. The newest comparison uses the issued validation
+  forecast. The learner adapter stays the same across the comparison.
+- One graph per period supplies both plain and relational timing candidates.
+  An eligible third window supports a pooled alternative or a regularized
+  correction. When the selected model already uses complete mature history,
+  class sampling can be evaluated over two periods and seeds on that matrix.
+- `--history-alpha` defaults to 0.05 per task, divided among four potential
+  changes (support, pooling, sampling and offset). The paired tests account for
+  repeated entities and multiple candidates. The number of benchmark tasks
+  plays no role. This is a validation rule, not an estimate of test-set gain.
+- Regression, explicit delayed-label schedules, bounded-context learners and
+  previously accepted replay models skip the extra comparisons. Ordinary search
+  and its own validation still apply. Read `support.json` for the final decision
+  and `decision.json` for the generation time and reason.
+
+## Replaying archived evidence
+
+`--history-dir PATH` accepts a previously prepared set of validation forecasts
+instead of generating new evidence. It is mutually exclusive with
+`--auto-history`. Omit both options for the portable search alone.
 
 - For binary tasks, supply `<context_sha256>.json` with `context`, `backend`,
   `budget` and `periods`. An empty period list keeps the reference in the
@@ -68,12 +89,14 @@ The repository includes aggregate results. Input datasets, row-level
 forecasts and fitted caches stay outside the repository. Reproducing the
 exact reported run requires those inputs and the matching engine checkout.
 
-## Reading the benchmark
+## Reading the earlier benchmark
 
-On December 20, 2026 a frozen source snapshot ran all 21 tasks locally on
+The earlier December 20, 2026 run used precomputed forecasts and a separate
+GraphReduce snapshot (43 source files recorded in [environment.json](environment.json)).
+The published tables here describe that run. Its 21 tasks ran locally on
 Apple silicon, with seed 0 and four CPU threads per worker. A separate process
 scored fresh predictions after each worker finished. The benchmark predates
-the packaging changes that make history inputs explicit. It is a local
+automatic historical evidence generation and the GraphReduce extraction. It is a local
 evaluation, separate from the [0.2.0 submission](https://github.com/PriorLabs/relarena/pull/80).
 
 The local 20-method Elo replay replaces the score vector of
