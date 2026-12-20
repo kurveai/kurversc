@@ -26,6 +26,6 @@ companion implementation and explains how to generate the historical evidence.
 
 ## Earlier benchmark snapshots
 
-All 43 GraphReduce source files match across the December 19 and 20 run snapshots. Those runs differed in **how KurveRSC used those features**. It chooses a training window using distinct entities, class balance and date coverage. It compares the existing forecast with two equal-weight blends, one using a plain second model and one using the additional GraphReduce features. A blend must improve both earlier periods and pass an adjusted statistical check. The original forecast remains the fallback.
+The December 19 and early December 20 research runs shared the same GraphReduce code. The current run uses the extracted request operations and bounded field selection described above. Those runs differed in **how KurveRSC used those features**. It chooses a training window using distinct entities, class balance and date coverage. It compares the existing forecast with two equal-weight blends, one using a plain second model and one using the additional GraphReduce features. A blend must improve both earlier periods and pass an adjusted statistical check. The original forecast remains the fallback.
 
 [Worked example](../../output/figures/kurversc-graphreduce.png) · [Historical comparisons](../../kurversc/history_generation.py) · [Window selection](../../kurversc/adaptive_support.py) · [Forecast decision](../../kurversc/support_policy.py)

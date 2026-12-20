@@ -89,30 +89,33 @@ The repository includes aggregate results. Input datasets, row-level
 forecasts and fitted caches stay outside the repository. Reproducing the
 exact reported run requires those inputs and the matching engine checkout.
 
-## Reading the earlier benchmark
+## Reading the benchmark
 
-The earlier December 20, 2026 run used precomputed forecasts and a separate
-GraphReduce snapshot (43 source files recorded in [environment.json](environment.json)).
-The published tables here describe that run. Its 21 tasks ran locally on
-Apple silicon, with seed 0 and four CPU threads per worker. A separate process
-scored fresh predictions after each worker finished. The benchmark predates
-automatic historical evidence generation and the GraphReduce extraction. It is a local
-evaluation, separate from the [0.2.0 submission](https://github.com/PriorLabs/relarena/pull/80).
+The December 20, 2026 benchmark used the code and flags recorded in
+[environment.json](environment.json). Each of the 21 workers ran on Apple
+silicon with CatBoost, seed 0 and four CPU threads. The worker generated
+its own historical evidence using the masked input. A separate process
+scored predictions after the worker finished. The results are local.
+The [0.2.0 submission](https://github.com/PriorLabs/relarena/pull/80)
+remains the published entry.
 
 The local 20-method Elo replay replaces the score vector of
 `kurversc-2026-10-22` in the [archived field](https://github.com/PriorLabs/relarena/blob/80788a220d846011a4e5e7f8e873673f4aea2b91/baseline_results/results.csv).
 The comparison uses the selected seed-zero rows of
 `tabpfn-rel-client-2026-12-01` with `tabpfn-v4-api-simple`.
-The archived field gives KurveRSC 2,071.2 Elo (−63.6, +99.0) and
-TabPFN-Rel 4 2,049.0 (−108.5, +151.3). The uncertainty ranges overlap.
+The archived field gives KurveRSC 2,016.5 Elo (−67.4, +97.7) and
+TabPFN-Rel 4 2,046.1 (−107.5, +149.2). The uncertainty ranges overlap.
 
 The [resource chart](../../output/figures/kurversc-task-resources.svg) joins
 the [November 5 reproduction](../assets/kurversc-relarena-reproduction-20261105.json)
 to [the local run](benchmark.csv) by dataset and task. The arithmetic means
 use one successful run per task per version. The original run used
 application time and Slurm MaxRSS on 48-core or 96-vCPU hosts. The local run
-used prediction worker time and sampled resident memory. It excluded data
-export, historical forecast preparation, system sleep and external scoring.
+used prediction worker time and sampled resident memory. The workers took
+2 h 38 min 44 s in total, including 35.3 minutes generating historical evidence.
+The `history_seconds` column is part of `worker_seconds`. Data export, system
+sleep and external scoring are excluded. Other experiments ran on the same
+machine during user-engagement and user-badge.
 The figures compare observed resource use across environments. They cannot
 attribute the full difference to the algorithm.
 
