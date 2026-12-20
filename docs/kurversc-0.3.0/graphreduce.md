@@ -17,8 +17,12 @@ linked reductions, payload selection, event timing, peer rates, relationship
 state and propagation. Its `request_graph` and `request_families` modules
 provide these operations to other callers. Under a field limit, a bounded
 training sample ranks eligible payloads by observed coverage and variation.
-Unresolved ties at the boundary are omitted. The specific profile and
-selected fields can change the learned representation.
+Unresolved ties at the boundary are omitted. If the ranked fields miss
+an entire varying role, GraphReduce shares the slots across roles while
+retaining selected keys. Newly admitted text trades positive length counts
+and rates for distinct counts and rates. The direct reduction keeps its
+feature budget. [GraphReduce #42](https://github.com/wesmadrigal/GraphReduce/pull/42)
+contains the implementation and output-width test.
 
 KurveRSC owns task masking, training supports, historical refits, learner
 adapters and forecast selection. [The run guide](README.md) identifies the

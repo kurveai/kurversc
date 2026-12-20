@@ -4,10 +4,15 @@
 
 [Workflow PDF](output/pdf/kurversc-execution-and-architecture.pdf) · [0.3.0 run guide](docs/kurversc-0.3.0/README.md) · [Task scores](#per-task-comparison) · [Runtime and RAM chart](#measured-resources)
 
-**KurveRSC 0.3.0** improved on 0.2.0 on **15 of 21 tasks** in the December 20
-local run. On a Mac with four CPU threads per task, the workers took **2 h 38 min 44 s**
+The last completed **KurveRSC 0.3.0** benchmark improved on 0.2.0 on **15 of 21 tasks**.
+On a Mac with four CPU threads per task, the workers took **2 h 38 min 44 s**
 in total, including **35.3 minutes** to generate historical forecasts.
 The highest sampled worker RSS was **19.11 GiB**.
+
+The current revision adds adaptive field selection through [GraphReduce #42](https://github.com/wesmadrigal/GraphReduce/pull/42),
+checks historical support across seeds and tests corrections after a timing
+model passes validation. The 21-task tables and resource figure below cover
+the [previous measured revision](https://github.com/kurveai/kurversc/commit/abd3cfb494cc07c1224e27873114ba6dfecac203).
 
 KurveRSC is an integrated relational representation and model-selection
 system. It uses [GraphReduce](https://github.com/wesmadrigal/graphreduce) as
@@ -135,6 +140,10 @@ validation metadata. Pass it to `kurversc.predict(...)` to replay the exact
 learned relational program at new cutoff dates.
 
 ## RelArena performance
+
+The scores below come from the December 20 run recorded in
+[environment.json](docs/kurversc-0.3.0/environment.json). The new adaptive
+revision is under evaluation.
 
 All 21 tasks used the same CatBoost configuration with seed 0 and automatic
 historical evidence generation. KurveRSC won **9** head-to-head comparisons and

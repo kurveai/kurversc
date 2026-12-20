@@ -9,18 +9,17 @@ CatBoost is the default learner and is now an optional installation extra.
 For the native quickstart, run `python -m pip install ".[catboost]"` from the repository root.
 
 **The optimized worker requires the companion GraphReduce implementation.**
-The tested source is commit `0f46f060f4b29838c41d297d40f80e3d926d1f20`
-(`1.10.25.dev0`, branch `feature/point-in-time-reductions-20261220`), based on
-`ce6d6a37c366b5c9f0eb608fc3112ab6227ab32e`. It is a development dependency.
+The current revision uses [GraphReduce commit 4129d00](https://github.com/wesmadrigal/GraphReduce/commit/4129d009cfbb756e63ab270811afcfef93071938)
+from [GraphReduce #42](https://github.com/wesmadrigal/GraphReduce/pull/42).
+The development version is `1.10.25.dev1`.
 The public 1.10.24 wheel lacks the request APIs. The native quickstart and
 the staged pipeline keep their previous dependency requirements.
 
-In a clean environment, point the first argument below at the companion
-checkout or replace it with the path to its wheel. The optimized entry point
-checks for the required GraphReduce modules before fitting.
+In a clean environment, run the following commands from this checkout.
+The optimized entry point checks for the required modules before fitting.
 
 ```bash
-python -m pip install /path/to/graphreduce ".[optimized,catboost]"
+python -m pip install "graphreduce[point-in-time] @ git+https://github.com/wesmadrigal/GraphReduce.git@4129d009cfbb756e63ab270811afcfef93071938" ".[optimized,catboost]"
 python -c 'from kurversc.submission import require_engine; require_engine()'
 kurversc-optimized --context ./context --output ./predictions \
   --seed 0 --model-backend catboost --threads 4 --memory 12GiB \
@@ -53,10 +52,20 @@ is possible. This work is part of the prediction worker's elapsed time.
   The feature graph hides each prediction window's labels. Older controls use
   fixed recent and pooled fits. The newest comparison uses the issued validation
   forecast. The learner adapter stays the same across the comparison.
-- One graph per period supplies both plain and relational timing candidates.
-  An eligible third window supports a pooled alternative or a regularized
-  correction. When the selected model already uses complete mature history,
-  class sampling can be evaluated over two periods and seeds on that matrix.
+- One graph per period supplies the plain and timing candidates. Each
+  candidate uses two learner seeds against the same reference. Every
+  seed must improve on every date. The paired test averages seed effects
+  within dates and clusters uncertainty by entity across dates.
+- With complete mature history, the sampling check reuses the regularized
+  fits shared by both candidates. Its two seeds and two periods use the
+  same statistical rule. A third window can support a pooled alternative
+  in the ordinary support search.
+- An accepted timing forecast can still receive a regularized correction.
+  Two earlier windows use a fixed timing recipe with capped training rows.
+  The newest window reuses the issued validation forecast. Search for
+  forecast errors and evaluation of the correction use disjoint entities.
+  The correction must improve both forward comparisons. It applies once
+  to the accepted forecast. Insufficient evidence keeps the original choice.
 - `--history-alpha` defaults to 0.05 per task, divided among four potential
   changes (support, pooling, sampling and offset). The paired tests account for
   repeated entities and multiple candidates. The number of benchmark tasks
@@ -91,7 +100,11 @@ exact reported run requires those inputs and the matching engine checkout.
 
 ## Reading the benchmark
 
-The December 20, 2026 benchmark used the code and flags recorded in
+The completed December 20 benchmark predates adaptive field coverage and
+the two-seed support checks. To reproduce those tables use KurveRSC
+[`abd3cfb`](https://github.com/kurveai/kurversc/commit/abd3cfb494cc07c1224e27873114ba6dfecac203)
+and GraphReduce [`0f46f06`](https://github.com/wesmadrigal/GraphReduce/commit/0f46f060f4b29838c41d297d40f80e3d926d1f20).
+The full dependency hashes and flags are recorded in
 [environment.json](environment.json). Each of the 21 workers ran on Apple
 silicon with CatBoost, seed 0 and four CPU threads. The worker generated
 its own historical evidence using the masked input. A separate process
