@@ -160,6 +160,28 @@ def test_new_binary_context_generates_own_history_with_swapped_learner(tmp_path)
         frame = pd.read_parquet(evidence.history_file(out / "history", block))
         assert (frame.origin + pd.Timedelta(days=28) <= outer.cutoff).all()
         assert "answer" not in frame
+        assert {"timed_repeat", "plain_repeat"} <= set(frame)
+
+    # An accepted timing forecast needs its own correction evidence. Reuse
+    # the masked fixture to exercise two earlier independent graph refits.
+    from kurversc import portable_candidate
+
+    trial = portable_candidate.Trial(
+        context,
+        out / "primary",
+        tmp_path / "paired",
+        learner=learners.Sklearn(max_iter=3),
+    )
+    trial.plan.update(method="timing", accepted=True)
+    val = pd.read_parquet(trial.folder / "validation.parquet")
+    z = pd.DataFrame(dict(entity=val.actor, y=val.answer, issued=val.prediction))
+    trial.timing_evidence = adjust.summarize(pd.DataFrame(dict(feature=ids)), [], z)
+    output = tmp_path / "evidence"
+    generation.generate(trial, output, threads=1, memory="1GiB", alpha=0.0125)
+    receipt = evidence.metadata(trial.src, trial.model.name, output)
+    assert receipt["reason"] == "issued_timing_evaluated"
+    assert len(receipt["offset_windows"]) == 3
+    assert receipt["periods"] == [] and "pooled" not in receipt
 
 
 def test_class_sampling_assessed_on_two_mature_periods_and_seeds():
@@ -190,10 +212,91 @@ def test_class_sampling_assessed_on_two_mature_periods_and_seeds():
     doc = {}
     adjust.sampling(trial, doc, evidence.comparison_alpha())
     assert doc["sampling"]["controls"] == ["seed_0", "seed_1"]
+    assert doc["sampling"]["seeds"] == [0, 1]
+    assert len(doc["sampling"]["estimates"]) == 1
+    assert np.shape(doc["sampling"]["estimates"][0]["seed_gains"]) == (2, 2)
     assert not evidence.supported(doc["sampling"]["estimates"])
     assert all(count <= len(tr) for _, count in calls)
     assert sum(count == 300 for _, count in calls) == 4
+    # Two periods and two seeds. Each needs two primary, two regularized
+    # and one class-sampled fit. No sharing across seeds or origins.
+    assert len(calls) == 20
+    assert sum(regular for regular, _ in calls) == 8
     src.manifest["outer_cutoff"] = str(cut)
     no_release = {}
     adjust.sampling(trial, no_release, evidence.comparison_alpha())
     assert no_release == {}
+
+
+def test_issued_correction_uses_only_earlier_entities_and_matching_forecast(tmp_path):
+    rng = np.random.default_rng(421)
+    src = source()
+    src.identity_digest = "masked"
+    history = []
+    for day in pd.date_range("2025-03-01", periods=3):
+        a, b = rng.normal(size=(2, 4000))
+        x = pd.DataFrame(dict(signal=a, categorical=b))
+        z = pd.DataFrame(
+            dict(
+                entity=np.arange(len(x)),
+                issued=0.5 + 0.05 * np.tanh(b),
+                y=(a + b + rng.normal(size=len(x)) > 0).astype(float),
+            )
+        )
+        if len(history) < 2:
+            z["issued_repeat"] = z.issued + 0.001 * np.tanh(a)
+        obs = adjust.summarize(x, ["categorical"], z)
+        assert list(obs[0]) == ["signal"]
+        assert set(obs[1].entity[obs[2]]).isdisjoint(set(obs[1].entity[~obs[2]]))
+        history.append((day, day + pd.Timedelta("1D"), None, obs))
+    doc = dict(context=src.identity_digest, backend="independent", issued_primary="a")
+    adjust.offset(history, doc, 0.0125)
+    assert doc["offset"]["baseline"] == "issued_timing"
+    assert doc["offset_comparison"]["selected"] == "offset"
+    assert np.shape(doc["offset"]["evidence"]["offset"]["seed_gains"]) == (2, 2)
+    (tmp_path / "masked.json").write_text(json.dumps(doc))
+    assert evidence.offset_context(src, "independent", x, tmp_path) is None
+    with pytest.raises(ValueError, match="different primary"):
+        evidence.offset_context(
+            src, "independent", x, tmp_path, baseline="issued_timing", primary="b"
+        )
+    delta = evidence.offset_context(
+        src, "independent", x, tmp_path, baseline="issued_timing", primary="a"
+    )
+    assert np.isfinite(delta).all() and np.std(delta) > 0
+    src.manifest["outer_cutoff"] = "2025-03-03"
+    with pytest.raises(ValueError, match="unavailable"):
+        evidence.offset_context(
+            src, "independent", x, tmp_path, baseline="issued_timing", primary="a"
+        )
+    bad = list(history)
+    bad[0] = (bad[0][0], bad[1][1], None, bad[0][3])
+    with pytest.raises(ValueError, match="released"):
+        adjust.offset(bad, {}, 0.0125)
+
+
+def test_joint_support_requires_consistent_period_seed_grid(tmp_path):
+    src = source()
+    src.identity_digest = "synthetic"
+    model = learners.Sklearn()
+    recipe = NS(seed=7, regularized=True)
+    estimate = dict(
+        status="eligible",
+        lower=0.001,
+        gains=[0.02, 0.03],
+        seed_gains=[[0.01, 0.03], [0.02, 0.04]],
+    )
+    study = dict(available="2025-03-03", estimates=[estimate], seeds=[7, 8])
+    doc = dict(
+        context="synthetic", backend=model.name, budget=dict(seed=7), sampling=study
+    )
+
+    def accepted():
+        (tmp_path / "synthetic.json").write_text(json.dumps(doc))
+        return evidence.sampled(src, model, recipe, tmp_path)
+
+    assert accepted()
+    estimate["seed_gains"][0] = [-0.01, 0.05]
+    assert not accepted()
+    estimate["seed_gains"] = [[0.02], [0.03]]
+    assert not accepted()

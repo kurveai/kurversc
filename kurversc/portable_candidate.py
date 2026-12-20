@@ -258,13 +258,39 @@ class Trial:
             meta, blocks = th.blocks(g, frozen=self.plan.get("families"))
             if not {"wait", "tempo"} <= set(blocks):
                 return None
-            recipe = th.TimingPlan(support, cols, meta)
+            recipe = th.TimingPlan(support, cols, meta, self.budget.seed)
             if stage == "inner":
                 self.plan.update(asdict(recipe))
             phase = rs.Phase(self.src, g, x, tr, q, s["columns"], self.model, 2, {})
             pred, self.records[stage] = th.predict(
                 phase, self.specs, s["weights"], blocks, plan=recipe
             )
+            if self.generate_history and stage == "inner":
+                from . import history_adjustments
+
+                # Reuse the issued forecast, including its original ensemble weights.
+                z = pd.DataFrame(
+                    dict(
+                        entity=q[self.t.entity_col], y=q[self.t.target_col], issued=pred
+                    )
+                )
+                self.timing_evidence = history_adjustments.summarize(
+                    x.iloc[len(tr) :], g.categorical, z
+                )
+            elif stage == "outer" and self.history_dir is not None:
+                from . import history_evidence
+
+                shift = history_evidence.offset_context(
+                    self.src,
+                    self.model.name,
+                    x.iloc[len(tr) :],
+                    self.history_dir,
+                    baseline="issued_timing",
+                    primary=self.plan["primary"],
+                )
+                if shift is not None:
+                    pred = history_evidence.update(pred, shift)
+                    self.records[stage]["issued_offset"] = True
             return pred
 
     def rank(self):
@@ -296,7 +322,9 @@ class Trial:
             tr = self.src.mature_labels(
                 tr, pd.Timestamp(self.src.manifest["inner_cutoff"])
             )
-            recipe = extended_history.plan(self.t, tr, cols, self.model)
+            recipe = extended_history.plan(
+                self.t, tr, cols, self.model, seed=self.budget.seed
+            )
             if recipe is None:
                 return None
             self.plan.update(asdict(recipe))
@@ -413,6 +441,7 @@ class Trial:
 
             generate(self, self.history_dir, **self.generate_history)
             self.sampling_inputs = None
+            self.timing_evidence = None
         print("decision", self.plan["method"], self.plan["reason"], flush=True)
         save(self.out / "decision.json", self.plan)
         gc.collect()

@@ -61,6 +61,14 @@ def history_positions(task, train, recipe):
 
 def predict(task, x, train, recipe, learner, *, threads=2, positions=None):
     """Use the same feature ordering and fixed windows across both phases."""
+    values, report = predict_windows(
+        task, x, train, recipe, learner, threads=threads, positions=positions
+    )
+    return np.mean(values, axis=0), report
+
+
+def predict_windows(task, x, train, recipe, learner, *, threads=2, positions=None):
+    """Keep the individual forecasts so a paired comparison can reuse them."""
     model = learners.resolve(learner, threads=threads)
     if learners.bounded(model):
         raise learners.UnsupportedObjective(
@@ -109,4 +117,4 @@ def predict(task, x, train, recipe, learner, *, threads=2, positions=None):
             )
             report[label + "_" + window] = audit
             predictions.append(p)
-    return np.mean(predictions, axis=0), report
+    return predictions, report

@@ -96,6 +96,21 @@ def test_paired_seeds_have_one_vote_per_date():
     assert select([one, two], 2).selected == "added"
 
 
+def test_seed_reversal_blocks_an_average_gain():
+    y = np.arange(100.0)
+    baseline = y - 2
+    predictions = np.stack([y, y - 2.1 - y / 1000])
+    periods = [
+        paired_period(
+            i, i + 1, np.arange(len(y)), y, baseline, {"test": predictions}, point
+        )
+        for i in range(2)
+    ]
+    d = select(periods, 2)
+    assert d.entities == len(y) and d.estimates["test"].lower > 0
+    assert d.selected is None and d.estimates["test"].status == "inconsistent"
+
+
 def test_candidate_identity_is_irrelevant():
     a = [block(0, 0.01, b=0.03), block(1, 0.01, b=0.03)]
     b = [

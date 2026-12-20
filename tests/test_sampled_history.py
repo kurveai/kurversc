@@ -75,3 +75,30 @@ def test_history_uses_only_eligible_rows_and_selected_adapter():
     assert all(regular for regular, _ in calls[:-1])
     np.testing.assert_allclose(p, 0.255)
     assert receipt["sampled"]["queries"] == 8
+
+
+@pytest.mark.parametrize("middle,windows", [(2, 2), (5, 1)])
+def test_paired_forecasts_match_two_independent_calls(middle, windows):
+    task = SimpleNamespace(
+        entity_col="id",
+        time_col="date",
+        target_col="y",
+        definition=SimpleNamespace(kind="classification"),
+    )
+    source = SimpleNamespace(
+        task=task, mature_labels=lambda table, date: table[table.date < date]
+    )
+    data = pd.DataFrame({"date": np.repeat(np.arange(5), 20), "y": [0] * 99 + [1]})
+    x = pd.DataFrame({"value": np.arange(108)})
+    recipe = extended_history.HistoryPlan(("value",), 100, middle, True)
+    calls = []
+    model = Adapter(calls)
+    sample, _ = sampled_history.predict(source, x, data, recipe, model, as_of=5)
+    control, _ = extended_history.predict(task, x, data, recipe, model)
+    assert len(calls) == 3 * windows + 1
+    calls.clear()
+    a, b = sampled_history.compare(source, x, data, recipe, model, as_of=5)
+    np.testing.assert_array_equal(a, control)
+    np.testing.assert_array_equal(b, sample)
+    assert len(calls) == 2 * windows + 1
+    assert sum(regular for regular, _ in calls) == windows

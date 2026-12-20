@@ -48,6 +48,32 @@ def predict(source, x, train, recipe, learner, *, as_of, threads=2, limit=250_00
     The graph must include every released training request followed by the
     queries. Running this on a preselected row sample would change the prior.
     """
+    result = _fit(source, x, train, recipe, learner, as_of, threads, limit)
+    if result is None:
+        return None
+    forecast, audit, _ = result
+    return forecast, audit
+
+
+def compare(source, x, train, recipe, learner, *, as_of, threads=2, limit=250_000):
+    """Compare on one origin and seed, sharing the regularized window fits."""
+    result = _fit(source, x, train, recipe, learner, as_of, threads, limit)
+    if result is None:
+        return None
+    forecast, _, regularized = result
+    primary, _ = extended_history.predict_windows(
+        source.task,
+        x,
+        train,
+        replace(recipe, regularized=False),
+        learner,
+        threads=threads,
+    )
+    # Preserve the original summation order even when the two supports coincide.
+    return np.mean(primary + regularized, axis=0), forecast
+
+
+def _fit(source, x, train, recipe, learner, as_of, threads, limit):
     task = source.task
     if (
         recipe is None
@@ -65,7 +91,7 @@ def predict(source, x, train, recipe, learner, *, as_of, threads=2, limit=250_00
     if selection is None:
         return None
     ids, shift = selection
-    smooth, audit = extended_history.predict(
+    regularized, audit = extended_history.predict_windows(
         task, x, train, replace(recipe, regularized=False), variant()
     )
     raw, cost = fast_search.predict(
@@ -79,6 +105,6 @@ def predict(source, x, train, recipe, learner, *, as_of, threads=2, limit=250_00
         fast_search.Budget(limit, query_batch=8192, seed=recipe.seed),
     )
     adjusted = expit(logit(np.clip(raw, 1e-9, 1 - 1e-9)) + shift)
-    return (smooth + adjusted) / 2, dict(
-        regularized=audit, sampled=cost, log_odds_shift=shift
-    )
+    forecast = (np.mean(regularized, axis=0) + adjusted) / 2
+    report = dict(regularized=audit, sampled=cost, log_odds_shift=shift)
+    return forecast, report, regularized

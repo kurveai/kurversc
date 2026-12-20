@@ -70,6 +70,8 @@ def choose(src, backend, budget, history_dir):
                 reference=z.ref,
                 timing=z.timed,
                 plain=z.plain,
+                timing_repeat=z.get("timed_repeat"),
+                plain_repeat=z.get("plain_repeat"),
             )
         )
     root = src.root / "outer"
@@ -241,6 +243,16 @@ def finish(context, out, threads, memory, history_dir, *, learner=None):
             and info["arm"] == "reference"
         )
         info["sampled"] = True
+    if r.get("records", {}).get("outer", {}).get("issued_offset"):
+        if (
+            original["method"] != "timing"
+            or not original["accepted"]
+            or info["arm"] != "reference"
+        ):
+            raise ValueError(
+                "Historical offset already applied to the issued timing forecast"
+            )
+        info.update(issued_offset=True, reason="validated_issued_offset")
     info["selection_seconds"] = time.perf_counter() - start
     print("historical choice", info["arm"], info["reason"], flush=True)
     info["base_prediction_sha256"] = r["predictions_sha256"]

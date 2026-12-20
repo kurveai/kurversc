@@ -50,21 +50,41 @@ def _probabilities(values):
 
 
 def observe(
-    support, *, learner, origin, available, entities, y, reference, timing, plain
+    support,
+    *,
+    learner,
+    origin,
+    available,
+    entities,
+    y,
+    reference,
+    timing,
+    plain,
+    timing_repeat=None,
+    plain_repeat=None,
 ):
     """Two fixed comparisons and their paired contrast on released outcomes."""
     ref = _probabilities(reference)
     arms = {}
-    for name, values in (("timing", timing), ("plain", plain)):
-        p = _probabilities(values)
-        if p.shape != ref.shape:
+    if (timing_repeat is None) != (plain_repeat is None):
+        raise ValueError("Expected both support arms for every seed")
+    for name, values, repeat in (
+        ("timing", timing, timing_repeat),
+        ("plain", plain, plain_repeat),
+    ):
+        forecasts = [_probabilities(values)]
+        if repeat is not None:
+            forecasts.append(_probabilities(repeat))
+        if any(p.shape != ref.shape for p in forecasts):
             raise ValueError("Unaligned predictions")
-        arms[name] = (ref + p) / 2
+        arms[name] = (ref + np.stack(forecasts)) / 2
     period = tb.paired_period(origin, available, entities, y, ref, arms, auc)
     timed, control = period.effects["timing"], period.effects["plain"]
     effects = dict(period.effects)
     effects["increment"] = tb.Comparison(
-        timed.gain - control.gain, timed.influence - control.influence
+        timed.gain - control.gain,
+        timed.influence - control.influence,
+        tuple(a - b for a, b in zip(timed.seed_gains, control.seed_gains, strict=True)),
     )
     return Observation(
         learners.name(learner),

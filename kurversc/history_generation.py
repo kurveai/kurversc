@@ -5,7 +5,7 @@ A period shares one graph across all of its competing support plans.
 """
 
 from copy import copy
-from dataclasses import asdict
+from dataclasses import asdict, replace
 import gc
 import json
 from pathlib import Path
@@ -59,7 +59,20 @@ def periods(src, ledger, query, count=3):
         query = train[(train[clock] >= cut) & (train[clock] + t.timedelta <= end)]
 
 
-def _forecast(trial, cut, train, query, *, latest, pooled, work, threads, memory):
+def _forecast(
+    trial,
+    cut,
+    train,
+    query,
+    *,
+    latest,
+    pooled,
+    work,
+    threads,
+    memory,
+    replicate=False,
+    correction=False,
+):
     src = copy(trial.src)
     src.manifest = dict(src.manifest, inner_cutoff=str(cut))
     task = src.task
@@ -77,7 +90,15 @@ def _forecast(trial, cut, train, query, *, latest, pooled, work, threads, memory
         budget=budget,
     )
     need = {chosen.name}
-    if not latest:
+    if correction:
+        from . import history_adjustments
+
+        # Nominate on the full mature ledger. Bound only the historical refit.
+        budget = replace(budget, rows=min(budget.rows, budget.screen_rows))
+        query = query.iloc[
+            history_adjustments.evidence_rows(query[task.entity_col])
+        ].reset_index(drop=True)
+    elif not latest:
         need.update(("recent", "pool"))
     if pooled:
         need.add("pool")
@@ -104,7 +125,7 @@ def _forecast(trial, cut, train, query, *, latest, pooled, work, threads, memory
             prop = request_propagation.Propagation()
             x, tr, q, _ = graph.features(prop, None, True)
             pd.testing.assert_frame_equal(q[keys], query[keys], check_dtype=False)
-            meta, frames = timed_history.blocks(graph, linked=True)
+            meta, frames = timed_history.blocks(graph, linked=not correction)
             if not {"tempo", "wait"} <= set(frames):
                 return None
             graph.con.close()
@@ -122,7 +143,7 @@ def _forecast(trial, cut, train, query, *, latest, pooled, work, threads, memory
                     )["joint"]
                 return column_cache[name]
 
-            def ordinary(name, adapter):
+            def ordinary(name, adapter, seed=budget.seed):
                 ids = graph.positions[name]
                 return fast_search.predict(
                     adapter,
@@ -132,15 +153,43 @@ def _forecast(trial, cut, train, query, *, latest, pooled, work, threads, memory
                     fields(name),
                     graph.categorical,
                     ids,
-                    fast_search.Budget(len(ids), seed=budget.seed, query_batch=8192),
+                    fast_search.Budget(len(ids), seed=seed, query_batch=8192),
                 )[0]
 
-            def timing(name):
-                plan = timed_history.TimingPlan(
-                    name, tuple(fields(name)), meta, budget.seed
-                )
+            def timing(name, seed=budget.seed):
+                plan = timed_history.TimingPlan(name, tuple(fields(name)), meta, seed)
                 return timed_history.predict_companion(phase, frames, plan=plan)[0]
 
+            if correction:
+                # Older controls use a fixed timing recipe. Never import later
+                # validation-selected features or weights into earlier origins.
+                spec = recovery_search.Candidate("joint", chosen.name)
+                cols = tuple(fields(chosen.name))
+                if not cols:
+                    return None
+                phase.groups["joint"] = cols
+                plan = timed_history.TimingPlan(chosen.name, cols, meta, budget.seed)
+
+                def replay(seed):
+                    return timed_history.predict(
+                        phase,
+                        {spec.name: spec},
+                        {spec.name: 1.0},
+                        frames,
+                        plan=replace(plan, seed=seed),
+                    )[0]
+
+                z = pd.DataFrame(
+                    dict(
+                        entity=query[task.entity_col],
+                        y=query[task.target_col],
+                        issued=replay(budget.seed),
+                        issued_repeat=replay(budget.seed + 1),
+                    )
+                )
+                return history_adjustments.summarize(
+                    x.iloc[len(tr) :], graph.categorical, z
+                )
             if latest:
                 # Use the actual issued validation forecast as the final comparison.
                 ref = trial.v.prediction.to_numpy()
@@ -181,6 +230,10 @@ def _forecast(trial, cut, train, query, *, latest, pooled, work, threads, memory
                     plain=plain,
                 )
             )
+            # Share the same requests and fixed reference across training seeds.
+            if replicate:
+                z["timed_repeat"] = timing(chosen.name, budget.seed + 1)
+                z["plain_repeat"] = ordinary(chosen.name, regularized, budget.seed + 1)
             # Keep numeric evidence only on forecast rows, never a training matrix.
             from . import history_adjustments as adjustments
 
@@ -219,7 +272,8 @@ def _prepare(trial, root, doc, threads, memory, alpha):
         return "unsupported_availability_or_context"
     if trial.s.get("snapshot_replay", {}).get("accepted"):
         return "replay_already_validated"
-    if trial.plan["accepted"]:
+    correction = trial.plan["accepted"] and trial.plan["method"] == "timing"
+    if trial.plan["accepted"] and not correction:
         if trial.plan["method"] == "long_history" and getattr(
             trial, "sampling_inputs", None
         ):
@@ -244,6 +298,42 @@ def _prepare(trial, root, doc, threads, memory, alpha):
     )
     history = []
     comparisons = []
+    if correction:
+        from . import history_adjustments
+
+        if len(rolling) < 3 or getattr(trial, "timing_evidence", None) is None:
+            return "insufficient_timing_history"
+        latest, ready, _, ev = rolling[0]
+        pd.testing.assert_frame_equal(
+            trial.v[trial.keys].reset_index(drop=True),
+            ev[trial.keys],
+            check_dtype=False,
+        )
+        np.testing.assert_array_equal(trial.v[t.target_col], ev[t.target_col])
+        history.append((latest, ready, None, trial.timing_evidence))
+        doc["issued_primary"] = trial.plan["primary"]
+        for cut, ready, train, ev in rolling[1:]:
+            values = _forecast(
+                trial,
+                cut,
+                train,
+                ev,
+                latest=False,
+                pooled=False,
+                work=root,
+                threads=threads,
+                memory=memory,
+                correction=True,
+            )
+            if values is None:
+                return "no_compatible_timing_family"
+            history.insert(0, (cut, ready, None, values))
+        doc["offset_windows"] = [
+            dict(origin=str(cut), available=str(ready), rows=len(values[1]))
+            for cut, ready, _, values in history
+        ]
+        history_adjustments.offset(history, doc, alpha)
+        return "issued_timing_evaluated"
     for j, (cut, ready, train, ev) in enumerate(rolling):
         print("generating historical evidence", j, cut, len(train), len(ev), flush=True)
         item = _forecast(
@@ -253,6 +343,7 @@ def _prepare(trial, root, doc, threads, memory, alpha):
             ev,
             latest=j == 0,
             pooled=pooled,
+            replicate=j < 2,
             work=root,
             threads=threads,
             memory=memory,
@@ -277,6 +368,8 @@ def _prepare(trial, root, doc, threads, memory, alpha):
                     reference=z.ref,
                     timing=z.timed,
                     plain=z.plain,
+                    timing_repeat=z.get("timed_repeat"),
+                    plain_repeat=z.get("plain_repeat"),
                 ),
             )
         if pool is not None:

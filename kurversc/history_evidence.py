@@ -64,6 +64,19 @@ def sampled(src, model, recipe, history_dir):
     require_mature(src, study)
     if doc["budget"]["seed"] != recipe.seed:
         raise ValueError("Historical sampling seed changed")
+    if "seeds" in study:
+        # Joint paired effect. Every seed must improve on every mature date.
+        estimates = study["estimates"]
+        if study["seeds"] != [recipe.seed, recipe.seed + 1] or len(estimates) != 1:
+            return False
+        cells = np.asarray(estimates[0].get("seed_gains"), dtype=float)
+        return (
+            cells.shape == (len(estimates[0]["gains"]), 2)
+            and np.isfinite(cells).all()
+            and bool((cells > 0).all())
+            and np.allclose(cells.mean(axis=1), estimates[0]["gains"])
+            and supported(estimates)
+        )
     required = (
         len(study.get("controls", ())) or 4
     )  # legacy two-control, two-seed archives
@@ -109,13 +122,26 @@ def fallback(src, backend, arm, history_dir):
     )
 
 
-def offset_context(src, backend, frame, history_dir):
-    data = metadata(src, backend, history_dir).get("offset")
+def offset_context(
+    src, backend, frame, history_dir, *, baseline="adaptive_timing", primary=None
+):
+    doc = metadata(src, backend, history_dir)
+    data = doc.get("offset")
     if not data:
         return None
+    if data.get("baseline", "adaptive_timing") != baseline:
+        return None
+    if baseline == "issued_timing" and (
+        not primary or primary != doc.get("issued_primary")
+    ):
+        raise ValueError(
+            "Issued timing correction belongs to a different primary forecast"
+        )
     require_mature(src, data)
     if not supported(list(data["evidence"].values())):
         raise ValueError("Insufficient evidence for historical offset")
+    if any(name not in frame for name, _ in data["keys"]):
+        return None
     return apply_offset(frame, data)
 
 

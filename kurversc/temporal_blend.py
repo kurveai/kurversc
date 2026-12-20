@@ -19,6 +19,7 @@ from . import fast_selection
 class Comparison:
     gain: float
     influence: np.ndarray
+    seed_gains: tuple[float, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -37,6 +38,7 @@ class Estimate:
     lower: float
     upper: float
     status: str
+    seed_gains: tuple[tuple[float, ...], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -93,7 +95,10 @@ def paired_period(origin, available, entities, y, baseline, alternatives, score)
         values, terms = evaluate(predictions)
         if len(ref) not in (1, len(values)):
             raise ValueError("Expected a common baseline or a matched seed grid")
-        out[name] = Comparison(float((values - ref).mean()), terms - influence)
+        delta = values - ref
+        out[name] = Comparison(
+            float(delta.mean()), terms - influence, tuple(map(float, delta))
+        )
     return Period(origin, available, ids.copy(), out)
 
 
@@ -144,13 +149,17 @@ def select(history, as_of, *, alpha=0.05):
         clustered = np.bincount(codes, weights=contributions) / len(effects)
         se = float(np.linalg.norm(clustered) * np.sqrt(n / (n - 1)))
         lower, upper = float(mean - quantile * se), float(mean + quantile * se)
-        if min(gains) <= 0:
+        if min(gains) <= 0 or any(
+            effect.seed_gains and min(effect.seed_gains) <= 0 for effect in effects
+        ):
             status = "inconsistent"
         elif not (lower > 0 and se > 0):
             status = "uncertain"
         else:
             status = "eligible"
-        results[name] = Estimate(gains, mean, se, lower, upper, status)
+        results[name] = Estimate(
+            gains, mean, se, lower, upper, status, tuple(e.seed_gains for e in effects)
+        )
     passing = {name: r.lower for name, r in results.items() if r.status == "eligible"}
     if not passing:
         return Decision(None, "no_supported_gain", results, n)
