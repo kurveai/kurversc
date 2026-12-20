@@ -77,7 +77,8 @@ class ObjectBreadth:
         for cutoff in sorted(times.unique()):
             positions = np.flatnonzero(times.eq(cutoff).to_numpy())
             ids = requests.iloc[positions]["__event_entity"].astype(str).to_numpy()
-            self.con.register("requested_roots",pd.DataFrame({"entity":np.unique(ids)}))
+            self.con.register("requested_roots",pd.DataFrame({
+                "entity":pd.Series(np.unique(ids),dtype=object)}))
             stamp = f"TIMESTAMP {literal(pd.Timestamp(cutoff))}"
             blocks = []
             for number,path in enumerate(self.paths):

@@ -182,7 +182,7 @@ class PlannerTrainingConfig:
 
 
 class KurvePlannerRanker:
-    """CatBoost candidate ranker used to validate the planner training signal."""
+    """Candidate ranker with an explicit grouping and persistence adapter."""
 
     def __init__(
         self,
@@ -191,7 +191,11 @@ class KurvePlannerRanker:
         feature_columns: Sequence[str],
         categorical_columns: Sequence[str],
         training_config: PlannerTrainingConfig,
+        adapter=None,
     ) -> None:
+        from .catboost_backend import PlannerAdapter
+
+        self.adapter = adapter or PlannerAdapter
         self.model = model
         self.feature_columns = tuple(feature_columns)
         self.categorical_columns = tuple(categorical_columns)
@@ -204,8 +208,11 @@ class KurvePlannerRanker:
         *,
         validation_episodes: Sequence[PlannerEpisode] = (),
         config: PlannerTrainingConfig | None = None,
+        adapter=None,
     ) -> "KurvePlannerRanker":
-        from catboost import CatBoostRanker, Pool
+        from .catboost_backend import PlannerAdapter
+
+        adapter = adapter or PlannerAdapter
 
         settings = config or PlannerTrainingConfig()
         train = _ranking_frame(train_episodes)
@@ -213,49 +220,21 @@ class KurvePlannerRanker:
             raise ValueError("No eligible ranking episodes were found for training")
         feature_columns, categorical_columns = _feature_columns(train)
         train_x = _prepare_features(train, feature_columns, categorical_columns)
-        train_pool = Pool(
-            train_x,
-            label=train["_relevance"],
-            group_id=train["_episode_id"],
-            group_weight=train["_group_weight"],
-            cat_features=list(categorical_columns),
-        )
-
-        validation_pool = None
         validation = _ranking_frame(validation_episodes)
-        if not validation.empty:
-            validation_x = _prepare_features(
-                validation, feature_columns, categorical_columns
-            )
-            validation_pool = Pool(
-                validation_x,
-                label=validation["_relevance"],
-                group_id=validation["_episode_id"],
-                group_weight=validation["_group_weight"],
-                cat_features=list(categorical_columns),
-            )
-
-        model = CatBoostRanker(
-            iterations=settings.iterations,
-            depth=settings.depth,
-            learning_rate=settings.learning_rate,
-            loss_function=settings.loss_function,
-            eval_metric="NDCG:top=1",
-            random_seed=settings.random_state,
-            thread_count=settings.thread_count,
-            allow_writing_files=False,
-            verbose=False,
+        validation_x = (
+            None
+            if validation.empty
+            else _prepare_features(validation, feature_columns, categorical_columns)
         )
-        model.fit(
-            train_pool,
-            eval_set=validation_pool,
-            use_best_model=validation_pool is not None,
+        model = adapter.fit(
+            train, train_x, validation, validation_x, categorical_columns, settings
         )
         return cls(
             model=model,
             feature_columns=feature_columns,
             categorical_columns=categorical_columns,
             training_config=settings,
+            adapter=adapter,
         )
 
     def score_episode(self, episode: PlannerEpisode) -> np.ndarray:
@@ -268,9 +247,9 @@ class KurvePlannerRanker:
     def save(self, directory: str | Path) -> None:
         destination = Path(directory)
         destination.mkdir(parents=True, exist_ok=True)
-        self.model.save_model(str(destination / "ranker.cbm"))
+        self.adapter.save(self.model, destination)
         manifest = {
-            "artifact_type": "kurveplanner_catboost_ranker",
+            "artifact_type": self.adapter.artifact_type,
             "artifact_version": "1.0",
             "profile_version": PLANNER_PROFILE_VERSION,
             "feature_columns": list(self.feature_columns),
@@ -283,16 +262,20 @@ class KurvePlannerRanker:
         )
 
     @classmethod
-    def load(cls, directory: str | Path) -> "KurvePlannerRanker":
-        from catboost import CatBoostRanker
+    def load(cls, directory: str | Path, *, adapter=None) -> "KurvePlannerRanker":
+        from .catboost_backend import PlannerAdapter
+
+        adapter = adapter or PlannerAdapter
 
         source = Path(directory)
         manifest = json.loads((source / "manifest.json").read_text(encoding="utf-8"))
         if manifest.get("profile_version") != PLANNER_PROFILE_VERSION:
             raise ValueError("Planner artifact uses an unsupported profile version")
-        model = CatBoostRanker()
-        model.load_model(str(source / "ranker.cbm"))
+        if manifest["artifact_type"] != adapter.artifact_type:
+            raise ValueError("Planner artifact requires its matching adapter")
+        model = adapter.load(source)
         return cls(
+            adapter=adapter,
             model=model,
             feature_columns=manifest["feature_columns"],
             categorical_columns=manifest["categorical_columns"],

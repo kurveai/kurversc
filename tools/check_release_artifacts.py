@@ -25,7 +25,7 @@ def check(root):
         names = set(archive.namelist())
         metadata_name, = (name for name in names if name.endswith('.dist-info/METADATA'))
         metadata = BytesParser().parsebytes(archive.read(metadata_name))
-        assert metadata['Version'] == '0.2.0'
+        assert metadata['Version'] == '0.3.0'
         for file in (root/'kurversc').rglob('*.py'):
             if '_staged' in file.parts:
                 continue

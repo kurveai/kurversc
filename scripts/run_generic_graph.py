@@ -53,7 +53,9 @@ def graph_stage(arguments):
         with (check / "validation.log").open("a", buffering=1) as log:
             code, usage = _run_guarded([sys.executable, "-u", "-m", "scripts.benchmark_production_finalists_v2",
                 "--graph-root", str(graph_root), "--search-result", str(original_result),
-                "--dataset", dataset, "--task", task, "--output", str(validation)],
+                "--dataset", dataset, "--task", task, "--output", str(validation),
+                *(["--tuning-profile", value("--tuning-profile")]
+                  if "--tuning-profile" in arguments else [])],
                 cwd=ROOT, environment=dict(os.environ), log=log, minimum_available_memory_gb=0,
                 poll_seconds=5, task_time_limit_seconds=4*3600)
         dump(check / "validation-resources.json", usage)

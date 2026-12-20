@@ -5,6 +5,7 @@ Cached features are reused; three chronological holdout blocks replay the
 deployment refit lifecycle before selecting a bounded downstream challenger.
 """
 
+from kurversc import learners
 import argparse
 from dataclasses import asdict
 import gc
@@ -88,7 +89,9 @@ def main():
             dict(origin=str(pd.Timestamp(cuts[0])), cutoffs=list(map(str, cuts)))
         )
     task = "classification" if metadata["metric"] == "roc_auc" else "regression"
-    policies = bounded_temporal_policies(task)
+    backend = learners.staged_backend()
+    policies = tuple(p for p in bounded_temporal_policies(task)
+                     if p.readout == "direct" or learners.supports(backend, "ordered"))
     manifest = dict(
         cache=str(args.cache),
         metadata=metadata,
@@ -97,7 +100,8 @@ def main():
         observed_refit_frames=holdout_frames,
         seeds=list(map(int, args.seeds.split(","))),
         row_limit=100_000,
-        model_params=dict(thread_count=args.threads),
+        model_backend=backend,
+        model_params=learners.stage_params(backend, threads=args.threads),
         phase_frozen_cache=str(args.phase_frozen_cache)
         if args.phase_frozen_cache
         else None,
@@ -215,6 +219,7 @@ def main():
                             task=task,
                             categorical=categorical,
                             random_state=seed,
+                            learner=backend,
                             model_params=manifest["model_params"],
                             frame_model_cache=model_cache,
                         )

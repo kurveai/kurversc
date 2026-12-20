@@ -84,7 +84,7 @@ def mature_support_mask(timestamps, *, origin, horizon, refit_frames, policy, av
     if available_at is not None:
         ready = pd.Series(pd.to_datetime(available_at),index=times.index)
         boundary = support["refit"][0] if support["refit"] else pd.Timestamp(origin)
-        mask &= (ready.le(pd.Timestamp(origin)) & (~times.isin(support["initial"]) | ready.le(boundary))).to_numpy()
+        mask = mask & (ready.le(pd.Timestamp(origin)) & (~times.isin(support["initial"]) | ready.le(boundary))).to_numpy()
     if ((times[mask] + pd.Timedelta(horizon)) > pd.Timestamp(origin)).any():
         raise ValueError("Immature labels reached a signal readout")
     return mask, support

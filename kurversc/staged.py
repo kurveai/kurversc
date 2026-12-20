@@ -13,6 +13,7 @@ import subprocess
 import sys
 import time
 
+from . import learners
 from .task_context import TaskContext
 from .task_source import CONTEXT_ENV, ContextTaskSource
 
@@ -40,7 +41,7 @@ def _runtime_entry():
     raise ImportError("The complete staged runtime is missing; install a wheel built from the current source")
 
 
-def run_staged_task(context, *, output,task_hours=23.75,minimum_available_memory_gib=8.,poll_seconds=2.):
+def run_staged_task(context, *, output,model_backend=learners.DEFAULT_BACKEND,task_hours=23.75,minimum_available_memory_gib=8.,poll_seconds=2.):
     """Search, select, refit and forecast an explicit task in one owned process.
 
     ``context`` is a TaskContext or its checksummed context.json. Reuse that
@@ -58,6 +59,8 @@ def run_staged_task(context, *, output,task_hours=23.75,minimum_available_memory
         import psutil
     except ImportError as error:
         raise ImportError("Install kurversc[staged] for the supervised complete pipeline") from error
+    if model_backend not in learners.CORE_BACKENDS:
+        raise ValueError("Subprocess execution needs a named model_backend")
     output = Path(output).resolve()
     output.mkdir(parents=True,exist_ok=True)
     path = context.export(output/"input-context") if isinstance(context,TaskContext) else Path(context).resolve()
@@ -69,20 +72,32 @@ def run_staged_task(context, *, output,task_hours=23.75,minimum_available_memory
     state_path = output/"portable-state.json"
     if state_path.exists():
         state = json.loads(state_path.read_text())
+        if state.get("model_backend", learners.DEFAULT_BACKEND) != model_backend:
+            raise ValueError("Cannot change learners when resuming an existing task")
         if state["task_hours"]!=task_hours:
             raise ValueError("Cannot reset the task deadline with a different budget")
     else:
         original = started_epoch-source.manifest.get("preprocessing_seconds",0.)
-        state = dict(task_hours=task_hours,first_started_epoch=original,deadline_epoch=original+task_hours*3600)
+        state = dict(task_hours=task_hours,model_backend=model_backend,first_started_epoch=original,deadline_epoch=original+task_hours*3600)
         state_path.write_text(json.dumps(state,sort_keys=True)+"\n")
     if state["deadline_epoch"]<=time.time():
         raise TimeoutError("The original complete-procedure deadline is exhausted")
     # A frozen public recipe must not inherit a research shell's hidden tree,
-    # frame, winner or selector overrides. Resource admission is explicit.
-    resource_keys = {"KURVERSC_DUCKDB_MEMORY_LIMIT", "KURVERSC_DUCKDB_MAX_TEMP_DIRECTORY_SIZE"}
+    # frame, winner or selector overrides. Forward explicit execution settings.
+    execution_keys = {
+        "KURVERSC_DUCKDB_MEMORY_LIMIT",
+        "KURVERSC_DUCKDB_MAX_TEMP_DIRECTORY_SIZE",
+        "KURVERSC_REUSE_FRAME_REGISTRATIONS",
+        "KURVERSC_PRUNE_UNUSED_REPLAY_NODES",
+        "KURVERSC_REUSE_ALIGNED_COHORTS",
+        "KURVERSC_ARROW_STRING_SCANS",
+        "KURVERSC_STREAM_CONTEXT_TABLES",
+        "KURVERSC_DEFER_DEEP_REACHABILITY",
+    }
     environment = {k:v for k,v in os.environ.items()
-        if not k.startswith("KURVERSC_") or k in resource_keys}
+        if not k.startswith("KURVERSC_") or k in execution_keys}
     environment[CONTEXT_ENV] = str(path)
+    environment["KURVERSC_MODEL_BACKEND"] = model_backend
     environment["PYTHONPATH"] = str(root)+os.pathsep+environment.get("PYTHONPATH","")
     command = [sys.executable,"-u","-m",module,"--context",str(path),"--output",str(output),"--hours",str(task_hours)]
     reason = None
@@ -131,8 +146,9 @@ def main():
     parser.add_argument("--output",type=Path,required=True)
     parser.add_argument("--hours",type=float,default=23.75)
     parser.add_argument("--minimum-available-memory-gib",type=float,default=8.)
+    parser.add_argument("--model-backend",choices=learners.CORE_BACKENDS,default=learners.DEFAULT_BACKEND)
     args = parser.parse_args()
-    result = run_staged_task(args.context,output=args.output,task_hours=args.hours,
+    result = run_staged_task(args.context,output=args.output,model_backend=args.model_backend,task_hours=args.hours,
         minimum_available_memory_gib=args.minimum_available_memory_gib)
     print(json.dumps(dict(status=result.report["status"],predictions=str(result.output/"predictions.parquet"))))
 

@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1200" xml:space="preserve" viewBox="0 0 1800 1200" role="img" aria-labelledby="title description">
+<title id="title">What GraphReduce adds to a forecast</title>
+<desc id="description">Two customers each wrote four reviews, most recently four days ago. Three gaps of eight days suggest a different pattern from gaps of one, one and twenty-two days. GraphReduce describes the events and linked records. KurveRSC tests whether the resulting forecasts improve on earlier periods.</desc>
+<rect x="0" y="0" width="1800" height="1200" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<polyline points="75,43 98,56 75,70" fill="none" stroke="#006B62" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="75" cy="43" r="7" fill="#006B62" stroke="none" stroke-width="2"/>
+<circle cx="98" cy="56" r="7" fill="#132D42" stroke="none" stroke-width="2"/>
+<circle cx="75" cy="70" r="7" fill="#42A795" stroke="none" stroke-width="2"/>
+<text x="121" y="67" font-family="Arial, sans-serif" font-weight="700" text-anchor="start" font-size="33" fill="#132D42">KurveRSC</text>
+<polyline points="311,42 311,70" fill="none" stroke="#C2D0D2" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="337" y="65" font-family="Arial, sans-serif" font-weight="700" text-anchor="start" font-size="20" fill="#4D6472">RELATIONAL SIGNAL COMPRESSION</text>
+<text x="1730" y="65" font-family="Arial, sans-serif" font-weight="700" text-anchor="end" font-size="20" fill="#006B62">FIGURE 04     /     GRAPHREDUCE     /     0.3.0 RESEARCH</text>
+<polyline points="70,95 1730,95" fill="none" stroke="#132D42" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="68" y="170" font-family="Georgia, serif" font-weight="400" text-anchor="start" font-size="61" fill="#132D42">What GraphReduce adds to a forecast</text>
+<text x="71" y="219" font-family="Arial, sans-serif" font-weight="400" text-anchor="start" font-size="28" fill="#2E4858">Two customers each wrote four reviews. Both last posted four days ago. What can the gaps between reviews tell us?</text>
+<rect x="70" y="264" width="1660" height="401" rx="0" fill="#F0F4F6" stroke="none" stroke-width="2"/>
+<rect x="70" y="264" width="1660" height="5" rx="0" fill="#132D42" stroke="none" stroke-width="2"/>
+<text x="105" y="316" font-family="Arial, sans-serif" font-weight="700" text-anchor="start" font-size="21" fill="#4D6472">REVIEW HISTORY</text>
+<text x="1242" y="316" font-family="Arial, sans-serif" font-weight="700" text-anchor="start" font-size="21" fill="#4D6472">AFTER A FOUR-DAY WAIT</text>
+<text x="1242" y="348" font-family="Arial, sans-serif" font-weight="400" text-anchor="start" font-size="24" fill="#2E4858">Another review within a week?</text>
+<polyline points="1204,299 1204,579" fill="none" stroke="#C2D0D2" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1118.0" y="317" font-family="Arial, sans-serif" font-weight="700" text-anchor="middle" font-size="23" fill="#132D42">Day 30</text>
+<text x="1118.0" y="345" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle" font-size="21" fill="#4D6472">Cutoff</text>
+<polyline points="1118.0,365 1118.0,573" fill="none" stroke="#132D42" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="105" y="414" font-family="Arial, sans-serif" font-weight="700" text-anchor="start" font-size="28" fill="#006B62">Customer A</text>
+<polyline points="369.8,406 1118.0,406" fill="none" stroke="#C2D0D2" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="395.6,406 602.0,406" fill="none" stroke="#006B62" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="498.8" y="386" font-family="Arial, sans-serif" font-weight="700" text-anchor="middle" font-size="22" fill="#006B62">8 days</text>
+<polyline points="602.0,406 808.4000000000001,406" fill="none" stroke="#006B62" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="705.2" y="386" font-family="Arial, sans-serif" font-weight="700" text-anchor="middle" font-size="22" fill="#006B62">8 days</text>
+<polyline points="808.4000000000001,406 1014.8000000000001,406" fill="none" stroke="#006B62" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="911.6000000000001" y="386" font-family="Arial, sans-serif" font-weight="700" text-anchor="middle" font-size="22" fill="#006B62">8 days</text>
+<circle cx="395.6" cy="406" r="9" fill="#006B62" stroke="none" stroke-width="2"/>
+<text x="395.6" y="447" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle" font-size="21" fill="#4D6472">2</text>
+<circle cx="602.0" cy="406" r="9" fill="#006B62" stroke="none" stroke-width="2"/>
+<text x="602.0" y="447" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle" font-size="21" fill="#4D6472">10</text>
+<circle cx="808.4000000000001" cy="406" r="9" fill="#006B62" stroke="none" stroke-width="2"/>
+<text x="808.4000000000001" y="447" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle" font-size="21" fill="#4D6472">18</text>
+<circle cx="1014.8000000000001" cy="406" r="9" fill="#006B62" stroke="none" stroke-width="2"/>
+<text x="1014.8000000000001" y="447" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle" font-size="21" fill="#4D6472">26</text>
+<text x="1066.4" y="386" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle" font-size="20" fill="#4D6472">4 days</text>
+<text x="1242" y="419" font-family="Georgia, serif" font-weight="700" text-anchor="start" font-size="47" fill="#006B62">3 of 3</text>
+<text x="1423" y="413" font-family="Arial, sans-serif" font-weight="400" text-anchor="start" font-size="25" fill="#2E4858">eligible gaps</text>
+<text x="105" y="544" font-family="Arial, sans-serif" font-weight="700" text-anchor="start" font-size="28" fill="#9C4528">Customer B</text>
+<polyline points="369.8,536 1118.0,536" fill="none" stroke="#C2D0D2" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="395.6,536 421.4,536" fill="none" stroke="#9C4528" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="421.4,536 447.2,536" fill="none" stroke="#9C4528" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="447.2,536 1014.8000000000001,536" fill="none" stroke="#9C4528" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="731.0" y="516" font-family="Arial, sans-serif" font-weight="700" text-anchor="middle" font-size="22" fill="#9C4528">22 days</text>
+<circle cx="395.6" cy="536" r="9" fill="#9C4528" stroke="none" stroke-width="2"/>
+<text x="395.6" y="577" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle" font-size="21" fill="#4D6472">2</text>
+<circle cx="421.4" cy="536" r="9" fill="#9C4528" stroke="none" stroke-width="2"/>
+<text x="421.4" y="577" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle" font-size="21" fill="#4D6472">3</text>
+<circle cx="447.2" cy="536" r="9" fill="#9C4528" stroke="none" stroke-width="2"/>
+<text x="447.2" y="577" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle" font-size="21" fill="#4D6472">4</text>
+<circle cx="1014.8000000000001" cy="536" r="9" fill="#9C4528" stroke="none" stroke-width="2"/>
+<text x="1014.8000000000001" y="577" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle" font-size="21" fill="#4D6472">26</text>
+<text x="1066.4" y="516" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle" font-size="20" fill="#4D6472">4 days</text>
+<text x="1242" y="549" font-family="Georgia, serif" font-weight="700" text-anchor="start" font-size="47" fill="#9C4528">0 of 1</text>
+<text x="1423" y="543" font-family="Arial, sans-serif" font-weight="400" text-anchor="start" font-size="25" fill="#2E4858">eligible gap</text>
+<polyline points="103,598 1694,598" fill="none" stroke="#C2D0D2" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="105" y="638" font-family="Arial, sans-serif" font-weight="400" text-anchor="start" font-size="25" fill="#132D42">Only past gaps lasting at least four days qualify. Customer B’s two one-day gaps ended too soon to count.</text>
+<text x="70" y="738" font-family="Arial, sans-serif" font-weight="700" text-anchor="start" font-size="24" fill="#006B62">01</text>
+<text x="123" y="738" font-family="Arial, sans-serif" font-weight="700" text-anchor="start" font-size="32" fill="#132D42">Linked attributes</text>
+<text x="70" y="789" font-family="Arial, sans-serif" font-weight="400" text-anchor="start" font-size="25" fill="#2E4858">Follow reviews to the products a customer</text>
+<text x="70" y="823" font-family="Arial, sans-serif" font-weight="400" text-anchor="start" font-size="25" fill="#2E4858">reviewed. Summarize attributes such as</text>
+<text x="70" y="857" font-family="Arial, sans-serif" font-weight="400" text-anchor="start" font-size="25" fill="#2E4858">price using only records available at the</text>
+<text x="70" y="891" font-family="Arial, sans-serif" font-weight="400" text-anchor="start" font-size="25" fill="#2E4858">forecast cutoff.</text>
+<text x="640" y="738" font-family="Arial, sans-serif" font-weight="700" text-anchor="start" font-size="24" fill="#006B62">02</text>
+<text x="693" y="738" font-family="Arial, sans-serif" font-weight="700" text-anchor="start" font-size="32" fill="#132D42">Event tempo</text>
+<text x="640" y="789" font-family="Arial, sans-serif" font-weight="400" text-anchor="start" font-size="25" fill="#2E4858">Measure how tightly events cluster and</text>
+<text x="640" y="823" font-family="Arial, sans-serif" font-weight="400" text-anchor="start" font-size="25" fill="#2E4858">how quickly activity changes. Four reviews</text>
+<text x="640" y="857" font-family="Arial, sans-serif" font-weight="400" text-anchor="start" font-size="25" fill="#2E4858">spread evenly over time look different</text>
+<text x="640" y="891" font-family="Arial, sans-serif" font-weight="400" text-anchor="start" font-size="25" fill="#2E4858">from three in a burst and one much later.</text>
+<text x="1209" y="738" font-family="Arial, sans-serif" font-weight="700" text-anchor="start" font-size="24" fill="#006B62">03</text>
+<text x="1262" y="738" font-family="Arial, sans-serif" font-weight="700" text-anchor="start" font-size="32" fill="#132D42">Time to return</text>
+<text x="1209" y="789" font-family="Arial, sans-serif" font-weight="400" text-anchor="start" font-size="25" fill="#2E4858">Compare the current wait with completed</text>
+<text x="1209" y="823" font-family="Arial, sans-serif" font-weight="400" text-anchor="start" font-size="25" fill="#2E4858">gaps of at least that length. Keep both</text>
+<text x="1209" y="857" font-family="Arial, sans-serif" font-weight="400" text-anchor="start" font-size="25" fill="#2E4858">the share that ended within the forecast</text>
+<text x="1209" y="891" font-family="Arial, sans-serif" font-weight="400" text-anchor="start" font-size="25" fill="#2E4858">window and the number of eligible gaps.</text>
+<rect x="70" y="948" width="1660" height="157" rx="0" fill="#132D42" stroke="none" stroke-width="2"/>
+<text x="103" y="1005" font-family="Georgia, serif" font-weight="400" text-anchor="start" font-size="35" fill="#FFFFFF">KurveRSC</text>
+<text x="104" y="1050" font-family="Arial, sans-serif" font-weight="700" text-anchor="start" font-size="19" fill="#B2DED4">MODEL SELECTION</text>
+<polyline points="374,975 374,1078" fill="none" stroke="#4D6472" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="415" y="994" font-family="Arial, sans-serif" font-weight="400" text-anchor="start" font-size="26" fill="#FFFFFF">KurveRSC uses the population, class balance and dates available to choose a training window.</text>
+<text x="415" y="1030" font-family="Arial, sans-serif" font-weight="400" text-anchor="start" font-size="26" fill="#FFFFFF">It tests a 50/50 blend on two earlier periods. Both must improve, and the adjusted confidence</text>
+<text x="415" y="1066" font-family="Arial, sans-serif" font-weight="400" text-anchor="start" font-size="26" fill="#FFFFFF">interval for the average gain must stay above zero.</text>
+<text x="71" y="1158" font-family="Arial, sans-serif" font-weight="400" text-anchor="start" font-size="21" fill="#4D6472">Illustrative histories. The fractions describe past gaps. The model estimates future probabilities.</text>
+<text x="1730" y="1158" font-family="Arial, sans-serif" font-weight="400" text-anchor="end" font-size="21" fill="#4D6472">KurveRSC research    /    20 Dec 2026</text>
+</svg>

@@ -57,7 +57,10 @@ def run_task(args):
             raise TimeoutError("Complete task budget exhausted before generic candidates")
         with (worker/"generic-readouts.log").open("a",buffering=1) as log:
             subprocess.run([sys.executable,"-u","-m","scripts.benchmark_generic_readouts",
-                "--task-root",str(task_root),"--output",str(output),"--threads","4"],
+                "--task-root",str(task_root),"--output",str(output),"--threads","4",
+                "--prune-vetoed","--reuse-case-payloads",
+                *(["--tuning-profile", args.tuning_profile]
+                  if getattr(args,"tuning_profile",None) else [])],
                 cwd=fresh.ROOT,env=dict(os.environ),stdout=log,
                 stderr=subprocess.STDOUT,timeout=remaining,check=True)
     return 0

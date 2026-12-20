@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 import tempfile
 
+from . import learners
 from .staged import run_staged_task
 from .staged_runtime import staged_source_identity
 from .task_context import PredictionTask, TaskContext
@@ -17,7 +18,7 @@ from .task_context import PredictionTask, TaskContext
 
 def run_protocol_task(task, *, inner_split, outer_split, dataset_name,
                       task_name="prediction", seed=0, time_limit=None,
-                      cache_directory=None, run_identity=None):
+                      cache_directory=None, run_identity=None, model_backend=learners.DEFAULT_BACKEND):
     if seed != 0:
         raise ValueError("The frozen complete staged recipe uses deployment seed 0; other seeds are not silently ignored")
     kind = str(task.task_type).lower()
@@ -39,7 +40,7 @@ def run_protocol_task(task, *, inner_split, outer_split, dataset_name,
             and identity.get("task_fingerprint")):
         # Persistent reuse follows the caller's explicit content identity. Raw
         # database callers must version changed data, as with other caches.
-        binding = dict(source=identity, definition={**asdict(definition), "horizon": str(definition.horizon)},
+        binding = dict(model_backend=model_backend, source=identity, definition={**asdict(definition), "horizon": str(definition.horizon)},
             code=staged_source_identity(Path(__file__).resolve().parents[1]))
         key = hashlib.sha256(json.dumps(binding, sort_keys=True, default=str).encode()).hexdigest()
         output = Path(cache_directory) / "kurversc-complete" / key
@@ -54,5 +55,5 @@ def run_protocol_task(task, *, inner_split, outer_split, dataset_name,
     bundle = output / "input-context/context.json"
     if not bundle.exists():
         bundle = context.export(bundle.parent)
-    return run_staged_task(bundle, output=output, task_hours=hours,
+    return run_staged_task(bundle, output=output, task_hours=hours, model_backend=model_backend,
         minimum_available_memory_gib=8.)

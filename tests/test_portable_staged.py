@@ -107,6 +107,9 @@ def test_optional_file_providers_receive_separate_authorized_phases(tmp_path,mon
     assert not (inner/"tasks/previously unseen problem/test.parquet").exists()
     source = ContextTaskSource(file)
     require_supported_availability(source)
+    def forbid_database_materialization(*args,**kwargs):
+        raise AssertionError("A verified provider cache hit must not load database frames")
+    monkeypatch.setattr(ContextTaskSource,"_split",forbid_database_materialization)
     assert phase_source_root("unregistered-database",phase="inner")==inner
     file = inner/"db/table1.parquet"
     file.write_bytes(file.read_bytes()+b"modified")

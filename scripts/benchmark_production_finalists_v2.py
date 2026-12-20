@@ -34,7 +34,7 @@ CONTRACT = {**previous.CONTRACT, "origins": "up to three available origins",
     "capacity_fallback":"unchanged incumbent; no partial comparison"}
 
 
-def compare_cases(incumbent, challenger, control, candidate):
+def compare_cases(incumbent, challenger, control, candidate, *, require_no_loss=False):
     from kurversc.core import _rerank_objective, _select_temporal_rerank_trials
     folds = sorted({f for f, _ in control})
     expected = {(f, s) for f in folds for s in range(3)}
@@ -69,7 +69,8 @@ def compare_cases(incumbent, challenger, control, candidate):
             regression_negligible_relative_gain=.005, complexity_uncertainty_multiplier=1.,
             complexity_selector=True, practical_recent_ties=True)[-1]
         decisions[str(seed)] = "challenger" if chosen.config==challenger.config else "incumbent"
-        safety = safety and all(previous.finalist_loss(metric,b)<=previous.finalist_loss(metric,a)*1.01+1e-12
+        loss_ratio = 1. if require_no_loss else 1.01
+        safety = safety and all(previous.finalist_loss(metric,b)<=previous.finalist_loss(metric,a)*loss_ratio+1e-12
             for a,b in zip(records[0].cutoff_scores, records[1].cutoff_scores))
     admitted = safety and all(v=="challenger" for v in decisions.values())
     return dict(selected="challenger" if admitted else "incumbent",
@@ -176,7 +177,7 @@ def run(args):
     started=time.monotonic()
     pair=previous.choose_pair(args.graph_root,args.search_result,args.dataset,args.task)
     capacity=planned_capacity(pair) if pair else None
-    manifest=dict(contract=CONTRACT,dataset=args.dataset,task=args.task,search_result=str(args.search_result),
+    manifest=dict(contract={**CONTRACT, "tuning_profile": getattr(args,"tuning_profile",None)},dataset=args.dataset,task=args.task,search_result=str(args.search_result),
         search_result_sha256=digest(args.search_result),capacity=capacity,source_sha256=digest(__file__),
         candidates=[] if pair is None else [dict(arm=name,checkpoint=str(p),checkpoint_sha256=digest(p),
             config=asdict(t.config),feature_count=t.feature_count) for name,(p,t) in zip(("incumbent","challenger"),pair)])
@@ -216,7 +217,8 @@ def run(args):
                     return
     roots=[args.output/f"arms/{name}/task" for name in ("incumbent","challenger")]
     compatible_audits(*roots)
-    result=compare_cases(pair[0][1],pair[1][1],*(read_cases(r) for r in roots))
+    result=compare_cases(pair[0][1],pair[1][1],*(read_cases(r) for r in roots),
+        require_no_loss=bool(getattr(args,"tuning_profile",None)))
     chosen=manifest["candidates"][result["selected"]=="challenger"]
     dump(args.output/"results.json",dict(**result,checkpoint=chosen["checkpoint"],
         checkpoint_sha256=chosen["checkpoint_sha256"],config=chosen["config"],
@@ -234,6 +236,8 @@ def main():
     parser.add_argument("--task",required=True)
     parser.add_argument("--output",type=Path,required=True)
     parser.add_argument("--hours",type=float,default=4.)
+    from kurversc.tuning import TUNING_PROFILES
+    parser.add_argument("--tuning-profile", choices=TUNING_PROFILES)
     args=parser.parse_args()
     if not 0<args.hours<24:parser.error("Positive <24h audit required")
     args.output=args.output.resolve()

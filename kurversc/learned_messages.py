@@ -14,6 +14,7 @@ import re
 import numpy as np
 import pandas as pd
 
+from . import learners
 from .specs import Table, Relationship
 
 
@@ -90,6 +91,7 @@ class LearnedMessageFamily:
     neighbor_context_depth: int = 0
     neighbor_context_max_columns: int = 4
     neighbor_context_max_relations: int = 12
+    learner: object = learners.DEFAULT_BACKEND
     audit: list[dict] = field(default_factory=list, init=False)
     models_: dict = field(default_factory=dict, init=False, repr=False)
 
@@ -128,25 +130,22 @@ class LearnedMessageFamily:
         return tuple(c for c in encoded if encoded[c].nunique(dropna=False) > 1)
 
     def _fit_scorer(self, x, y, ids):
-        from catboost import CatBoostClassifier, CatBoostRegressor
-
         counts = pd.Series(ids).value_counts()
         weights = 1.0 / pd.Series(ids).map(counts).to_numpy()
-        cls = (
-            CatBoostClassifier if self.task_ == "classification" else CatBoostRegressor
+        return learners.fit_objective(
+            self.learner,
+            x,
+            y,
+            objective=self.task_,
+            sample_weight=weights,
+            seed=self.random_state,
+            options=dict(
+                iterations=self.iterations,
+                depth=6,
+                learning_rate=0.05,
+                thread_count=self.thread_count,
+            ),
         )
-        model = cls(
-            iterations=self.iterations,
-            depth=6,
-            learning_rate=0.05,
-            loss_function="Logloss" if self.task_ == "classification" else "MAE",
-            random_seed=self.random_state,
-            thread_count=self.thread_count,
-            verbose=False,
-            allow_writing_files=False,
-        )
-        model.fit(x, y, sample_weight=weights)
-        return model
 
     def _predict_scorer(self, model, x):
         values = (

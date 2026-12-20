@@ -3,6 +3,7 @@
 No exposure-role inference, semantic correction, recurrence recovery, sequence
 recovery or bounded-view procedures are imported by this module.
 """
+from kurversc import learners
 from contextlib import contextmanager
 from dataclasses import replace
 import copy
@@ -17,6 +18,7 @@ import pyarrow.parquet as pq
 import kurversc.core as core
 from kurversc import temporal_policy
 from kurversc.modeling import prepare_prediction_features
+from kurversc.parquet_rows import read_parquet_positions
 from kurversc.signal_challengers import (BoundedTextReadout, ChallengerUnavailable,
     challenger_policy, combine_predictions, mature_support_mask)
 from kurversc.temporal_policy import (TemporalFitPolicy, InsufficientPolicySupport,
@@ -27,7 +29,11 @@ from scripts.zero_aware_quantile_readout import ZeroAwareQuantileReadout
 MAX_OPTIONAL_FEATURE_CELLS = 500_000_000
 
 def digest(path):
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    result = hashlib.sha256()
+    with Path(path).open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            result.update(chunk)
+    return result.hexdigest()
 
 def freeze(path, value):
     path=Path(path)
@@ -195,6 +201,7 @@ def fit_prediction(x,y,times,vx,*,raw,meta,policy,phase,seed,zero=False):
         refit_frames=raw["observed_refit_frames"],policy=policy,
         task="classification" if meta["metric"]=="roc_auc" else "regression",
         categorical=[i for i,c in enumerate(x) if c in meta["feature_schema"]["categorical_columns"]],
+        learner=raw.get("model_backend", learners.staged_backend()),
         random_state=seed,row_limit=raw["row_limit"],model_params=raw["model_params"])
     if zero:
         kwargs["policy"]=replace(policy,name="zero_aware_same_support",readout="direct",blend_weight=1.)
@@ -234,9 +241,8 @@ def phase_frames(root, raw, policy, fold, *, frames=None,
         raise ChallengerUnavailable(f"Optional learner payload has {cells} cells; capacity is {maximum_feature_cells}")
     columns = [*(meta["feature_schema"]["columns"] if fit_available else []),
                meta["target"], "__event_entity", "__event_cutoff",*([availability] if availability else [])]
-    filter_cutoffs = headers.loc[visible, "__event_cutoff"].drop_duplicates().tolist()
-    train = pd.read_parquet(cache / "history.parquet", columns=columns,
-                           filters=[("__event_cutoff", "in", filter_cutoffs)])
+    train = read_parquet_positions(cache / "history.parquet",columns=columns,
+                                  positions=np.flatnonzero(visible.to_numpy()))
     if availability:
         dates = pd.to_datetime(train.__event_cutoff)
         boundary = support["refit"][0] if support["refit"] else pd.Timestamp(origin)
@@ -287,7 +293,7 @@ def materialize_outer(args, metadata, spec, base_policy):
     KURVERSC_DEFAULTS.update(full_training_frames=1, full_validation_frames=None,
         base_distribution_features=True, temporal_estimator_mode="frame_ensemble",
         duckdb_memory_limit=None, duckdb_max_temp_directory_size=None,
-        model_params={"iterations":1, "thread_count":1})
+        model_params=learners.stage_params(learners.staged_backend(), threads=1, materialize=True))
     system = AuditWinnerSystem(cache=resolve_cache_config(None, on_miss="raise"), run_identity=source.run_identity())
     system.peer_context_mode, system.peer_max_history_rows = "both", 50_000
     _, problem = system._fit_arm(task, outer.db_state, outer.train_table, outer.val_table,
@@ -314,7 +320,7 @@ def materialize_outer(args, metadata, spec, base_policy):
     problem = replace(problem, label_node=replace(labels, source=observed))
     options = _runtime_config()
     options.update(full_training_frames=len(support.cutoffs), temporal_estimator_mode="pooled",
-        model_params={"iterations":1, "thread_count":1})
+        model_params=learners.stage_params(learners.staged_backend(), threads=1, materialize=True))
     schema = metadata["feature_schema"]
     with _capture(schema["columns"], task.target_col, task.entity_col, task.entity_table) as (frames, _):
         fitted = kurversc.fit(**problem.fit_kwargs(), **options, random_state=0,

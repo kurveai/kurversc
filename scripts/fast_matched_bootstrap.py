@@ -46,11 +46,15 @@ def sample_positions(blocks, indices):
 
 
 def make_accelerated_selector():
-    """Translate exactly two reviewed expressions in the installed selector.
+    """Use native count-based resampling when available.
 
-    Fail closed if its implementation changes. Executed code is trusted local
-    module source, never data, prompts, schemas, or artifact-provided Python.
+    Older installations use two reviewed replacements on local module source.
+    Fail closed if the legacy implementation changes.
     """
+    from kurversc import temporal_policy
+
+    if hasattr(temporal_policy, "_recent_gain_lower_bound"):
+        return select_temporal_policy
     source = inspect.getsource(select_temporal_policy)
     replacements = {
         "[np.flatnonzero(codes == index) for index in range(len(unique))]":

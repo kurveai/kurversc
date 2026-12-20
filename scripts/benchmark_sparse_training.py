@@ -5,6 +5,7 @@ prediction cutoffs; source tables, peer/history cohorts and operation plan
 are unchanged. Controls must match the original full one-cutoff fit exactly.
 """
 
+from kurversc import learners
 import argparse
 import copy
 from dataclasses import asdict, replace
@@ -15,13 +16,11 @@ from pathlib import Path
 import resource
 import time
 
-from catboost import CatBoostClassifier, CatBoostRegressor
 import numpy as np
 import pandas as pd
 
 import kurversc
 from kurversc.modeling import (
-    fit_final_catboost,
     prepare_prediction_features,
     sample_training_rows,
     score_estimator,
@@ -406,34 +405,15 @@ def main():
                     1.0, (times.max() - times.min()).total_seconds() / 86_400 / 2
                 )
                 weights = recency_weights(times, half_life_days=half_life)
-                params = dict(
-                    iterations=300,
-                    depth=6,
-                    learning_rate=0.05,
-                    l2_leaf_reg=10.0,
-                    random_seed=seed,
-                    verbose=False,
-                    allow_writing_files=False,
-                    thread_count=8,
-                )
-                model = (
-                    CatBoostClassifier(
-                        loss_function="Logloss", eval_metric="AUC", **params
-                    )
-                    if kind == "classification"
-                    else CatBoostRegressor(
-                        loss_function="MAE", eval_metric="MAE", **params
-                    )
-                )
-                model.fit(
-                    sx,
-                    sy,
-                    cat_features=cat_indices,
-                    sample_weight=weights.loc[sx.index],
+                model = learners.fit_objective(
+                    learners.staged_backend(), sx, sy, objective=kind, seed=seed,
+                    categorical=cat_indices, sample_weight=weights.loc[sx.index],
+                    options=dict(iterations=300, depth=6, learning_rate=.05, l2_leaf_reg=10.,
+                        thread_count=8, eval_metric="AUC" if kind=="classification" else "MAE"),
                 )
                 classes = tuple(sorted(ty.unique())) if kind == "classification" else ()
             else:
-                model, _, classes = fit_final_catboost(
+                model, _, classes = learners.fit_final(learners.staged_backend(),
                     sx,
                     sy,
                     task=kind,
@@ -512,7 +492,7 @@ def main():
         elapsed_seconds=time.perf_counter() - started,
         peak_rss_gib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024**3,
         versions={
-            name: version(name) for name in ("pandas", "duckdb", "catboost", "relbench")
+            name: version(name) for name in ("pandas", "duckdb", "relbench")
         },
         caveat="Graph selected on current validation; earlier period is a retrospective stability check, not an independent graph-selection holdout. Seed-average predictions are diagnostic only; production remains single seed.",
     )

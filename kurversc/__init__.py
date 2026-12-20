@@ -3,6 +3,7 @@
 from .core import estimate_features, fit, predict
 from .feature_audit import ConfigFeatureEstimate, FeaturePreflight, TableFeatureEstimate
 from .logging import configure_logging
+from .learners import Learner, Sklearn, UnsupportedObjective
 from .learned_messages import LearnedMessageFamily
 from .pooled_messages import PooledMessageFamily
 from .peer_history import PeerHistoryFamily
@@ -64,7 +65,7 @@ from .temporal_policy import (
     select_and_fit_temporal_policy,
 )
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 __all__ = [
     "COMPACT_MODERN_FAMILY_TEMPLATES",
@@ -86,6 +87,9 @@ __all__ = [
     "GraphConfig",
     "GraphLabels",
     "Labels",
+    "Learner",
+    "Sklearn",
+    "UnsupportedObjective",
     "LearnedMessageFamily",
     "PooledMessageFamily",
     "PeerHistoryFamily",

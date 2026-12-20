@@ -260,7 +260,7 @@ class BoundedParentEncoder:
                 out[name] = text.map(
                     lambda v: (
                         "missing:"
-                        if v is None
+                        if pd.isna(v)
                         else "value:" + v[: self.max_category_characters]
                         if v in known
                         else "other:"

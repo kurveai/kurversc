@@ -7,6 +7,7 @@ inherit one checksummed task context. Runtime/dependency packaging is separate
 from the data-source protocol exercised here.
 """
 
+from kurversc import learners
 import argparse
 import json
 import os
@@ -40,9 +41,15 @@ def prediction_artifact(root,slug):
     return staged.prediction_artifact(root,slug)
 
 
-def procedure_contract():
+def procedure_contract(tuning_profile=None):
     """Use the persisted JSON representation for immutable resume checks."""
-    return json.loads(json.dumps(staged.CONTRACT))
+    contract = json.loads(json.dumps(staged.CONTRACT))
+    contract["model_backend"] = learners.staged_backend()
+    contract["learner_version"] = learners.version(contract["model_backend"])
+    if tuning_profile:
+        from kurversc.tuning import tuning_contract
+        contract["tuning"] = tuning_contract(tuning_profile)
+    return contract
 
 
 def remaining_context_budget(output, *, hours, preprocessing_seconds, now=None):
@@ -64,6 +71,11 @@ def remaining_context_budget(output, *, hours, preprocessing_seconds, now=None):
 
 
 def run(args):
+    tuning_profile = getattr(args, "tuning_profile", None)
+    if tuning_profile:
+        from kurversc.tuning import catboost_tuning_candidates
+        if learners.staged_backend() != learners.DEFAULT_BACKEND and catboost_tuning_candidates(tuning_profile):
+            raise ValueError("The requested tuning profile requires the CatBoost adapter")
     source = ContextTaskSource(args.context)
     require_supported_availability(source)
     output = args.output.resolve()
@@ -73,7 +85,7 @@ def run(args):
         if not name or Path(name).name!=name or name in {".",".."}:
             raise ValueError("Dataset/task namespace identifiers must be simple path components")
     os.environ[CONTEXT_ENV] = str(source.path)
-    identity = dict(profile=staged.PROFILE,contract=procedure_contract(),
+    identity = dict(profile=staged.PROFILE,contract=procedure_contract(tuning_profile),
         context_sha256=source.identity_digest,context=str(source.path),
         task_hours=args.hours,heldout_targets_present=False,
         benchmark_recipe_lookup=False,benchmark_registry_lookup=False,
@@ -87,14 +99,15 @@ def run(args):
     key,slug = f"{dataset}/{task}",f"{dataset}_{task}"
     state_path = output/"campaign-status.json"
     if not state_path.exists():
-        dump(state_path,dict(identity=dict(signal_challengers=False,complete_profile=procedure_contract()),
+        dump(state_path,dict(identity=dict(signal_challengers=False,complete_profile=procedure_contract(tuning_profile)),
             tasks={key:dict(status="running",consumed_seconds=0)}))
     state = json.loads(state_path.read_text())
     state["tasks"][key]["consumed_seconds"] = args.hours*3600-remaining
     dump(state_path,state)
     started = time.monotonic()
     result = staged.run_task(argparse.Namespace(output=output,dataset=dataset,task=task,
-        search_workers=1,seed_workers=1,task_hours=args.hours,signal_challengers=False))
+        search_workers=1,seed_workers=1,task_hours=args.hours,signal_challengers=False,
+        tuning_profile=tuning_profile))
     if result:
         raise RuntimeError(f"Portable complete pipeline failed: exit={result}")
     if identity["sources"]!=staged_source_identity(Path(__file__).resolve().parents[1]):
@@ -115,7 +128,7 @@ def run(args):
         raise ValueError("Original request routing changed")
     original["prediction"] = prediction
     original.to_parquet(output/"predictions.parquet",index=False)
-    dump(output/"portable-results.json",dict(status="completed",profile=staged.PROFILE,
+    dump(output/"portable-results.json",dict(status="completed",profile=staged.PROFILE,model_backend=learners.staged_backend(),
         context_sha256=source.identity_digest,stages=stages,elapsed_seconds=time.monotonic()-started,
         predictions_sha256=_file_digest(output/"predictions.parquet"),
         intermediate_prediction_artifact=str(artifact),heldout_targets_used=False,test_score=None,
@@ -128,6 +141,8 @@ def main():
     p.add_argument("--context",type=Path,required=True)
     p.add_argument("--output",type=Path,required=True)
     p.add_argument("--hours",type=float,default=23.75)
+    from kurversc.tuning import TUNING_PROFILES
+    p.add_argument("--tuning-profile", choices=TUNING_PROFILES)
     args = p.parse_args()
     if not 0<args.hours<24:
         p.error("A positive complete-procedure budget below 24 hours is required")

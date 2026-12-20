@@ -110,11 +110,16 @@ class ContextTaskSource:
 
     def _split(self, phase):
         cutoff = _stamp(self.manifest[phase+"_cutoff"])
-        db = ContextDatabase({name:self._table(Path(phase)/"db"/f"table{i}.parquet")
-            for i,name in enumerate(self.manifest["tables"])},
-            exclude_structural_aliases=self.manifest.get("exclude_structural_aliases", True))
-        # Reapply the boundary defensively, even though exports are censored.
-        db = db.upto(cutoff)
+        tables = ((name, self._table(Path(phase)/"db"/f"table{i}.parquet"))
+                  for i, name in enumerate(self.manifest["tables"]))
+        exclude_aliases = self.manifest.get("exclude_structural_aliases", True)
+        # Reapply both clocks and cascade dangling keys across the complete database.
+        if os.environ.get("KURVERSC_STREAM_CONTEXT_TABLES") == "1":
+            db = ContextDatabase({name: table._at_cutoff(cutoff, owned=True) for name, table in tables},
+                                 exclude_structural_aliases=exclude_aliases)
+            db.validate_and_correct_db(db)
+        else:
+            db = ContextDatabase(dict(tables), exclude_structural_aliases=exclude_aliases).upto(cutoff)
         values = dict(db_state=db,cutoff=cutoff,
             train_table=self._table(Path(phase)/"train_table.parquet"),
             eval_table=self._table(Path(phase)/"eval_table.parquet"))
@@ -196,7 +201,6 @@ def phase_source_root(dataset, *, phase="inner", directory=None):
     import fcntl
     import pyarrow as pa
     import pyarrow.parquet as pq
-    split = source.inner_split() if phase=="inner" else source.outer_split()
     files = {}
     def write(path,table):
         path.parent.mkdir(parents=True,exist_ok=True)
@@ -222,6 +226,10 @@ def phase_source_root(dataset, *, phase="inner", directory=None):
             return destination
         if list(destination.glob("**/*.parquet")):
             raise ValueError("Incomplete provider snapshot; choose a new export directory")
+        # A verified cache hit needs only checksums. Materializing the complete
+        # database before checking the manifest needlessly retained gigabytes
+        # in each provider worker, even though it never used those frames.
+        split = source.inner_split() if phase=="inner" else source.outer_split()
         for name,table in split.db_state.table_dict.items():
             write(destination/"db"/(name+".parquet"),table)
         # Inner providers may score observed validation outcomes, but every

@@ -1,0 +1,188 @@
+"""Versioned, masked KurveRSC candidate. The harness owns held-out scoring."""
+
+import argparse
+from importlib.util import find_spec
+from pathlib import Path
+
+from . import learners, recovery
+from .recovery_context import Budget
+
+PROFILE = "kurversc-0.3.0-rc1"
+
+
+def require_engine():
+    """Check the optimized GraphReduce API separately from the native fit API."""
+    modules = (
+        "activity_runs",
+        "base_rates",
+        "base_reliability",
+        "event_tempo",
+        "interaction_history",
+        "recurrence",
+        "relationship_state",
+        "request_reduction",
+        "request_time",
+    )
+    missing = [name for name in modules if find_spec(f"graphreduce.{name}") is None]
+    if missing:
+        raise ImportError(
+            "The optimized worker needs the GraphReduce research source described "
+            "in docs/kurversc-0.3.0/README.md. Missing modules: " + ", ".join(missing)
+        )
+
+
+def run_bundle(
+    context,
+    output,
+    *,
+    seed=0,
+    memory="12GiB",
+    threads=4,
+    model_backend=learners.DEFAULT_BACKEND,
+    portable=False,
+    text_ensemble=False,
+    context_search=False,
+    portable_challengers=False,
+    history_dir=None,
+):
+    if history_dir is not None:
+        if not portable_challengers:
+            raise ValueError("Historical selection requires --portable-challengers")
+        history_dir = Path(history_dir)
+        if not history_dir.is_dir():
+            raise NotADirectoryError(history_dir)
+    require_engine()
+    from . import submission_policy
+
+    policy = submission_policy
+    if context_search:
+        if not portable or not text_ensemble:
+            raise ValueError(
+                "Context search requires portable search and the text ensemble"
+            )
+        from .context_search import Policy
+
+        policy = Policy()
+    elif text_ensemble:
+        if not portable:
+            raise ValueError("The text ensemble requires portable search")
+        from . import portable_text_policy
+
+        policy = portable_text_policy
+    elif portable:
+        from . import portable_policy
+
+        policy = portable_policy
+
+    def primary(dest, adapter, **options):
+        return recovery.run(
+            Path(context),
+            Path(dest),
+            learner=adapter,
+            threads=threads,
+            memory=memory,
+            budget=Budget(seed=seed),
+            events=True,
+            base_rate_features=True,
+            adaptive_features=True,
+            candidate_policy=policy,
+            **options,
+        )
+
+    if not portable_challengers:
+        return primary(output, model_backend)
+    if not portable:
+        raise ValueError("Portable challenger selection requires --portable")
+    from tempfile import TemporaryDirectory
+    import shutil
+    from . import portable_candidate
+
+    out = Path(output)
+    if out.exists():
+        raise FileExistsError(out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    adapter = learners.resolve(model_backend, threads=threads)
+    with TemporaryDirectory(dir=out.parent) as tmp:
+        base = Path(tmp) / "primary"
+        result = primary(base, adapter, export_challengers=True)
+        receipt = portable_candidate.run(
+            Path(context), base, out, learner=adapter, history_dir=history_dir
+        )
+        audit = out / "primary"
+        audit.mkdir()
+        for key in (
+            "selection.json",
+            "portable-results.json",
+            "predictions.parquet",
+            "validation.parquet",
+        ):
+            if (base / key).exists():
+                shutil.copyfile(base / key, audit / key)
+        receipt["primary_seconds"] = result["elapsed_seconds"]
+        receipt["elapsed_seconds"] += result["elapsed_seconds"]
+        receipt["primary_source_hashes"] = result["source_hashes"]
+        portable_candidate.save(out / "portable-results.json", receipt)
+        if history_dir is not None:
+            from . import history_worker
+
+            return history_worker.finish(
+                Path(context), out, threads, memory, history_dir
+            )
+        return receipt
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--context", required=True)
+    p.add_argument("--output", required=True)
+    recovery.add_learner_arguments(p)
+    p.add_argument("--threads", type=int, default=4)
+    p.add_argument(
+        "--portable",
+        action="store_true",
+        help="Screen distribution strategies using the selected backend's native or binary objectives",
+    )
+    p.add_argument(
+        "--text-ensemble",
+        action="store_true",
+        help="Validate a separate TF-IDF linear readout alongside the portable tabular backend",
+    )
+    p.add_argument(
+        "--context-search",
+        action="store_true",
+        help="Validate mature history and relational payload candidates at full fidelity",
+    )
+    p.add_argument(
+        "--portable-challengers",
+        action="store_true",
+        help="Use the same selected learner for paired, validation-gated challenger fits",
+    )
+    p.add_argument(
+        "--history-dir",
+        type=Path,
+        help="Optional context-keyed validation forecasts for historical support selection",
+    )
+    p.add_argument("--memory", default="12GiB")
+    p.add_argument("--seed", type=int, default=0)
+    args = p.parse_args(argv)
+    try:
+        require_engine()
+    except ImportError as exc:
+        p.error(str(exc))
+    run_bundle(
+        args.context,
+        args.output,
+        history_dir=args.history_dir,
+        seed=args.seed,
+        threads=args.threads,
+        memory=args.memory,
+        portable=args.portable,
+        text_ensemble=args.text_ensemble,
+        context_search=args.context_search,
+        portable_challengers=args.portable_challengers,
+        model_backend=recovery.cli_learner(p, args),
+    )
+
+
+if __name__ == "__main__":
+    main()
