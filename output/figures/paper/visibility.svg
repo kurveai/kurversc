@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="291" viewBox="0 0 900 291"><title>Different visibility cutoffs for source rows and previous outcomes</title><rect width="900" height="291" fill="white"/>
+<rect x="0" y="0" width="900" height="33" rx="0" fill="#15334A"/>
+<text x="14" y="23" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="white">One forecast at day 10     /     a four-day outcome window</text>
+<rect x="664" y="49" width="184" height="191" rx="0" fill="#F0F5F8"/>
+<line x1="204" y1="58" x2="204" y2="241" stroke="#CDDBE3" stroke-width="1" stroke-dasharray="none"/>
+<text x="204" y="264" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" text-anchor="middle" fill="#476177">0</text>
+<line x1="296" y1="58" x2="296" y2="241" stroke="#CDDBE3" stroke-width="1" stroke-dasharray="none"/>
+<text x="296" y="264" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" text-anchor="middle" fill="#476177">2</text>
+<line x1="388" y1="58" x2="388" y2="241" stroke="#CDDBE3" stroke-width="1" stroke-dasharray="none"/>
+<text x="388" y="264" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" text-anchor="middle" fill="#476177">4</text>
+<line x1="480" y1="58" x2="480" y2="241" stroke="#CDDBE3" stroke-width="1" stroke-dasharray="none"/>
+<text x="480" y="264" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" text-anchor="middle" fill="#476177">6</text>
+<line x1="572" y1="58" x2="572" y2="241" stroke="#CDDBE3" stroke-width="1" stroke-dasharray="none"/>
+<text x="572" y="264" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" text-anchor="middle" fill="#476177">8</text>
+<line x1="664" y1="58" x2="664" y2="241" stroke="#CDDBE3" stroke-width="1" stroke-dasharray="none"/>
+<text x="664" y="264" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" text-anchor="middle" fill="#476177">10</text>
+<line x1="756" y1="58" x2="756" y2="241" stroke="#CDDBE3" stroke-width="1" stroke-dasharray="none"/>
+<text x="756" y="264" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" text-anchor="middle" fill="#476177">12</text>
+<line x1="848" y1="58" x2="848" y2="241" stroke="#CDDBE3" stroke-width="1" stroke-dasharray="none"/>
+<text x="848" y="264" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" text-anchor="middle" fill="#476177">14</text>
+<text x="8" y="81" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#15334A">Source event</text>
+<line x1="200" y1="75" x2="858" y2="75" stroke="#CDDBE3" stroke-width="1" stroke-dasharray="none"/>
+<line x1="342" y1="75" x2="342" y2="75" stroke="#00756C" stroke-width="7" stroke-dasharray="none"/>
+<circle cx="342" cy="75" r="6" fill="#00756C"/>
+<circle cx="342" cy="75" r="6" fill="#00756C"/>
+<text x="358" y="81" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#00756C">Visible</text>
+<text x="8" y="127" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#15334A">Earlier target</text>
+<line x1="200" y1="121" x2="858" y2="121" stroke="#CDDBE3" stroke-width="1" stroke-dasharray="none"/>
+<line x1="388" y1="121" x2="572" y2="121" stroke="#00756C" stroke-width="7" stroke-dasharray="none"/>
+<circle cx="388" cy="121" r="6" fill="#00756C"/>
+<circle cx="572" cy="121" r="6" fill="#00756C"/>
+<text x="588" y="127" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#00756C">Released</text>
+<text x="8" y="173" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#15334A">Later target</text>
+<line x1="200" y1="167" x2="858" y2="167" stroke="#CDDBE3" stroke-width="1" stroke-dasharray="none"/>
+<line x1="572" y1="167" x2="756" y2="167" stroke="#AE4526" stroke-width="7" stroke-dasharray="none"/>
+<circle cx="572" cy="167" r="6" fill="#AE4526"/>
+<circle cx="756" cy="167" r="6" fill="#AE4526"/>
+<text x="557" y="173" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="end" fill="#AE4526">Pending</text>
+<text x="8" y="219" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#15334A">Current target</text>
+<line x1="200" y1="213" x2="858" y2="213" stroke="#CDDBE3" stroke-width="1" stroke-dasharray="none"/>
+<line x1="664" y1="213" x2="848" y2="213" stroke="#AE4526" stroke-width="7" stroke-dasharray="none"/>
+<circle cx="664" cy="213" r="6" fill="#AE4526"/>
+<circle cx="848" cy="213" r="6" fill="#AE4526"/>
+<text x="649" y="219" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="end" fill="#AE4526">Held out</text>
+<line x1="664" y1="40" x2="664" y2="242" stroke="#15334A" stroke-width="2.4" stroke-dasharray="5 4"/>
+<text x="8" y="264" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#476177">Day</text>
+<text x="676" y="53" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="700" text-anchor="start" fill="#15334A">Forecast horizon</text>
+</svg>

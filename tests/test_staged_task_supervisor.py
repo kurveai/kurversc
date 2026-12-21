@@ -33,6 +33,11 @@ def test_supervisor_isolates_research_environment_and_owns_only_its_worker(monke
     monkeypatch.setenv("KURVERSC_CATBOOST_ITERATIONS","1")
     monkeypatch.setenv("KURVERSC_INCLUDE_TARGET_HISTORY","0")
     monkeypatch.setenv("KURVERSC_DUCKDB_MEMORY_LIMIT","256GiB")
+    replay_flags = ("KURVERSC_REUSE_FRAME_REGISTRATIONS", "KURVERSC_PRUNE_UNUSED_REPLAY_NODES",
+                    "KURVERSC_REUSE_ALIGNED_COHORTS", "KURVERSC_ARROW_STRING_SCANS",
+                    "KURVERSC_STREAM_CONTEXT_TABLES", "KURVERSC_DEFER_DEEP_REACHABILITY")
+    for name in replay_flags:
+        monkeypatch.setenv(name, "1")
     result = run_staged_task(bundle,output=output,task_hours=1)
     assert result.report["status"]=="completed"
     _,kwargs = calls[0]
@@ -41,6 +46,7 @@ def test_supervisor_isolates_research_environment_and_owns_only_its_worker(monke
     assert "KURVERSC_CATBOOST_ITERATIONS" not in kwargs["env"]
     assert "KURVERSC_INCLUDE_TARGET_HISTORY" not in kwargs["env"]
     assert kwargs["env"]["KURVERSC_DUCKDB_MEMORY_LIMIT"] == "256GiB"
+    assert all(kwargs["env"][name] == "1" for name in replay_flags)
     assert signals and {pid for pid,_ in signals}=={417}
 
 

@@ -29,3 +29,9 @@ include docs/generic-staged-pilot.csv
 include docs/generic-staged-pilot.json
 include docs/generic-staged-pilot-admissions.tar.gz
 recursive-include docs/archive *.json
+
+recursive-include docs/kurversc-0.3.0 *.md *.json *.csv
+include docs/assets/kurversc-relarena-reproduction-20261105.json
+include tools/plot_task_resources.py
+recursive-include output/figures *.png *.svg *.txt
+recursive-include output/pdf *.pdf

@@ -1,0 +1,216 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="839" viewBox="0 0 900 839"><title>Metric gains and declines on all tasks against both reference systems</title><rect width="900" height="839" fill="white"/>
+<rect x="0" y="0" width="900" height="33" rx="0" fill="#15334A"/>
+<text x="14" y="23" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="white">Classification    /    AUROC change in percentage points</text>
+<text x="8" y="60" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#476177">Dataset / task</text>
+<text x="277" y="60" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#476177">Compared with 0.2.0</text>
+<text x="592" y="60" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#476177">Compared with TabPFN-Rel 4</text>
+<line x1="284" y1="90" x2="284" y2="451" stroke="#CDDBE3" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="284" y="83" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="middle" fill="#476177">-4</text>
+<line x1="389" y1="90" x2="389" y2="451" stroke="#476177" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="389" y="83" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="middle" fill="#476177">0</text>
+<line x1="494" y1="90" x2="494" y2="451" stroke="#CDDBE3" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="494" y="83" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="middle" fill="#476177">+4</text>
+<text x="7" y="111" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#476177">01</text>
+<text x="40" y="111" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.3" font-weight="400" text-anchor="start" fill="#15334A">Amazon / item-churn</text>
+<rect x="389" y="100.5" width="1.05435547882405" height="11" rx="0" fill="#00756C"/>
+<circle cx="390.05435547882405" cy="106" r="3.1" fill="#00756C"/>
+<text x="577" y="112" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.6" font-weight="700" text-anchor="end" fill="#00756C">+0.04</text>
+<text x="7" y="141" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#476177">03</text>
+<text x="40" y="141" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.3" font-weight="400" text-anchor="start" fill="#15334A">Amazon / user-churn</text>
+<rect x="387.01164976928175" y="130.5" width="1.988350230718254" height="11" rx="0" fill="#AE4526"/>
+<circle cx="387.01164976928175" cy="136" r="3.1" fill="#AE4526"/>
+<text x="577" y="142" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.6" font-weight="700" text-anchor="end" fill="#AE4526">-0.08</text>
+<text x="7" y="171" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#476177">06</text>
+<text x="40" y="171" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.3" font-weight="400" text-anchor="start" fill="#15334A">Avito / user-clicks</text>
+<line x1="0" y1="151" x2="900" y2="151" stroke="#E2EBF0" stroke-width="1" stroke-dasharray="none"/>
+<rect x="389" y="160.5" width="4.264923887829013" height="11" rx="0" fill="#00756C"/>
+<circle cx="393.264923887829" cy="166" r="3.1" fill="#00756C"/>
+<text x="577" y="172" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.6" font-weight="700" text-anchor="end" fill="#00756C">+0.16</text>
+<text x="7" y="201" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#476177">07</text>
+<text x="40" y="201" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.3" font-weight="400" text-anchor="start" fill="#15334A">Avito / user-visits</text>
+<rect x="389" y="190.5" width="2.4687852083036432" height="11" rx="0" fill="#00756C"/>
+<circle cx="391.46878520830364" cy="196" r="3.1" fill="#00756C"/>
+<text x="577" y="202" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.6" font-weight="700" text-anchor="end" fill="#00756C">+0.09</text>
+<text x="7" y="231" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#476177">09</text>
+<text x="40" y="231" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.3" font-weight="400" text-anchor="start" fill="#15334A">Event / user-ignore</text>
+<line x1="0" y1="211" x2="900" y2="211" stroke="#E2EBF0" stroke-width="1" stroke-dasharray="none"/>
+<rect x="389" y="220.5" width="17.070222099409307" height="11" rx="0" fill="#00756C"/>
+<circle cx="406.0702220994093" cy="226" r="3.1" fill="#00756C"/>
+<text x="577" y="232" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.6" font-weight="700" text-anchor="end" fill="#00756C">+0.65</text>
+<text x="7" y="261" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#476177">10</text>
+<text x="40" y="261" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.3" font-weight="400" text-anchor="start" fill="#15334A">Event / user-repeat</text>
+<rect x="389" y="250.5" width="9.826203208555967" height="11" rx="0" fill="#00756C"/>
+<circle cx="398.82620320855597" cy="256" r="3.1" fill="#00756C"/>
+<text x="577" y="262" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.6" font-weight="700" text-anchor="end" fill="#00756C">+0.37</text>
+<text x="7" y="291" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#476177">11</text>
+<text x="40" y="291" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.3" font-weight="400" text-anchor="start" fill="#15334A">F1 / driver-dnf</text>
+<line x1="0" y1="271" x2="900" y2="271" stroke="#E2EBF0" stroke-width="1" stroke-dasharray="none"/>
+<rect x="389" y="280.5" width="80.30120040989618" height="11" rx="0" fill="#00756C"/>
+<circle cx="469.3012004098962" cy="286" r="3.1" fill="#00756C"/>
+<text x="577" y="292" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.6" font-weight="700" text-anchor="end" fill="#00756C">+3.06</text>
+<text x="7" y="321" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#476177">13</text>
+<text x="40" y="321" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.3" font-weight="400" text-anchor="start" fill="#15334A">F1 / driver-top3</text>
+<rect x="323.258400397157" y="310.5" width="65.741599602843" height="11" rx="0" fill="#AE4526"/>
+<circle cx="323.258400397157" cy="316" r="3.1" fill="#AE4526"/>
+<text x="577" y="322" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.6" font-weight="700" text-anchor="end" fill="#AE4526">-2.50</text>
+<text x="7" y="351" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#476177">15</text>
+<text x="40" y="351" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.3" font-weight="400" text-anchor="start" fill="#15334A">H&amp;M / user-churn</text>
+<line x1="0" y1="331" x2="900" y2="331" stroke="#E2EBF0" stroke-width="1" stroke-dasharray="none"/>
+<rect x="389" y="340.5" width="12.83087390272567" height="11" rx="0" fill="#00756C"/>
+<circle cx="401.83087390272567" cy="346" r="3.1" fill="#00756C"/>
+<text x="577" y="352" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.6" font-weight="700" text-anchor="end" fill="#00756C">+0.49</text>
+<text x="7" y="381" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#476177">17</text>
+<text x="40" y="381" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.3" font-weight="400" text-anchor="start" fill="#15334A">Stack / user-badge</text>
+<line x1="0" y1="361" x2="900" y2="361" stroke="#E2EBF0" stroke-width="1" stroke-dasharray="none"/>
+<rect x="389" y="370.5" width="36.06832691159957" height="11" rx="0" fill="#00756C"/>
+<circle cx="425.06832691159957" cy="376" r="3.1" fill="#00756C"/>
+<text x="577" y="382" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.6" font-weight="700" text-anchor="end" fill="#00756C">+1.37</text>
+<text x="7" y="411" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#476177">18</text>
+<text x="40" y="411" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.3" font-weight="400" text-anchor="start" fill="#15334A">Stack / user-engagement</text>
+<rect x="389" y="400.5" width="9.080405242101108" height="11" rx="0" fill="#00756C"/>
+<circle cx="398.0804052421011" cy="406" r="3.1" fill="#00756C"/>
+<text x="577" y="412" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.6" font-weight="700" text-anchor="end" fill="#00756C">+0.35</text>
+<text x="7" y="441" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#476177">21</text>
+<text x="40" y="441" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.3" font-weight="400" text-anchor="start" fill="#15334A">Trial / study-outcome</text>
+<line x1="0" y1="421" x2="900" y2="421" stroke="#E2EBF0" stroke-width="1" stroke-dasharray="none"/>
+<rect x="380.86371726417514" y="430.5" width="8.136282735824864" height="11" rx="0" fill="#AE4526"/>
+<circle cx="380.86371726417514" cy="436" r="3.1" fill="#AE4526"/>
+<text x="577" y="442" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.6" font-weight="700" text-anchor="end" fill="#AE4526">-0.31</text>
+<line x1="600" y1="90" x2="600" y2="451" stroke="#CDDBE3" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="600" y="83" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="middle" fill="#476177">-4</text>
+<line x1="705" y1="90" x2="705" y2="451" stroke="#476177" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="705" y="83" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="middle" fill="#476177">0</text>
+<line x1="810" y1="90" x2="810" y2="451" stroke="#CDDBE3" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="810" y="83" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="middle" fill="#476177">+4</text>
+<rect x="696.1017012923023" y="100.5" width="8.898298707697677" height="11" rx="0" fill="#AE4526"/>
+<circle cx="696.1017012923023" cy="106" r="3.1" fill="#AE4526"/>
+<text x="893" y="112" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.6" font-weight="700" text-anchor="end" fill="#AE4526">-0.34</text>
+<rect x="696.3603517313256" y="130.5" width="8.639648268674364" height="11" rx="0" fill="#AE4526"/>
+<circle cx="696.3603517313256" cy="136" r="3.1" fill="#AE4526"/>
+<text x="893" y="142" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.6" font-weight="700" text-anchor="end" fill="#AE4526">-0.33</text>
+<rect x="694.872044347865" y="160.5" width="10.127955652135029" height="11" rx="0" fill="#AE4526"/>
+<circle cx="694.872044347865" cy="166" r="3.1" fill="#AE4526"/>
+<text x="893" y="172" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.6" font-weight="700" text-anchor="end" fill="#AE4526">-0.39</text>
+<rect x="705" y="190.5" width="3.9915962466934616" height="11" rx="0" fill="#00756C"/>
+<circle cx="708.9915962466935" cy="196" r="3.1" fill="#00756C"/>
+<text x="893" y="202" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.6" font-weight="700" text-anchor="end" fill="#00756C">+0.15</text>
+<rect x="705" y="220.5" width="58.16811163690329" height="11" rx="0" fill="#00756C"/>
+<circle cx="763.1681116369033" cy="226" r="3.1" fill="#00756C"/>
+<text x="893" y="232" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.6" font-weight="700" text-anchor="end" fill="#00756C">+2.22</text>
+<rect x="705" y="250.5" width="31.75969251336926" height="11" rx="0" fill="#00756C"/>
+<circle cx="736.7596925133693" cy="256" r="3.1" fill="#00756C"/>
+<text x="893" y="262" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.6" font-weight="700" text-anchor="end" fill="#00756C">+1.21</text>
+<rect x="705" y="280.5" width="94.96779388083758" height="11" rx="0" fill="#00756C"/>
+<circle cx="799.9677938808376" cy="286" r="3.1" fill="#00756C"/>
+<text x="893" y="292" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.6" font-weight="700" text-anchor="end" fill="#00756C">+3.62</text>
+<rect x="705" y="310.5" width="59.825884458611995" height="11" rx="0" fill="#00756C"/>
+<circle cx="764.825884458612" cy="316" r="3.1" fill="#00756C"/>
+<text x="893" y="322" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.6" font-weight="700" text-anchor="end" fill="#00756C">+2.28</text>
+<rect x="705" y="340.5" width="7.394045326932428" height="11" rx="0" fill="#00756C"/>
+<circle cx="712.3940453269324" cy="346" r="3.1" fill="#00756C"/>
+<text x="893" y="352" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.6" font-weight="700" text-anchor="end" fill="#00756C">+0.28</text>
+<rect x="705" y="370.5" width="5.0337112470481316" height="11" rx="0" fill="#00756C"/>
+<circle cx="710.0337112470481" cy="376" r="3.1" fill="#00756C"/>
+<text x="893" y="382" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.6" font-weight="700" text-anchor="end" fill="#00756C">+0.19</text>
+<rect x="699.3923647799656" y="400.5" width="5.6076352200343536" height="11" rx="0" fill="#AE4526"/>
+<circle cx="699.3923647799656" cy="406" r="3.1" fill="#AE4526"/>
+<text x="893" y="412" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.6" font-weight="700" text-anchor="end" fill="#AE4526">-0.21</text>
+<rect x="664.9542334096111" y="430.5" width="40.045766590388894" height="11" rx="0" fill="#AE4526"/>
+<circle cx="664.9542334096111" cy="436" r="3.1" fill="#AE4526"/>
+<text x="893" y="442" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.6" font-weight="700" text-anchor="end" fill="#AE4526">-1.53</text>
+<rect x="0" y="468" width="900" height="33" rx="0" fill="#15334A"/>
+<text x="14" y="491" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="white">Regression    /    relative reduction in MAE (%)</text>
+<text x="8" y="528" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#476177">Dataset / task</text>
+<text x="277" y="528" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#476177">Compared with 0.2.0</text>
+<text x="592" y="528" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#476177">Compared with TabPFN-Rel 4</text>
+<line x1="284" y1="558" x2="284" y2="829" stroke="#CDDBE3" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="284" y="551" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="middle" fill="#476177">-15</text>
+<line x1="389" y1="558" x2="389" y2="829" stroke="#476177" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="389" y="551" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="middle" fill="#476177">0</text>
+<line x1="494" y1="558" x2="494" y2="829" stroke="#CDDBE3" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="494" y="551" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="middle" fill="#476177">+15</text>
+<text x="7" y="579" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#476177">02</text>
+<text x="40" y="579" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.3" font-weight="400" text-anchor="start" fill="#15334A">Amazon / item-ltv</text>
+<rect x="389" y="568.5" width="20.066845221514427" height="11" rx="0" fill="#00756C"/>
+<circle cx="409.0668452215144" cy="574" r="3.1" fill="#00756C"/>
+<text x="577" y="580" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.6" font-weight="700" text-anchor="end" fill="#00756C">+2.87</text>
+<text x="7" y="609" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#476177">04</text>
+<text x="40" y="609" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.3" font-weight="400" text-anchor="start" fill="#15334A">Amazon / user-ltv</text>
+<rect x="389" y="598.5" width="11.33800440558872" height="11" rx="0" fill="#00756C"/>
+<circle cx="400.3380044055887" cy="604" r="3.1" fill="#00756C"/>
+<text x="577" y="610" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.6" font-weight="700" text-anchor="end" fill="#00756C">+1.62</text>
+<text x="7" y="639" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#476177">05</text>
+<text x="40" y="639" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.3" font-weight="400" text-anchor="start" fill="#15334A">Avito / ad-ctr</text>
+<line x1="0" y1="619" x2="900" y2="619" stroke="#E2EBF0" stroke-width="1" stroke-dasharray="none"/>
+<rect x="389" y="628.5" width="24.149718309995762" height="11" rx="0" fill="#00756C"/>
+<circle cx="413.14971830999576" cy="634" r="3.1" fill="#00756C"/>
+<text x="577" y="640" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.6" font-weight="700" text-anchor="end" fill="#00756C">+3.45</text>
+<text x="7" y="669" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#476177">08</text>
+<text x="40" y="669" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.3" font-weight="400" text-anchor="start" fill="#15334A">Event / user-attendance</text>
+<line x1="0" y1="649" x2="900" y2="649" stroke="#E2EBF0" stroke-width="1" stroke-dasharray="none"/>
+<rect x="369.21739130434753" y="658.5" width="19.78260869565247" height="11" rx="0" fill="#AE4526"/>
+<circle cx="369.21739130434753" cy="664" r="3.1" fill="#AE4526"/>
+<text x="577" y="670" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.6" font-weight="700" text-anchor="end" fill="#AE4526">-2.83</text>
+<text x="7" y="699" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#476177">12</text>
+<text x="40" y="699" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.3" font-weight="400" text-anchor="start" fill="#15334A">F1 / driver-position</text>
+<line x1="0" y1="679" x2="900" y2="679" stroke="#E2EBF0" stroke-width="1" stroke-dasharray="none"/>
+<rect x="389" y="688.5" width="53.07174095364633" height="11" rx="0" fill="#00756C"/>
+<circle cx="442.0717409536463" cy="694" r="3.1" fill="#00756C"/>
+<text x="577" y="700" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.6" font-weight="700" text-anchor="end" fill="#00756C">+7.58</text>
+<text x="7" y="729" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#476177">14</text>
+<text x="40" y="729" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.3" font-weight="400" text-anchor="start" fill="#15334A">H&amp;M / item-sales</text>
+<line x1="0" y1="709" x2="900" y2="709" stroke="#E2EBF0" stroke-width="1" stroke-dasharray="none"/>
+<rect x="389" y="718.5" width="10.356584092303478" height="11" rx="0" fill="#00756C"/>
+<circle cx="399.3565840923035" cy="724" r="3.1" fill="#00756C"/>
+<text x="577" y="730" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.6" font-weight="700" text-anchor="end" fill="#00756C">+1.48</text>
+<text x="7" y="759" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#476177">16</text>
+<text x="40" y="759" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.3" font-weight="400" text-anchor="start" fill="#15334A">Stack / post-votes</text>
+<line x1="0" y1="739" x2="900" y2="739" stroke="#E2EBF0" stroke-width="1" stroke-dasharray="none"/>
+<rect x="389" y="748.5" width="4.43990883823642" height="11" rx="0" fill="#00756C"/>
+<circle cx="393.4399088382364" cy="754" r="3.1" fill="#00756C"/>
+<text x="577" y="760" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.6" font-weight="700" text-anchor="end" fill="#00756C">+0.63</text>
+<text x="7" y="789" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#476177">19</text>
+<text x="40" y="789" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.3" font-weight="400" text-anchor="start" fill="#15334A">Trial / site-success</text>
+<line x1="0" y1="769" x2="900" y2="769" stroke="#E2EBF0" stroke-width="1" stroke-dasharray="none"/>
+<rect x="389" y="778.5" width="90.56421493275104" height="11" rx="0" fill="#00756C"/>
+<circle cx="479.56421493275104" cy="784" r="3.1" fill="#00756C"/>
+<text x="577" y="790" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.6" font-weight="700" text-anchor="end" fill="#00756C">+12.94</text>
+<text x="7" y="819" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#476177">20</text>
+<text x="40" y="819" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.3" font-weight="400" text-anchor="start" fill="#15334A">Trial / study-adverse</text>
+<rect x="379.49451589651136" y="808.5" width="9.50548410348864" height="11" rx="0" fill="#AE4526"/>
+<circle cx="379.49451589651136" cy="814" r="3.1" fill="#AE4526"/>
+<text x="577" y="820" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.6" font-weight="700" text-anchor="end" fill="#AE4526">-1.36</text>
+<line x1="600" y1="558" x2="600" y2="829" stroke="#CDDBE3" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="600" y="551" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="middle" fill="#476177">-25</text>
+<line x1="705" y1="558" x2="705" y2="829" stroke="#476177" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="705" y="551" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="middle" fill="#476177">0</text>
+<line x1="810" y1="558" x2="810" y2="829" stroke="#CDDBE3" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="810" y="551" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="middle" fill="#476177">+25</text>
+<rect x="679.4002261560232" y="568.5" width="25.599773843976777" height="11" rx="0" fill="#AE4526"/>
+<circle cx="679.4002261560232" cy="574" r="3.1" fill="#AE4526"/>
+<text x="893" y="580" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.6" font-weight="700" text-anchor="end" fill="#AE4526">-6.10</text>
+<rect x="705" y="598.5" width="0.14261000241492638" height="11" rx="0" fill="#00756C"/>
+<circle cx="705.1426100024149" cy="604" r="3.1" fill="#00756C"/>
+<text x="893" y="610" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.6" font-weight="700" text-anchor="end" fill="#00756C">+0.03</text>
+<rect x="689.4821334507322" y="628.5" width="15.517866549267751" height="11" rx="0" fill="#AE4526"/>
+<circle cx="689.4821334507322" cy="634" r="3.1" fill="#AE4526"/>
+<text x="893" y="640" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.6" font-weight="700" text-anchor="end" fill="#AE4526">-3.69</text>
+<rect x="705" y="658.5" width="0.31634032561464664" height="11" rx="0" fill="#00756C"/>
+<circle cx="705.3163403256146" cy="664" r="3.1" fill="#00756C"/>
+<text x="893" y="670" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.6" font-weight="700" text-anchor="end" fill="#00756C">+0.08</text>
+<rect x="699.6235097390909" y="688.5" width="5.376490260909122" height="11" rx="0" fill="#AE4526"/>
+<circle cx="699.6235097390909" cy="694" r="3.1" fill="#AE4526"/>
+<text x="893" y="700" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.6" font-weight="700" text-anchor="end" fill="#AE4526">-1.28</text>
+<rect x="701.7996024052852" y="718.5" width="3.2003975947147865" height="11" rx="0" fill="#AE4526"/>
+<circle cx="701.7996024052852" cy="724" r="3.1" fill="#AE4526"/>
+<text x="893" y="730" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.6" font-weight="700" text-anchor="end" fill="#AE4526">-0.76</text>
+<rect x="703.2588476147001" y="748.5" width="1.7411523852998698" height="11" rx="0" fill="#AE4526"/>
+<circle cx="703.2588476147001" cy="754" r="3.1" fill="#AE4526"/>
+<text x="893" y="760" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.6" font-weight="700" text-anchor="end" fill="#AE4526">-0.41</text>
+<rect x="705" y="778.5" width="42.3988743609882" height="11" rx="0" fill="#00756C"/>
+<circle cx="747.3988743609882" cy="784" r="3.1" fill="#00756C"/>
+<text x="893" y="790" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.6" font-weight="700" text-anchor="end" fill="#00756C">+10.09</text>
+<rect x="602.3890837246507" y="808.5" width="102.61091627534927" height="11" rx="0" fill="#AE4526"/>
+<circle cx="602.3890837246507" cy="814" r="3.1" fill="#AE4526"/>
+<text x="893" y="820" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16.6" font-weight="700" text-anchor="end" fill="#AE4526">-24.43</text>
+</svg>

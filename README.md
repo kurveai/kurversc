@@ -1,11 +1,23 @@
 # KurveRSC
 
-> **Maintainer-reproduced release:** KurveRSC 0.2.0 / GraphReduce 1.10.18 now
-> covers all 21 RelArena tasks. On the November 5, 2026 combined leaderboard,
-> KurveRSC ranks **#2 overall and first among systems**, at **1913.4 Elo**.
-> See the [reproduced results](docs/kurversc-reproduced-results.md),
-> [technical report](docs/kurversc-staged-technical-report.md) and
-> [release specification](docs/staged-release.md).
+[![How KurveRSC changed from 0.2.0 to 0.3.0. The new workflow shares relational features across candidates and refits the selected model.](output/figures/kurversc-workflow-comparison.png)](output/figures/kurversc-workflow-comparison.svg)
+
+[0.3.0 technical report](output/pdf/kurversc-0.3.0-technical-report.pdf) · [Workflow PDF](output/pdf/kurversc-execution-and-architecture.pdf) · [0.3.0 run guide](docs/kurversc-0.3.0/README.md) · [RelArena scores](#per-task-comparison) · [RelBench v2 results](#relbench-v2-results) · [Runtime and RAM chart](#measured-resources)
+
+**KurveRSC 0.3.0** beat 0.2.0 on **16 of 21 tasks**. In a local
+replay of the archived 20-method RelArena field, it ranked first by **3.1 Elo**.
+The uncertainty ranges overlap. This release has yet to be submitted to RelArena.
+
+On a Mac with four CPU threads per task, the workers took **2 h 39 min 13 s**
+in total, including **35.9 minutes** to generate historical forecasts.
+The highest sampled worker RSS was **17.87 GiB**.
+
+The [measured revision](https://github.com/kurveai/kurversc/commit/da4b17cf5a33361fc63425daf13ad18125e58480)
+uses [GraphReduce #42](https://github.com/wesmadrigal/GraphReduce/pull/42)
+to select relational fields within a fixed budget. KurveRSC checks historical
+support across seeds and tests corrections after a timing model passes
+validation. For sparse regression it can [rank features by how well they predict
+a positive outcome](docs/kurversc-0.3.0/README.md#selecting-features-for-sparse-regression).
 
 KurveRSC is an integrated relational representation and model-selection
 system. It uses [GraphReduce](https://github.com/wesmadrigal/graphreduce) as
@@ -15,21 +27,11 @@ across temporal frames, and selects them by downstream validation performance.
 <p align="center">
   <a href="https://kurve.ai/research">Kurve Research</a> ·
   <a href="https://kurve.ai/blog/kurversc-learning-the-shape-of-relational-signal">KurveRSC Article</a> ·
-  <a href="docs/staged-release.md">Current Procedure</a> ·
-  <a href="docs/kurversc-staged-technical-report.pdf">Technical Report</a> ·
+  <a href="docs/staged-release.md">0.2.0 Procedure</a> ·
+  <a href="docs/kurversc-staged-technical-report.pdf">0.2.0 Technical Report</a> ·
   <a href="#citation">Citation</a> ·
   <a href="https://pypi.org/project/kurversc/">PyPI</a>
 </p>
-
-<p align="center">
-  <img
-    src="https://raw.githubusercontent.com/kurveai/kurversc/main/docs/assets/kurversc-shape-selection.svg"
-    alt="KurveRSC materializes relational feature frames with different shapes, evaluates them jointly with a downstream learner, and selects one frozen graph configuration for final fitting."
-    width="1000"
-  />
-</p>
-
-<p align="center"><em>KurveRSC searches the relational signal-compression space and fits the selected shape on full point-in-time data.</em></p>
 
 > **Thesis.** Relational signal compression is a first-class optimization
 > surface. Long-term progress will come not only from improving the downstream
@@ -81,6 +83,22 @@ GraphReduce feature families, staged graph search, shared selection rules,
 strict temporal boundaries, frozen-plan lifecycle, maintainer-reproduced results
 and measured resources for this release.
 
+## Optimized workflow (0.3.0)
+
+KurveRSC builds a shared feature matrix for each time split. It screens
+candidate feature sets and training windows on a sample, then validates the
+finalists on a larger population. Historical forecasts can support a second
+fit when the same learner improves across earlier periods. The worker writes
+predictions before a separate evaluator sees the test labels.
+
+The [run guide](docs/kurversc-0.3.0/README.md) explains the GraphReduce source
+dependency. Use `--auto-history` with `--portable-challengers` to build
+[historical comparisons](kurversc/history_generation.py) directly from a masked
+context. The worker records the periods, decisions and additional runtime.
+See the [execution diagram](output/figures/kurversc-workflow.png),
+[optimization diagram](output/figures/kurversc-speedup.png) and
+[GraphReduce additions](output/pdf/kurversc-graphreduce.pdf).
+
 ## Complete staged pipeline (0.2.0)
 
 The complete staged procedure is available through `TaskContext`,
@@ -90,7 +108,7 @@ final refitting. Native `fit` / `predict` remain component interfaces.
 
 See [the published procedure](docs/staged-release.md),
 [maintainer-reproduced results](docs/kurversc-reproduced-results.md) and
-[current resource measurements](docs/kurversc-staged-resources.md).
+[0.2.0 resource measurements](docs/kurversc-staged-resources.md).
 
 ## Quickstart
 
@@ -100,7 +118,7 @@ readout selection. For the native API, give `fit` an entity table, a
 label table, their join keys, target, and authoritative train/validation split:
 
 ```bash
-pip install "kurversc[relbench]"  # omit [relbench] for ordinary tables
+pip install ".[catboost,relbench]"  # from this checkout, omit relbench for ordinary tables
 ```
 
 ```python
@@ -126,64 +144,165 @@ GraphReduce feature-operation plan, downstream learner, feature schema, and
 validation metadata. Pass it to `kurversc.predict(...)` to replay the exact
 learned relational program at new cutoff dates.
 
-## Maintainer-reproduced RelArena performance
+## RelArena performance
 
-The maintainers reproduced all 21 tasks at seed 0 through the submitted adapter
-using **KurveRSC 0.2.0 / GraphReduce 1.10.18 from PyPI** and merged the system
-in [RelArena #80](https://github.com/PriorLabs/relarena/pull/80).
+All 21 tasks ran on December 21, 2026 with the [same configuration](docs/kurversc-0.3.0/environment.json),
+CatBoost, seed 0 and automatically generated historical evidence.
+KurveRSC won **10** direct comparisons and TabPFN-Rel 4 won **11**.
+Across all 399 comparisons per method, KurveRSC won **328** and TabPFN-Rel 4
+won **327**. KurveRSC ranked first at **2,050.0 Elo** and TabPFN-Rel 4
+second at **2,046.9**. The margin is small relative to the
+[uncertainty in both ratings](docs/kurversc-0.3.0/README.md#reading-the-benchmark).
 
-At the [November 5 snapshot](https://github.com/PriorLabs/relarena/blob/fcab8fb46b82299321c101b9a921d9a3f7c72263/README.md#-leaderboards), KurveRSC
-ranks **#2 of 16 overall and first among systems**, with **1913.4 Elo**
-(95% task-bootstrap interval **1832.3-2050.6**), versus **1933.6** for the latest
-TabPFN-Rel client. The intervals overlap substantially. Each board is computed
-separately; these are the **models plus systems** ratings.
+The [technical report](output/pdf/kurversc-0.3.0-technical-report.pdf) shows each score change
+alongside its runtime ratio.
+
+For this replay we replaced the published KurveRSC scores in the
+[RelArena archive](https://github.com/PriorLabs/relarena/blob/80788a220d846011a4e5e7f8e873673f4aea2b91/baseline_results/results.csv)
+with our local results. The official [KurveRSC submission](https://github.com/PriorLabs/relarena/pull/80)
+covers [0.2.0](docs/kurversc-reproduced-results.md). The 0.3.0 results are local.
 
 ### Per-task comparison
 
-All scores below are selected held-out test scores from the
-[merged result file](https://github.com/PriorLabs/relarena/blob/fcab8fb46b82299321c101b9a921d9a3f7c72263/baseline_results/results.csv).
-AUC is higher-is-better; MAE is lower-is-better. The client is
-`tabpfn-rel-client-2026-09-28`. Winners use unrounded scores.
+Higher AUROC and lower MAE are better. **Bold** highlights the winner between
+0.3.0 and TabPFN-Rel 4 using unrounded scores. The 0.2.0 column shows the
+previous release for context. [Download all scores and measurements](docs/kurversc-0.3.0/benchmark.csv).
 
-| Dataset / task | Metric | KurveRSC 0.2.0 | TabPFN-Rel client | Winner |
-|:----------------------------|:-------|-------------:|-------------:|:--------|
-| Amazon / item-churn | AUC | 0.828712 | 0.828653 | KurveRSC |
-| Amazon / item-ltv | MAE | 42.3828 | 45.2705 | KurveRSC |
-| Amazon / user-churn | AUC | 0.712558 | 0.711698 | KurveRSC |
-| Amazon / user-ltv | MAE | 13.9894 | 13.8771 | Client |
-| Avito / ad-ctr | MAE | 0.033258 | 0.031258 | Client |
-| Avito / user-clicks | AUC | 0.660062 | 0.691631 | Client |
-| Avito / user-visits | AUC | 0.672515 | 0.672453 | KurveRSC |
-| Event / user-attendance | MAE | 0.234934 | 0.241652 | KurveRSC |
-| Event / user-ignore | AUC | 0.850888 | 0.784037 | KurveRSC |
-| Event / user-repeat | AUC | 0.782152 | 0.760495 | KurveRSC |
-| F1 / driver-dnf | AUC | 0.722017 | 0.727809 | Client |
-| F1 / driver-position | MAE | 4.0605 | 3.7574 | Client |
-| F1 / driver-top3 | AUC | 0.834154 | 0.791702 | KurveRSC |
-| H&M / item-sales | MAE | 0.033636 | 0.036479 | KurveRSC |
-| H&M / user-churn | AUC | 0.707174 | 0.706021 | KurveRSC |
-| Stack / post-votes | MAE | 0.062864 | 0.062733 | Client |
-| Stack / user-badge | AUC | 0.876020 | 0.883443 | Client |
-| Stack / user-engagement | AUC | 0.903861 | 0.907662 | Client |
-| Trial / site-success | MAE | 0.398749 | 0.377615 | Client |
-| Trial / study-adverse | MAE | 33.1750 | 34.4014 | KurveRSC |
-| Trial / study-outcome | AUC | 0.760476 | 0.764556 | Client |
-
-KurveRSC wins **11/21** task comparisons against the latest client. The
-[full results](docs/kurversc-reproduced-results.md) also show the earlier
-KurveRSC registration and all 16 methods' published Elo ratings. The
-[machine-readable extract](docs/assets/kurversc-relarena-reproduction-20261105.json)
-preserves full precision and source checksums.
+| Dataset | Task | Metric | 0.2.0 | 0.3.0 | TabPFN-Rel 4 |
+|---|---|:---:|---:|---:|---:|
+| rel-amazon | item-churn | AUROC ↑ | 0.828712 | 0.829113 | **0.832503** |
+| rel-amazon | item-ltv | MAE ↓ | 42.382802 | 41.167818 | **38.802721** |
+| rel-amazon | user-churn | AUROC ↑ | 0.712558 | 0.711801 | **0.715092** |
+| rel-amazon | user-ltv | MAE ↓ | 13.989374 | **13.762786** | 13.767461 |
+| rel-avito | ad-ctr | MAE ↓ | 0.033258 | 0.032111 | **0.030966** |
+| rel-avito | user-clicks | AUROC ↑ | 0.660062 | 0.661687 | **0.665545** |
+| rel-avito | user-visits | AUROC ↑ | 0.672515 | **0.673455** | 0.671935 |
+| rel-event | user-attendance | MAE ↓ | 0.234934 | **0.241573** | 0.241755 |
+| rel-event | user-ignore | AUROC ↑ | 0.850888 | **0.857391** | 0.835232 |
+| rel-event | user-repeat | AUROC ↑ | 0.782152 | **0.785896** | 0.773797 |
+| rel-f1 | driver-dnf | AUROC ↑ | 0.722017 | **0.752608** | 0.716430 |
+| rel-f1 | driver-position | MAE ↓ | 4.060516 | 3.752661 | **3.705230** |
+| rel-f1 | driver-top3 | AUROC ↑ | 0.834154 | **0.809110** | 0.786319 |
+| rel-hm | item-sales | MAE ↓ | 0.033636 | 0.033139 | **0.032888** |
+| rel-hm | user-churn | AUROC ↑ | 0.707174 | **0.712062** | 0.709245 |
+| rel-stack | post-votes | MAE ↓ | 0.062864 | 0.062465 | **0.062207** |
+| rel-stack | user-badge | AUROC ↑ | 0.876020 | **0.889761** | 0.887843 |
+| rel-stack | user-engagement | AUROC ↑ | 0.903861 | 0.907320 | **0.909456** |
+| rel-trial | site-success | MAE ↓ | 0.398749 | **0.347160** | 0.386141 |
+| rel-trial | study-adverse | MAE ↓ | 33.175026 | 33.625519 | **27.023389** |
+| rel-trial | study-outcome | AUROC ↑ | 0.760476 | 0.757377 | **0.772632** |
 
 ### Measured resources
 
-The successful reproduced jobs take **0.71-10.60 hours** and report **4-370 GiB
-Slurm MaxRSS**, one task per host. Eight use 96-vCPU/739-GB hosts and thirteen
-use 48-core/190-GB hosts. User-ignore and user-engagement first ran out of
-memory on smaller hosts, and post-votes was moved after reaching 140 GiB;
-these three completed on the larger hosts. These observations are not minimum
-RAM requirements. See the [per-task resource table](docs/kurversc-staged-resources.md)
-for engine limits, measurement definitions and parallel-admission guidance.
+[![Per-task runtime and peak RAM for both releases. Mean runtime fell from 253.7 to 7.6 minutes and mean peak RSS fell from 129.9 to 9.8 GiB.](output/figures/kurversc-task-resources.png)](output/figures/kurversc-task-resources.svg)
+
+Across all 21 tasks, **mean runtime fell 97.0%** and **mean peak RAM fell
+92.5%**. Each task has equal weight. These are observations from two runs on
+different hardware. The [0.2.0 reproduction](docs/kurversc-staged-resources.md)
+reported application time and Slurm MaxRSS on CPU hosts. We measured 0.3.0
+worker time and sampled peak RSS on a Mac. The comparison cannot isolate the
+effect of the software changes.
+
+The 0.3.0 worker times include feature computation, search, historical
+forecast generation, validation, refitting and writing predictions. They
+exclude one-time data export, system sleep and external scoring. Peak RSS is the
+largest sampled resident memory of the prediction worker.
+The archived TabPFN-Rel 4 rows report four timing components. The
+[report](output/pdf/kurversc-0.3.0-technical-report.pdf) lists their sum
+separately because total time and peak memory are unavailable.
+
+| Dataset | Task | 0.2.0 time (h:mm:ss) | 0.3.0 time (m:ss) | 0.2.0 GiB | 0.3.0 GiB |
+|---|---|---:|---:|---:|---:|
+| rel-amazon | item-churn | 3:16:55 | 9:54 | 364 | 13.54 |
+| rel-amazon | item-ltv | 6:26:35 | 5:56 | 202 | 16.12 |
+| rel-amazon | user-churn | 4:56:50 | 21:05 | 262 | 13.27 |
+| rel-amazon | user-ltv | 8:49:08 | 4:38 | 327 | 14.73 |
+| rel-avito | ad-ctr | 0:41:48 | 0:52 | 34 | 4.50 |
+| rel-avito | user-clicks | 1:12:12 | 4:35 | 51 | 11.12 |
+| rel-avito | user-visits | 1:07:57 | 7:35 | 64 | 11.26 |
+| rel-event | user-attendance | 3:20:17 | 1:43 | 46 | 3.43 |
+| rel-event | user-ignore | 1:48:56 | 4:27 | 283 | 4.51 |
+| rel-event | user-repeat | 1:42:30 | 1:51 | 44 | 3.83 |
+| rel-f1 | driver-dnf | 5:52:38 | 1:32 | 6 | 3.51 |
+| rel-f1 | driver-position | 4:52:28 | 1:04 | 4 | 2.55 |
+| rel-f1 | driver-top3 | 3:55:39 | 1:11 | 4 | 1.64 |
+| rel-hm | item-sales | 3:27:28 | 9:59 | 27 | 17.65 |
+| rel-hm | user-churn | 1:37:50 | 5:35 | 21 | 14.09 |
+| rel-stack | post-votes | 10:35:19 | 11:38 | 257 | 14.59 |
+| rel-stack | user-badge | 10:22:19 | 24:23 | 370 | 17.87 |
+| rel-stack | user-engagement | 4:21:06 | 28:40 | 219 | 13.93 |
+| rel-trial | site-success | 1:43:29 | 5:51 | 89 | 13.61 |
+| rel-trial | study-adverse | 6:21:23 | 2:29 | 30 | 6.43 |
+| rel-trial | study-outcome | 2:15:39 | 4:14 | 23 | 3.45 |
+
+The totals above use unrounded times. See [run conditions and limitations](docs/kurversc-0.3.0/README.md)
+and [0.2.0 resource measurements](docs/kurversc-staged-resources.md).
+
+## RelBench v2 results
+
+We scored **15 tasks** on the RelBench 2.1.2 test splits. Thirteen ask for a
+masked field on an observed row. The two arXiv tasks forecast future outcomes.
+This evaluation is separate from the 21 tasks used for RelArena Elo.
+
+[Appendix A, pp. 26–27](output/pdf/kurversc-0.3.0-technical-report.pdf#page=26) · [Full scores, times and prediction checksums](docs/kurversc-0.3.0/data/relbench-v2.csv) · [Published GNN results](https://arxiv.org/pdf/2602.12606v2#page=19)
+
+Both versions produced identical predictions on all 13 tasks run with the same
+native settings. **Matched** shows that 0.3.0 run. **Search** shows the later
+0.3.0 run where KurveRSC compared GraphReduce parent attributes, related text
+and interaction history independently. We report the deployed choice on all
+five reruns. A dash means only 0.2.0 has a completed result.
+
+### Binary classification
+
+Scores are test AUROC on a 0–100 scale. Higher is better.
+
+| Dataset | Task | 0.3.0 run | 0.2.0 | 0.3.0 | GNN | 0.2.0 (s) | 0.3.0 (s) |
+|---|---|---|---:|---:|---:|---:|---:|
+| rel-avito | `searchinfo-isuserloggedon` | Matched | 61.46 | 61.46 | 73.00 | 143.7 | 127.1 |
+| rel-avito | `searchstream-click` | Matched | 66.86 | 66.86 | 55.92 | 54.0 | 48.9 |
+| rel-event | `event_interest-interested` | Search | 56.89 | 68.47 | 47.64 | 21.6 | 14.2 |
+| rel-event | `event_interest-not_interested` | Search | 26.38 | 71.57 | 60.40 | 20.0 | 15.3 |
+| rel-trial | `eligibilities-adult` | Search | 56.52 | 90.59 | 93.73 | 22.1 | 74.7 |
+| rel-trial | `eligibilities-child` | Search | 57.72 | 83.41 | 87.25 | 22.8 | 75.1 |
+| rel-trial | `studies-has_dmc` | Matched | 75.08 | 75.08 | 75.72 | 173.7 | 163.7 |
+| rel-arxiv | `paper-citation` | Matched | 82.49 | 82.49 | 82.50 | 199.2 | 200.5 |
+
+![AUROC and elapsed seconds for the four classification tasks with operation search](output/figures/paper/relbench-v2.svg)
+
+The figure compares two 0.3.0 runs. Compared with the matched run, operation
+search gained **34.07** AUROC points for adult eligibility and **25.69** for
+child eligibility. Combined runtime rose from 39.1 to 149.8 seconds. Both
+Event tasks improved in less time. Only four of the 420 test rows were positive for
+`event_interest-not_interested`, so its AUROC is sensitive to individual rows.
+
+### Regression
+
+Each score cell gives **MAE / R²**. Lower MAE and higher R² are better.
+
+| Dataset | Task | 0.3.0 run | 0.2.0 | 0.3.0 | GNN | 0.2.0 (s) | 0.3.0 (s) |
+|---|---|---|---:|---:|---:|---:|---:|
+| rel-event | `users-birthyear` | Matched | 5.0949 / 0.0205 | 5.0949 / 0.0205 | 5.2240 / -0.0300 | 152.2 | 144.0 |
+| rel-f1 | `qualifying-position` | Search | 5.0664 / 0.0043 | 5.2857 / -0.0861 | 5.3120 / 0.0150 | 8.0 | 8.5 |
+| rel-f1 | `results-position` | Matched | 2.9110 / 0.4972 | 2.9110 / 0.4972 | 3.1390 / 0.3940 | 8.2 | 10.1 |
+| rel-hm | `transactions-price` | — | 0.0107 / 0.3220 | — | 0.0040 / 0.7360 | 736.8 | — |
+| rel-ratebeer | `beer_ratings-total_score` | — | 0.3857 / 0.1693 | — | 0.3230 / 0.3940 | 581.8 | — |
+| rel-trial | `studies-enrollment` | Matched | 17,626.1859 / -0.0002 | 17,626.1859 / -0.0002 | 17,604.6330 / 0.0000 | 173.1 | 165.7 |
+| rel-arxiv | `author-publication` | Matched | 0.5176 / 0.1409 | 0.5176 / 0.1409 | 0.5130 / 0.2490 | 54.5 | 43.0 |
+
+On F1 qualifying position, the default complexity rule chose 46 parent
+features and dropped interaction history. The selected model scored **5.2857**
+MAE. A separate replay of the 128-feature validation winner scored 5.0322.
+
+The two arXiv rows use bounded native fits. A separate full staged 0.2.0 run on
+the same 39,655 author-publication requests scored 0.4969 MAE and 0.2499 R²
+in 8,004.5 seconds.
+
+**Run conditions.** Each KurveRSC entry is one local CatBoost run with seed 42,
+100 iterations, two learner threads and up to 10,000 search rows. The GNN
+columns are five-run test means from Appendix D of the RelBench v2 paper.
+Native elapsed time spans task loading through prediction export and excludes
+offline scoring. Other jobs ran concurrently. The five search runs used local
+development builds of KurveRSC 0.3.0 and GraphReduce 1.10.26.
 
 ## Native API details
 

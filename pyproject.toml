@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "kurversc"
-version = "0.2.0"
+version = "0.3.0"
 description = "Validation-guided configuration search for GraphReduce"
 authors = [{ name = "KurveAI" }]
 readme = "README.md"
@@ -12,7 +12,6 @@ license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.10,<3.13"
 dependencies = [
-    "catboost>=1.2,<2",
     "duckdb>=1.2,<1.3",
     "graphreduce>=1.10.18,<1.11",
     "numpy>=1.24,<2",
@@ -23,11 +22,13 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+catboost = ["catboost>=1.2,<2"]
 test = ["pytest>=8,<9"]
+optimized = ["pyarrow>=20", "scipy>=1.10,<2", "psutil>=5.9,<8"]
 relbench = ["relbench>=2.1,<3"]
 tabicl = ["tabicl>=2.1,<3"]
 tabpfn = ["tabpfn>=8.5,<10"]
-tabfm = ["tabfm>=0.1,<1"]
+tabfm = ["tabfm>=1.0,<2; python_version >= '3.11'"]
 staged = [
     "graphreduce==1.10.18",
     "catboost==1.2.10",
@@ -49,6 +50,7 @@ Issues = "https://github.com/kurveai/kurversc/issues"
 
 [project.scripts]
 kurveplanner-train = "kurversc.planner_training:main"
+kurversc-optimized = "kurversc.submission:main"
 kurversc-staged = "kurversc.staged:main"
 
 [tool.setuptools.packages.find]

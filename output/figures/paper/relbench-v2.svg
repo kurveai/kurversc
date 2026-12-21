@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="274" viewBox="0 0 900 274"><title>RelBench v2 classification. AUROC and runtime before and after operation search</title><rect width="900" height="274" fill="white"/>
+<rect x="0" y="0" width="900" height="39" rx="3" fill="#F0F5F8"/>
+<text x="13" y="26" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#15334A">Task</text>
+<text x="402" y="26" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#15334A">Test AUROC</text>
+<text x="634" y="26" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#15334A">Change</text>
+<text x="795" y="26" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#15334A">Time (seconds)</text>
+<line x1="210.0" y1="66" x2="210.0" y2="224" stroke="#CDDBE3" stroke-width="1.15" stroke-dasharray="none"/>
+<text x="210.0" y="60" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" text-anchor="middle" fill="#476177">0</text>
+<line x1="303.0" y1="66" x2="303.0" y2="224" stroke="#CDDBE3" stroke-width="1.15" stroke-dasharray="none"/>
+<text x="303.0" y="60" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" text-anchor="middle" fill="#476177">25</text>
+<line x1="396.0" y1="66" x2="396.0" y2="224" stroke="#476177" stroke-width="1.15" stroke-dasharray="4,4"/>
+<text x="396.0" y="60" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" text-anchor="middle" fill="#476177">50</text>
+<line x1="489.0" y1="66" x2="489.0" y2="224" stroke="#CDDBE3" stroke-width="1.15" stroke-dasharray="none"/>
+<text x="489.0" y="60" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" text-anchor="middle" fill="#476177">75</text>
+<line x1="582.0" y1="66" x2="582.0" y2="224" stroke="#CDDBE3" stroke-width="1.15" stroke-dasharray="none"/>
+<text x="582.0" y="60" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" text-anchor="middle" fill="#476177">100</text>
+<text x="634" y="60" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" text-anchor="middle" fill="#476177">points</text>
+<text x="750" y="60" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#325E99">Matched</text>
+<text x="856" y="60" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#00756C">Search</text>
+<text x="12" y="92" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#15334A">Event / interested</text>
+<line x1="421.63842840360275" y1="86" x2="464.69083670539095" y2="86" stroke="#00756C" stroke-width="3" stroke-dasharray="none"/>
+<circle cx="421.63842840360275" cy="86" r="7" fill="#325E99"/>
+<rect x="457.69083670539095" y="79" width="14" height="14" rx="1" fill="#00756C"/>
+<text x="634" y="92" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#00756C">+11.57</text>
+<text x="750" y="92" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="middle" fill="#325E99">20.3</text>
+<text x="856" y="92" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#00756C">14.2</text>
+<text x="12" y="132" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#15334A">Event / not interested</text>
+<line x1="308.1418269230769" y1="126" x2="476.25721153846155" y2="126" stroke="#00756C" stroke-width="3" stroke-dasharray="none"/>
+<circle cx="308.1418269230769" cy="126" r="7" fill="#325E99"/>
+<rect x="469.25721153846155" y="119" width="14" height="14" rx="1" fill="#00756C"/>
+<text x="634" y="132" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#00756C">+45.19</text>
+<text x="750" y="132" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="middle" fill="#325E99">22.1</text>
+<text x="856" y="132" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#00756C">15.3</text>
+<text x="12" y="172" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#15334A">Trial / adult</text>
+<line x1="420.26422000663655" y1="166" x2="546.9946518918036" y2="166" stroke="#00756C" stroke-width="3" stroke-dasharray="none"/>
+<circle cx="420.26422000663655" cy="166" r="7" fill="#325E99"/>
+<rect x="539.9946518918036" y="159" width="14" height="14" rx="1" fill="#00756C"/>
+<text x="634" y="172" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#00756C">+34.07</text>
+<text x="750" y="172" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="middle" fill="#325E99">19.0</text>
+<text x="856" y="172" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#00756C">74.7</text>
+<text x="12" y="212" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#15334A">Trial / child</text>
+<line x1="424.7115825901068" y1="206" x2="520.2849723858858" y2="206" stroke="#00756C" stroke-width="3" stroke-dasharray="none"/>
+<circle cx="424.7115825901068" cy="206" r="7" fill="#325E99"/>
+<rect x="513.2849723858858" y="199" width="14" height="14" rx="1" fill="#00756C"/>
+<text x="634" y="212" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#00756C">+25.69</text>
+<text x="750" y="212" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="middle" fill="#325E99">20.1</text>
+<text x="856" y="212" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#00756C">75.1</text>
+<line x1="0" y1="229" x2="900" y2="229" stroke="#CDDBE3" stroke-width="1" stroke-dasharray="none"/>
+<circle cx="18" cy="253" r="6" fill="#325E99"/>
+<text x="34" y="259" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#15334A">Matched 0.3.0</text>
+<rect x="201" y="247" width="12" height="12" rx="1" fill="#00756C"/>
+<text x="224" y="259" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#15334A">0.3.0 with operation search</text>
+<line x1="530" y1="243" x2="530" y2="263" stroke="#476177" stroke-width="1.4" stroke-dasharray="4,4"/>
+<text x="544" y="259" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#476177">Chance ranking (50 AUROC)</text>
+</svg>

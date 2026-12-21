@@ -2,6 +2,8 @@
 
 import numpy as np
 
+from . import learners
+
 
 class JointQuantileRegressor:
     """Learn a fixed, small quantile vector with one shared tree ensemble.
@@ -21,7 +23,9 @@ class JointQuantileRegressor:
         l2_leaf_reg=10.0,
         random_state=0,
         thread_count=4,
+        learner=learners.DEFAULT_BACKEND,
     ):
+        self.learner = learner
         levels = np.asarray(quantiles, dtype=float)
         if (
             levels.ndim != 1
@@ -44,8 +48,6 @@ class JointQuantileRegressor:
         self.random_state, self.thread_count = random_state, thread_count
 
     def fit(self, x, y, *, cat_features=None):
-        from catboost import CatBoostRegressor
-
         target = np.asarray(y, dtype=float)
         if (
             target.ndim != 1
@@ -57,17 +59,22 @@ class JointQuantileRegressor:
         self.model_ = None
         self.constant_ = float(target[0]) if np.unique(target).size == 1 else None
         if self.constant_ is None:
-            self.model_ = CatBoostRegressor(
-                iterations=self.iterations,
-                depth=self.depth,
-                learning_rate=self.learning_rate,
-                l2_leaf_reg=self.l2_leaf_reg,
-                loss_function="MultiQuantile:alpha=" + ",".join(map(str, self.quantiles)),
-                random_seed=self.random_state,
-                thread_count=self.thread_count,
-                verbose=False,
-                allow_writing_files=False,
-            ).fit(x, target, cat_features=cat_features)
+            self.model_ = learners.fit_objective(
+                self.learner,
+                x,
+                target,
+                objective="quantiles",
+                categorical=cat_features,
+                seed=self.random_state,
+                quantiles=self.quantiles,
+                options=dict(
+                    iterations=self.iterations,
+                    depth=self.depth,
+                    learning_rate=self.learning_rate,
+                    l2_leaf_reg=self.l2_leaf_reg,
+                    thread_count=self.thread_count,
+                ),
+            )
         self.fit_audit_ = {
             "training_rows": len(target),
             "quantiles": list(self.quantiles),

@@ -19,6 +19,32 @@ from scripts.frozen_materialization_cache import _canonical_objects
 from scripts.run_gap_followup_queue import digest, dump
 
 
+def payload_view(frame, columns):
+    """Project immutable payload arrays without copying a full wide block.
+
+    Only new diagnostic metadata columns may be assigned to this projection.
+    Existing payload arrays remain untouched and the native fitter receives
+    its original frame. This avoids the two full-width copies made by a
+    column-list selection followed by a deep copy.
+    """
+    result=pd.DataFrame({column:frame[column] for column in columns},index=frame.index,copy=False)
+    result.attrs=dict(frame.attrs)
+    return result
+
+
+def assert_part_equal(path, frame, *, batch_rows=2048):
+    """Compare every saved value in order, with bounded resume-check memory."""
+    parquet=pq.ParquetFile(path)
+    if parquet.schema_arrow.names!=list(frame) or parquet.metadata.num_rows!=len(frame):
+        raise ValueError('Existing frame capture shape changed')
+    offset=0
+    for batch in parquet.iter_batches(batch_size=batch_rows):
+        actual=batch.to_pandas();expected=frame.iloc[offset:offset+len(actual)].reset_index(drop=True)
+        pd.testing.assert_frame_equal(_canonical_objects(actual),_canonical_objects(expected),
+            check_dtype=False,check_categorical=False,check_exact=True)
+        offset+=len(actual)
+
+
 class FrameSink:
     def __init__(self, output):
         self.output = Path(output)
@@ -35,8 +61,7 @@ class FrameSink:
             if (not proof_path.exists() or json.loads(proof_path.read_text()) !=
                     dict(identity, output_sha256=digest(path))):
                 raise ValueError("Existing frame capture identity is missing or changed")
-            pd.testing.assert_frame_equal(_canonical_objects(pd.read_parquet(path)), _canonical_objects(frame),
-                check_dtype=False, check_categorical=False, check_exact=True)
+            assert_part_equal(path,frame)
         else:
             frame.to_parquet(path, index=False)
             dump(proof_path, dict(identity, output_sha256=digest(path)))
@@ -105,7 +130,7 @@ def capture_to_disk(columns, target, entity, root, output):
             missing = set([*columns, target])-set(frame.columns)
             if missing:
                 raise ValueError(f"Frozen cache is missing {len(missing)} declared columns")
-            captured = frame.loc[:, [*columns, target]].copy()
+            captured = payload_view(frame,[*columns,target])
             spec = args[6] if len(args)>6 else kwargs.get("label_spec")
             if spec is not None and getattr(spec, "available_at", None):
                 captured["__kurversc_label_available_at"] = frame[spec.available_at].to_numpy()

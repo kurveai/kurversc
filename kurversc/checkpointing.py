@@ -77,7 +77,6 @@ def search_runtime_identity() -> dict[str, Any]:
         "packages": {
             name: _distribution_version(name)
             for name in (
-                "catboost",
                 "duckdb",
                 "numpy",
                 "pandas",
@@ -115,6 +114,10 @@ class SearchCheckpoint:
             "runtime": search_runtime_identity(),
             **dict(contract),
         }
+        backend = contract.get("model_backend")
+        if isinstance(backend, str):
+            from .learners import version
+            self.contract["learner_version"] = version(backend)
         self.contract_fingerprint = _digest(self.contract)
         self.run_directory = self.root / self.contract_fingerprint
         self.trial_directory = self.run_directory / "trials"

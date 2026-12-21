@@ -18,6 +18,7 @@ from types import SimpleNamespace
 import numpy as np
 import pandas as pd
 
+from . import learners
 from .task_source import CONTEXT_ENV
 
 
@@ -44,7 +45,7 @@ else:
 
     def _runtime_config():
         result = dict(KURVERSC_DEFAULTS)
-        result.update(model_backend="catboost",complexity_selector=True)
+        result.update(model_backend=learners.staged_backend(),complexity_selector=True)
         integers = {"sample_rows","screening_rows","search_training_frames","estimator_train_rows",
             "rerank_top_k","search_parallelism","search_max_features","full_training_frames"}
         floats = {"rerank_stability_penalty"}
@@ -131,7 +132,7 @@ else:
                 random_state=seed)
             kwargs = {**problem.fit_kwargs(),**config,"random_state":seed,
                 "preselected_config":selection.config,"preselected_execution_plan":copy.deepcopy(selection.execution_plan)}
-            if os.environ.get("KURVERSC_CATBOOST_ITERATIONS"):
+            if config["model_backend"] == learners.DEFAULT_BACKEND and os.environ.get("KURVERSC_CATBOOST_ITERATIONS"):
                 kwargs["model_params"] = dict(iterations=int(os.environ["KURVERSC_CATBOOST_ITERATIONS"]))
             if os.environ.get("KURVERSC_FINAL_MODEL_BACKEND"):
                 kwargs["final_model_backend"] = os.environ["KURVERSC_FINAL_MODEL_BACKEND"]

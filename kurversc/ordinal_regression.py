@@ -7,6 +7,8 @@ the same fitted model. No schema/task-specific thresholds or query calibration.
 
 import numpy as np
 
+from . import learners
+
 
 class OrdinalDistributionRegressor:
     def __init__(
@@ -19,7 +21,9 @@ class OrdinalDistributionRegressor:
         l2_leaf_reg=3.0,
         random_state=0,
         thread_count=4,
+        learner=learners.DEFAULT_BACKEND,
     ):
+        self.learner = learner
         if bins < 2 or min(iterations, depth, thread_count) < 1 or learning_rate <= 0:
             raise ValueError(
                 "Positive model budgets and at least two bins are required"
@@ -35,8 +39,6 @@ class OrdinalDistributionRegressor:
         )
 
     def fit(self, x, y, *, cat_features=None):
-        from catboost import CatBoostClassifier
-
         y = np.asarray(y, dtype=float)
         if y.ndim != 1 or len(y) != len(x) or not len(y) or not np.isfinite(y).all():
             raise ValueError(
@@ -51,18 +53,21 @@ class OrdinalDistributionRegressor:
         self.means_ = np.array([np.mean(y[codes == c]) for c in self.classes_])
         self.model_ = None
         if len(self.classes_) > 1:
-            self.model_ = CatBoostClassifier(
-                iterations=self.iterations,
-                depth=self.depth,
-                learning_rate=self.learning_rate,
-                l2_leaf_reg=self.l2_leaf_reg,
-                loss_function="MultiClass",
-                random_seed=self.random_state,
-                thread_count=self.thread_count,
-                verbose=False,
-                allow_writing_files=False,
+            self.model_ = learners.fit_objective(
+                self.learner,
+                x,
+                codes,
+                objective="multiclass_classification",
+                categorical=cat_features,
+                seed=self.random_state,
+                options=dict(
+                    iterations=self.iterations,
+                    depth=self.depth,
+                    learning_rate=self.learning_rate,
+                    l2_leaf_reg=self.l2_leaf_reg,
+                    thread_count=self.thread_count,
+                ),
             )
-            self.model_.fit(x, codes, cat_features=cat_features)
             np.testing.assert_array_equal(self.model_.classes_, self.classes_)
         self.fit_audit_ = dict(
             training_rows=len(y),

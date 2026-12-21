@@ -46,7 +46,10 @@ class PhaseFrozenObjectBreadth(ObjectBreadth):
         for cutoff in sorted(times.unique()):
             positions = np.flatnonzero(times.eq(cutoff).to_numpy())
             ids = requests.iloc[positions]["__event_entity"].astype(str).to_numpy()
-            requested = pd.DataFrame({"entity": np.unique(ids)})
+            # Pandas 3 infers its new ``str`` extension dtype from this array;
+            # the pinned DuckDB Pandas scanner does not accept that dtype.
+            # Explicit object-backed strings preserve the exact routing keys.
+            requested = pd.DataFrame({"entity": pd.Series(np.unique(ids), dtype=object)})
             self.con.register("requested_roots", requested)
             stamp = f"TIMESTAMP {literal(pd.Timestamp(cutoff))}"
             visible_until = f"TIMESTAMP {literal(min(pd.Timestamp(cutoff), phase))}"

@@ -51,7 +51,9 @@ def collect_planner_search(
     configured_backend = fit_kwargs.setdefault(
         "model_backend", runtime_profile.downstream_model
     )
-    if configured_backend != runtime_profile.downstream_model:
+    from .learners import name
+
+    if name(configured_backend) != runtime_profile.downstream_model:
         raise ValueError("RuntimeProfile.downstream_model must match fit model_backend")
     if runtime_profile.max_features is not None:
         fit_kwargs.setdefault("search_max_features", runtime_profile.max_features)

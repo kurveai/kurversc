@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="288" viewBox="0 0 900 288"><title>Version comparison across all 21 paired tasks</title><rect width="900" height="288" fill="white"/>
+<rect x="0" y="0" width="900" height="33" rx="0" fill="#15334A"/>
+<text x="14" y="23" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="white">KurveRSC 0.2.0 and 0.3.0    /    21 matched tasks</text>
+<text x="13" y="70" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#15334A">Total task time</text>
+<text x="431" y="70" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="700" text-anchor="end" fill="#00756C">33.5×</text>
+<text x="13" y="109" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#325E99">0.2.0</text>
+<rect x="85" y="94" width="224" height="16" rx="0" fill="#F0F5F8"/>
+<rect x="85" y="94" width="223.99999999999997" height="16" rx="0" fill="#325E99"/>
+<text x="431" y="109" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="700" text-anchor="end" fill="#325E99">88.81 h</text>
+<text x="13" y="149" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#00756C">0.3.0</text>
+<rect x="85" y="134" width="224" height="16" rx="0" fill="#F0F5F8"/>
+<rect x="85" y="134" width="6.693018038744296" height="16" rx="0" fill="#00756C"/>
+<text x="431" y="149" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="700" text-anchor="end" fill="#00756C">2.65 h</text>
+<text x="466" y="70" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#15334A">Mean peak memory</text>
+<text x="884" y="70" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="700" text-anchor="end" fill="#00756C">13.3×</text>
+<text x="466" y="109" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#325E99">0.2.0</text>
+<rect x="538" y="94" width="224" height="16" rx="0" fill="#F0F5F8"/>
+<rect x="538" y="94" width="224.0" height="16" rx="0" fill="#325E99"/>
+<text x="884" y="109" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="700" text-anchor="end" fill="#325E99">129.9 GiB</text>
+<text x="466" y="149" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#00756C">0.3.0</text>
+<rect x="538" y="134" width="224" height="16" rx="0" fill="#F0F5F8"/>
+<rect x="538" y="134" width="16.889370003667032" height="16" rx="0" fill="#00756C"/>
+<text x="884" y="149" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="700" text-anchor="end" fill="#00756C">9.8 GiB</text>
+<line x1="448" y1="50" x2="448" y2="164" stroke="#CDDBE3" stroke-width="1" stroke-dasharray="none"/>
+<line x1="0" y1="178" x2="900" y2="178" stroke="#CDDBE3" stroke-width="1" stroke-dasharray="none"/>
+<text x="13" y="210" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#15334A">Predictive score</text>
+<text x="472" y="210" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="700" text-anchor="end" fill="#00756C">16 improved</text>
+<text x="884" y="210" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="700" text-anchor="end" fill="#AE4526">5 declined</text>
+<rect x="13.0" y="229" width="37" height="20" rx="2" fill="#00756C"/>
+<rect x="54.7" y="229" width="37" height="20" rx="2" fill="#00756C"/>
+<rect x="96.4" y="229" width="37" height="20" rx="2" fill="#00756C"/>
+<rect x="138.10000000000002" y="229" width="37" height="20" rx="2" fill="#00756C"/>
+<rect x="179.8" y="229" width="37" height="20" rx="2" fill="#00756C"/>
+<rect x="221.5" y="229" width="37" height="20" rx="2" fill="#00756C"/>
+<rect x="263.20000000000005" y="229" width="37" height="20" rx="2" fill="#00756C"/>
+<rect x="304.90000000000003" y="229" width="37" height="20" rx="2" fill="#00756C"/>
+<rect x="346.6" y="229" width="37" height="20" rx="2" fill="#00756C"/>
+<rect x="388.3" y="229" width="37" height="20" rx="2" fill="#00756C"/>
+<rect x="430.0" y="229" width="37" height="20" rx="2" fill="#00756C"/>
+<rect x="471.70000000000005" y="229" width="37" height="20" rx="2" fill="#00756C"/>
+<rect x="513.4000000000001" y="229" width="37" height="20" rx="2" fill="#00756C"/>
+<rect x="555.1" y="229" width="37" height="20" rx="2" fill="#00756C"/>
+<rect x="596.8000000000001" y="229" width="37" height="20" rx="2" fill="#00756C"/>
+<rect x="638.5" y="229" width="37" height="20" rx="2" fill="#00756C"/>
+<rect x="680.2" y="229" width="37" height="20" rx="2" fill="#AE4526"/>
+<rect x="721.9000000000001" y="229" width="37" height="20" rx="2" fill="#AE4526"/>
+<rect x="763.6" y="229" width="37" height="20" rx="2" fill="#AE4526"/>
+<rect x="805.3000000000001" y="229" width="37" height="20" rx="2" fill="#AE4526"/>
+<rect x="847.0" y="229" width="37" height="20" rx="2" fill="#AE4526"/>
+<text x="13" y="279" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#476177">Time and memory compare the CPU host reproduction with the local Mac run. Hardware and clocks differ.</text>
+</svg>

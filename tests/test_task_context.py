@@ -132,3 +132,38 @@ def test_declared_event_boundary_survives_phase_copies_and_export(tmp_path):
     source = ContextTaskSource(c.export(tmp_path/"inclusive"))
     assert source.inner_split().db_state.table_dict["table1"].cutoff_boundary=="inclusive"
     assert source.outer_split().db_state.table_dict["table1"].cutoff_boundary=="inclusive"
+
+
+def test_streaming_split_keeps_cutoffs_row_order_and_referential_correction(tmp_path, monkeypatch):
+    source = ContextTaskSource(context().export(tmp_path/"streaming"))
+    from kurversc.task_context import ContextTable, ContextDatabase
+    cutoff = pd.Timestamp("2020-03-01")
+    frames = {
+        "parent": ContextTable(pd.DataFrame({"id":[9,4,3], "date":[cutoff, cutoff, cutoff+pd.Timedelta(days=1)]},
+                                            index=[7,11,3]), "id", {}, "date", None, "inclusive"),
+        "child": ContextTable(pd.DataFrame({"cid":range(5), "fk":[4,3,9,4,4],
+                                           "known":[cutoff,cutoff,cutoff,cutoff+pd.Timedelta(days=1),pd.NaT]}),
+                              "cid", {"fk":"parent"}, None, "known"),
+    }
+    source.manifest.update(tables=list(frames), inner_cutoff=str(cutoff))
+    original = source._table
+
+    def table(path):
+        if "db" in path.parts:
+            key = list(frames)[int(path.stem.removeprefix("table"))]
+            frame = frames[key]
+            return ContextTable(frame.df.copy(),frame.pkey_col,dict(frame.fkey_col_to_pkey_table),
+                                frame.time_col,frame.available_col,frame.cutoff_boundary)
+        return original(path)
+
+    monkeypatch.setattr(source, "_table", table)
+    monkeypatch.delenv("KURVERSC_STREAM_CONTEXT_TABLES", raising=False)
+    baseline = source.inner_split().db_state
+    monkeypatch.setenv("KURVERSC_STREAM_CONTEXT_TABLES","1")
+    streamed = source.inner_split().db_state
+    for name in frames:
+        pd.testing.assert_frame_equal(streamed.table_dict[name].df, baseline.table_dict[name].df, check_exact=True)
+    assert streamed.table_dict["child"].df.cid.tolist() == [0,2]
+    snapshot = ContextDatabase(frames).upto(cutoff+pd.Timedelta(days=2))
+    snapshot.table_dict["parent"].df.iloc[0,0] = -1
+    assert frames["parent"].df.iloc[0,0] == 9

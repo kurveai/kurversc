@@ -4,9 +4,31 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from scripts.streaming_feature_cache import FrameSink, capture_to_disk
+from scripts.streaming_feature_cache import FrameSink, capture_to_disk, payload_view, assert_part_equal
 from kurversc import core
 from kurversc.modeling import prepare_prediction_features
+
+
+def test_payload_projection_shares_arrays_and_metadata_assignment_preserves_the_fitter_frame():
+    frame=pd.DataFrame(dict(a=np.arange(5000,dtype=float),b=np.arange(5000,dtype=np.int64),
+        kind=pd.Categorical(['x','y']*2500)))
+    frame.index=np.arange(7000,12000);frame.attrs={'source':'explicit observation frame'}
+    before=frame.copy(deep=True)
+    view=payload_view(frame,['b','kind','a'])
+    assert np.shares_memory(view.a.to_numpy(),frame.a.to_numpy())
+    assert np.shares_memory(view.b.to_numpy(),frame.b.to_numpy())
+    assert view.attrs==frame.attrs
+    view['new_capture_metadata']=np.arange(len(view))
+    pd.testing.assert_frame_equal(frame,before)
+    pd.testing.assert_frame_equal(view[['b','kind','a']],before[['b','kind','a']])
+
+
+def test_bounded_resume_verification_checks_the_last_batch_and_nondefault_input_index(tmp_path):
+    frame=pd.DataFrame(dict(x=np.arange(5000,dtype=float),kind=pd.Categorical(['x','y']*2500)))
+    frame.index=np.arange(1000,6000);path=tmp_path/'part.parquet';frame.to_parquet(path,index=False)
+    assert_part_equal(path,frame,batch_rows=37)
+    changed=frame.copy();changed.iloc[-1,0]=-1
+    with pytest.raises(AssertionError):assert_part_equal(path,changed,batch_rows=37)
 
 
 def test_streamed_concatenation_preserves_order_keys_and_model_visible_values(tmp_path):

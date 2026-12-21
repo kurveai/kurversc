@@ -1,5 +1,6 @@
 """Research-only nonnegative mixture median; no default or graph changes."""
 
+from kurversc import learners
 import numpy as np
 
 
@@ -26,7 +27,6 @@ class ZeroAwareQuantileReadout:
         self.seed,self.params=seed,dict(model_params or {})
 
     def fit(self,features,labels,*,categorical):
-        from catboost import CatBoostClassifier,CatBoostRegressor
 
         y=np.asarray(labels,dtype=float)
         if (len(features)!=len(y) or not np.isfinite(y).all() or np.any(y<0)
@@ -36,11 +36,13 @@ class ZeroAwareQuantileReadout:
         if set(self.params)-allowed:
             raise ValueError("Unsupported research learner parameters")
         params=dict(iterations=300,depth=6,learning_rate=.05,l2_leaf_reg=10.,thread_count=4,
-                    random_seed=self.seed,verbose=False,allow_writing_files=False)
+                    )
         params.update(self.params)
-        self.occurrence=CatBoostClassifier(loss_function="Logloss",**params).fit(features,(y>0).astype(int),cat_features=categorical)
-        self.positive=CatBoostRegressor(loss_function="MultiQuantile:alpha="+",".join(map(str,LEVELS)),**params).fit(
-            features.loc[y>0],np.log1p(y[y>0]),cat_features=categorical)
+        backend = learners.staged_backend()
+        self.occurrence=learners.fit_objective(backend, features, (y>0).astype(int),
+            objective="classification", seed=self.seed, options=params, categorical=categorical)
+        self.positive=learners.fit_objective(backend, features.loc[y>0], np.log1p(y[y>0]),
+            objective="quantiles", quantiles=LEVELS, seed=self.seed, options=params, categorical=categorical)
         self.audit=dict(strategy="zero_mass_plus_conditional_positive_quantiles",rows=len(y),positive_rows=int((y>0).sum()),
             zero_share=float((y==0).mean()),quantiles=LEVELS.tolist(),target_transform="log1p, training-only",
             trees_per_component=params["iterations"],components=2,

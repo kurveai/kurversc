@@ -96,6 +96,22 @@ class ContextTable:
     available_col: str | None = None
     cutoff_boundary: str | None = "strict"
 
+    def _at_cutoff(self, boundary, *, owned=False):
+        mask = pd.Series(True, index=self.df.index)
+        if self.time_col:
+            clock = _clock(self.df[self.time_col])
+            mask &= clock.lt(boundary) if self.cutoff_boundary == "strict" else clock.le(boundary)
+        if self.available_col:
+            mask &= _clock(self.df[self.available_col]).le(boundary)
+        # A freshly decoded private table can transfer its frame to the split.
+        # The public snapshot API still returns independent mutable frames.
+        if owned:
+            frame = self.df if mask.to_numpy(dtype=bool, na_value=False).all() else self.df.loc[mask]
+        else:
+            frame = self.df.loc[mask].copy()
+        return ContextTable(frame, self.pkey_col, dict(self.fkey_col_to_pkey_table),
+                            self.time_col, self.available_col, self.cutoff_boundary)
+
 
 @dataclass
 class ContextDatabase:
@@ -104,16 +120,7 @@ class ContextDatabase:
 
     def upto(self, cutoff):
         boundary = _stamp(cutoff)
-        tables = {}
-        for name, table in self.table_dict.items():
-            mask = pd.Series(True, index=table.df.index)
-            if table.time_col:
-                clock = _clock(table.df[table.time_col])
-                mask &= clock.lt(boundary) if table.cutoff_boundary == "strict" else clock.le(boundary)
-            if table.available_col:
-                mask &= _clock(table.df[table.available_col]).le(boundary)
-            tables[name] = ContextTable(table.df.loc[mask].copy(), table.pkey_col,
-                dict(table.fkey_col_to_pkey_table), table.time_col, table.available_col,table.cutoff_boundary)
+        tables = {name: table._at_cutoff(boundary) for name, table in self.table_dict.items()}
         result = ContextDatabase(tables, exclude_structural_aliases=self.exclude_structural_aliases)
         result.validate_and_correct_db(result)
         return result

@@ -7,6 +7,7 @@ The winning GraphReduce plan and all original CatBoost inputs are unchanged.
 
 from __future__ import annotations
 
+from kurversc import learners
 import argparse
 from contextlib import contextmanager
 import copy
@@ -15,7 +16,6 @@ from pathlib import Path
 import pickle
 import time
 
-from catboost import CatBoostRegressor
 import numpy as np
 import pandas as pd
 from sklearn.metrics import mean_absolute_error
@@ -155,7 +155,7 @@ def main() -> None:
     scores = {"control_mae": control}
     print(json.dumps({"head": "control", "mae": control, "features": len(columns)}), flush=True)
 
-    model = OrderedTargetRegressor(random_state=args.seed, thread_count=8)
+    model = OrderedTargetRegressor(learner=learners.staged_backend(), random_state=args.seed, thread_count=8)
     model.fit(x, y, cat_features=list(categorical))
     scores["ordered_median_mae"] = _save_prediction(
         args.output, "ordered_median", vy, model.predict(vx, statistic="median")
@@ -167,18 +167,11 @@ def main() -> None:
     print(json.dumps({"head": "ordered_median", "mae": scores["ordered_median_mae"]}), flush=True)
 
     if (args.dataset, args.task) == ("rel-trial", "study-adverse"):
-        huber = CatBoostRegressor(
-            iterations=300,
-            depth=6,
-            learning_rate=0.05,
-            l2_leaf_reg=10.0,
-            loss_function="Huber:delta=50",
-            random_seed=args.seed,
-            verbose=False,
-            allow_writing_files=False,
-            thread_count=8,
+        huber = learners.fit_objective(
+            learners.staged_backend(), x, y, objective="huber", seed=args.seed,
+            categorical=categorical, options=dict(iterations=300, depth=6,
+                learning_rate=0.05, l2_leaf_reg=10., delta=50, thread_count=8),
         )
-        huber.fit(x, y, cat_features=list(categorical))
         scores["huber_mae"] = _save_prediction(
             args.output, "huber", vy, huber.predict(vx)
         )

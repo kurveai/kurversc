@@ -5,6 +5,7 @@ the scalar versus ordered-distribution readout change. All test predictions
 are saved before the official scorer is invoked. No test-based selection.
 """
 
+from kurversc import learners
 import argparse
 import copy
 from contextlib import contextmanager, nullcontext
@@ -57,13 +58,13 @@ def ordered_readout(enabled):
         target_classes=(),
         iterations=None,
     ):
-        if model_backend != "catboost" or task != "regression":
+        if not learners.supports(model_backend, "ordered") or task != "regression":
             raise ValueError(
-                "Ordered readout experiment requires CatBoost numeric regression"
+                "Ordered readout requires an adapter supporting ordered regression"
             )
         started = time.perf_counter()
         model = OrderedTargetRegressor(
-            iterations=iterations or 300,
+            learner=model_backend, iterations=iterations or 300,
             random_state=random_state,
             thread_count=4,
             l2_leaf_reg=10.0,
@@ -411,13 +412,12 @@ def main():
             ]
             if ordered:
                 model = OrderedTargetRegressor(
-                    random_state=0, thread_count=4, l2_leaf_reg=10.0
+                    learner=config["model_backend"], random_state=0, thread_count=4, l2_leaf_reg=10.0
                 ).fit(tx, ty, cat_features=cat_indices)
                 classes = ()
             else:
-                model, _, classes = fit_final_catboost(
-                    tx,
-                    ty,
+                model, _, classes = learners.fit_final(
+                    config["model_backend"], tx, ty, reference_fit=fit_final_catboost,
                     task=candidate.task,
                     categorical=cat_indices,
                     random_state=0,

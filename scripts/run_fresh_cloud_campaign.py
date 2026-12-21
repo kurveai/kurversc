@@ -145,6 +145,8 @@ def graph_arguments(args):
         "--root-reachable-materialization", "--no-rerank-nested-depth-safety",
         "--full-training-frames", "1", "--seed", "0",
         "--duckdb-memory-limit", "none", "--duckdb-temp-limit", "none",
+        *(["--tuning-profile", args.tuning_profile]
+          if getattr(args, "tuning_profile", None) else []),
     ]
 
 

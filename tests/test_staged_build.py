@@ -10,7 +10,8 @@ def test_wheel_ships_only_complete_staged_dependency_closure_not_the_research_ar
     assert 20<len(sources)<50
     names = {p.stem for p in sources}
     assert {"run_portable_staged","run_admissible_staged","run_generic_graph",
-        "benchmark_generic_readouts","generic_staged_helpers","streaming_feature_cache"}<=names
+        "benchmark_generic_readouts","generic_staged_helpers","streaming_feature_cache",
+        "case_payload_cache","temporal_audit_veto"}<=names
     assert not {"schema_exposure_challenger","avito_exposure_signals",
         "schema_semantic_recurrence","benchmark_recovered_readouts",
         "benchmark_complete_count_challenger","benchmark_production_sequence",

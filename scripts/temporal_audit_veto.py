@@ -27,10 +27,32 @@ def evidence_digest(row):
     return digest.hexdigest()
 
 
+def recent_gain_lower_bound(truth, control, candidate, groups, *, task, alpha, repeats):
+    """Match the native recent-origin entity bootstrap, including its RNG.
+
+    This is used only to prove a required confidence check cannot pass. The
+    authoritative selector still computes every surviving candidate's bound.
+    """
+    y, control, candidate, groups = [np.asarray(v) for v in (truth,control,candidate,groups)]
+    codes, unique = pd.factorize(groups,sort=True)
+    blocks = [np.flatnonzero(codes == i) for i in range(len(unique))]
+    rng, gains = np.random.default_rng(42), []
+    if len(blocks) >= 2:
+        for _ in range(repeats):
+            pos = np.concatenate([blocks[i] for i in rng.integers(0,len(blocks),len(blocks))])
+            if task == 'classification' and np.unique(y[pos]).size < 2:
+                continue
+            a, b = _score(y[pos],control[pos],task), _score(y[pos],candidate[pos],task)
+            gains.append(b-a if task == 'classification' else a-b)
+    return float(np.quantile(gains,alpha)) if gains else None
+
+
 def selector_vetoes(evidence, *, origins, seeds, policies, task,
                     blend_weights=(), deployment_seed=0,
                     classification_loss_cap=.005,
-                    regression_relative_loss_cap=.01):
+                    regression_relative_loss_cap=.01,
+                    require_recent_lower_bound=False, alpha=.05,
+                    bootstrap_repeats=600, confidence_cache=None):
     """Return base-policy vetoes sufficient regardless of uncomputed fits.
 
     Origins and seeds MUST be the full, predeclared experiment, not the subset
@@ -44,7 +66,8 @@ def selector_vetoes(evidence, *, origins, seeds, policies, task,
             or len(set(origins)) != len(origins) or len(set(seeds)) != len(seeds)
             or len(seeds) < 2 or deployment_seed not in seeds
             or len(set(policies)) != len(policies) or "incumbent" not in policies
-            or min(classification_loss_cap, regression_relative_loss_cap) < 0):
+            or min(classification_loss_cap, regression_relative_loss_cap) < 0
+            or not 0 < alpha < 1 or bootstrap_repeats < 1):
         raise ValueError("A complete, distinct selector experiment is required")
     normalized, seen = [], set()
     for item in evidence:
@@ -76,6 +99,11 @@ def selector_vetoes(evidence, *, origins, seeds, policies, task,
             for r in expanded}
     original_rows = {(pd.Timestamp(r["origin"]), r["seed"], r["policy"]): r
                      for r in normalized}
+    # Every observed arm will remain in the selector's multiplicity menu. More
+    # arms may appear later, so alpha / observed is an UPPER bound on its final
+    # per-arm quantile. A nonpositive bound here cannot become positive later.
+    observed_arms = len({r['policy'] for r in expanded}-{'incumbent'})
+    per_arm_alpha = alpha / max(1,observed_arms)
     # Verify alignment even when this pair would not be a useful veto witness.
     for row in normalized:
         control = rows.get((pd.Timestamp(row["origin"]), row["seed"], "incumbent"))
@@ -104,17 +132,35 @@ def selector_vetoes(evidence, *, origins, seeds, policies, task,
                 cap = (classification_loss_cap if task == "classification"
                        else regression_relative_loss_cap*av)
                 reason = None
+                confidence = None
                 if origin == origins[-1] and gain <= 0:
                     reason = ("no_recent_improvement" if seed == deployment_seed
                               else "recent_gain_not_seed_stable")
                 elif origin != origins[-1] and gain < -cap:
                     reason = "older_origin_regression"
+                elif (require_recent_lower_bound and origin == origins[-1]
+                        and seed == deployment_seed):
+                    key = (evidence_digest(a),evidence_digest(b),task,per_arm_alpha,bootstrap_repeats)
+                    if confidence_cache is not None and key in confidence_cache:
+                        lower = confidence_cache[key]
+                    else:
+                        lower = recent_gain_lower_bound(a['truth'],a['prediction'],b['prediction'],
+                            a['groups'],task=task,alpha=per_arm_alpha,repeats=bootstrap_repeats)
+                        if confidence_cache is not None:
+                            confidence_cache[key] = lower
+                    if lower is None or lower <= 0:
+                        reason = 'no_confident_recent_improvement'
+                        confidence = dict(recent_lower_bound=lower,per_arm_alpha=per_arm_alpha,
+                            observed_challengers=observed_arms,bootstrap_repeats=bootstrap_repeats,
+                            final_per_arm_alpha_cannot_be_larger=True)
                 if reason:
                     witnesses[name] = dict(reason=reason, origin=str(origin), seed=seed,
                         control=av, candidate=bv, gain=gain, practical_loss_cap=cap,
                         control_evidence_sha256=evidence_digest(a),
                         base_evidence_sha256=evidence_digest(original_rows[(origin, seed, base)]),
                         blend_weight=recipes.get(name, {}).get("blend_weight", 1.))
+                    if confidence is not None:
+                        witnesses[name]['confidence'] = confidence
                     break
         if len(witnesses) == len(names):
             result[base] = dict(all_readouts_vetoed=True, witnesses=witnesses)
@@ -122,10 +168,18 @@ def selector_vetoes(evidence, *, origins, seeds, policies, task,
 
 
 def verify_selection_barrier(evidence, *, origins, seeds, policies, task,
-                             blend_weights=(), unavailable=()):
+                             blend_weights=(), unavailable=(), deployment_seed=0,
+                             classification_loss_cap=.005,
+                             regression_relative_loss_cap=.01,
+                             require_recent_lower_bound=False, alpha=.05,
+                             bootstrap_repeats=600, confidence_cache=None):
     """Fail closed on missing work unless it has an exact veto or support error."""
     vetoes = selector_vetoes(evidence, origins=origins, seeds=seeds,
-        policies=policies, task=task, blend_weights=blend_weights)
+        policies=policies, task=task, blend_weights=blend_weights,
+        deployment_seed=deployment_seed, classification_loss_cap=classification_loss_cap,
+        regression_relative_loss_cap=regression_relative_loss_cap,
+        require_recent_lower_bound=require_recent_lower_bound,alpha=alpha,
+        bootstrap_repeats=bootstrap_repeats,confidence_cache=confidence_cache)
     observed = {(pd.Timestamp(r["origin"]), int(r["seed"]), r["policy"])
                 for r in evidence}
     unsupported = {(pd.Timestamp(o), int(s), p) for o, s, p in unavailable}

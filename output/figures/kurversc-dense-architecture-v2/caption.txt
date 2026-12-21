@@ -1,0 +1,3 @@
+S2 rehearses production fitting at historical cutoffs: use earlier labels, incorporate later cohorts once their labels are known, then predict a subsequent held-out block. Its answers are used only to compare graphs.
+
+S4 compares optional procedures with the fixed S3 baseline. S1 can already use eligible raw root fields, including strings treated categorically. S4's text head adds a separate TF-IDF predictor; object breadth adds columns to its challenger model. Other options change fitting or readout. Candidates compete independently; the admitted procedure, or the unchanged baseline, is frozen and fitted for deployment.

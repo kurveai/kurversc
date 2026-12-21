@@ -11,6 +11,7 @@ those predictions against the held-out test labels.
 
 from __future__ import annotations
 
+from kurversc import learners
 import argparse
 import copy
 from dataclasses import asdict, dataclass, replace
@@ -357,7 +358,7 @@ class AuditWinnerSystem(KurveRSCSystem):
                     ),
                 }
                 catboost_iterations = os.environ.get("KURVERSC_CATBOOST_ITERATIONS")
-                if catboost_iterations is not None:
+                if catboost_iterations is not None and learners.staged_backend() == learners.DEFAULT_BACKEND:
                     fit_kwargs["model_params"] = {
                         "iterations": int(catboost_iterations)
                     }
@@ -619,8 +620,11 @@ class AuditWinnerSystem(KurveRSCSystem):
             **defaults,
             "random_state": seed,
         }
+        from kurversc.tuning import graph_tuning_options
+        fit_kwargs["model_backend"] = learners.staged_backend()
+        fit_kwargs.update(graph_tuning_options(getattr(self, "tuning_profile", None)))
         catboost_iterations = os.environ.get("KURVERSC_CATBOOST_ITERATIONS")
-        if catboost_iterations is not None:
+        if catboost_iterations is not None and learners.staged_backend() == learners.DEFAULT_BACKEND:
             fit_kwargs["model_params"] = {
                 "iterations": int(catboost_iterations)
             }
@@ -924,6 +928,7 @@ def run(args: argparse.Namespace) -> int:
     )
     AuditWinnerSystem.checkpoint_root = Path(args.checkpoint_root)
     AuditWinnerSystem.profile = args.profile
+    AuditWinnerSystem.tuning_profile = getattr(args, "tuning_profile", None)
     AuditWinnerSystem.search_parallelism = args.search_parallelism
     AuditWinnerSystem.root_reachable_materialization = (
         args.root_reachable_materialization
@@ -1131,6 +1136,8 @@ def parse_args() -> argparse.Namespace:
         default="audited-finalist",
     )
     parser.add_argument("--search-parallelism", type=int, default=1)
+    from kurversc.tuning import TUNING_PROFILES
+    parser.add_argument("--tuning-profile", choices=TUNING_PROFILES)
     parser.add_argument("--root-reachable-materialization", action="store_true")
     parser.add_argument(
         "--peer-context-mode",

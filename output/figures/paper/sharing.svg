@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="321" viewBox="0 0 900 321"><title>The effect of sharing compatible training requests</title><rect width="900" height="321" fill="white"/>
+<rect x="0" y="0" width="900" height="33" rx="0" fill="#15334A"/>
+<text x="14" y="23" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="white">Three training windows over five mature origins     /     illustrative schedule</text>
+<text x="275" y="68" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#476177">t − 5</text>
+<text x="364" y="68" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#476177">t − 4</text>
+<text x="453" y="68" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#476177">t − 3</text>
+<text x="542" y="68" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#476177">t − 2</text>
+<text x="631" y="68" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#476177">t − 1</text>
+<text x="12" y="107" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#15334A">Pooled</text>
+<rect x="239" y="81" width="73" height="39" rx="3" fill="#325E99"/>
+<text x="275" y="107" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="white">A</text>
+<rect x="328" y="81" width="73" height="39" rx="3" fill="#325E99"/>
+<text x="364" y="107" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="white">B</text>
+<rect x="417" y="81" width="73" height="39" rx="3" fill="#325E99"/>
+<text x="453" y="107" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="white">C</text>
+<rect x="506" y="81" width="73" height="39" rx="3" fill="#325E99"/>
+<text x="542" y="107" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="white">D</text>
+<rect x="595" y="81" width="73" height="39" rx="3" fill="#325E99"/>
+<text x="631" y="107" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="white">E</text>
+<text x="720" y="107" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#15334A">5 rows</text>
+<text x="12" y="161" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#15334A">Last three</text>
+<rect x="239" y="135" width="73" height="39" rx="3" fill="#F0F5F8"/>
+<rect x="328" y="135" width="73" height="39" rx="3" fill="#F0F5F8"/>
+<rect x="417" y="135" width="73" height="39" rx="3" fill="#325E99"/>
+<text x="453" y="161" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="white">C</text>
+<rect x="506" y="135" width="73" height="39" rx="3" fill="#325E99"/>
+<text x="542" y="161" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="white">D</text>
+<rect x="595" y="135" width="73" height="39" rx="3" fill="#325E99"/>
+<text x="631" y="161" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="white">E</text>
+<text x="720" y="161" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#15334A">3 rows</text>
+<text x="12" y="215" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#15334A">Most recent</text>
+<rect x="239" y="189" width="73" height="39" rx="3" fill="#F0F5F8"/>
+<rect x="328" y="189" width="73" height="39" rx="3" fill="#F0F5F8"/>
+<rect x="417" y="189" width="73" height="39" rx="3" fill="#F0F5F8"/>
+<rect x="506" y="189" width="73" height="39" rx="3" fill="#F0F5F8"/>
+<rect x="595" y="189" width="73" height="39" rx="3" fill="#325E99"/>
+<text x="631" y="215" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="white">E</text>
+<text x="720" y="215" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#15334A">1 row</text>
+<text x="12" y="269" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#00756C">Distinct requests</text>
+<line x1="0" y1="235" x2="900" y2="235" stroke="#15334A" stroke-width="1.5" stroke-dasharray="none"/>
+<rect x="239" y="243" width="73" height="39" rx="3" fill="#00756C"/>
+<text x="275" y="269" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="white">A</text>
+<rect x="328" y="243" width="73" height="39" rx="3" fill="#00756C"/>
+<text x="364" y="269" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="white">B</text>
+<rect x="417" y="243" width="73" height="39" rx="3" fill="#00756C"/>
+<text x="453" y="269" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="white">C</text>
+<rect x="506" y="243" width="73" height="39" rx="3" fill="#00756C"/>
+<text x="542" y="269" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="white">D</text>
+<rect x="595" y="243" width="73" height="39" rx="3" fill="#00756C"/>
+<text x="631" y="269" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="white">E</text>
+<text x="720" y="269" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#00756C">5 rows</text>
+<text x="12" y="313" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#476177">Compute A through E once. The three fits still read nine rows in total from the shared frame.</text>
+</svg>

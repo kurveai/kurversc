@@ -9,6 +9,7 @@ PYTHONPATH=../../graphreduce:.:.relarena-v2/src ../relarena/.venv/bin/python \
 
 from __future__ import annotations
 
+from kurversc import learners
 import argparse
 from contextlib import contextmanager
 import copy
@@ -29,7 +30,6 @@ from sklearn.metrics import mean_absolute_error, roc_auc_score
 import kurversc.core as core
 from kurversc.event_summaries import EventSummaryPlan, EventTable
 from kurversc.modeling import (
-    fit_final_catboost,
     prepare_prediction_features,
     sample_training_rows,
     score_estimator,
@@ -357,7 +357,7 @@ def main():
             tx, ty = sample_training_rows(
                 x, frames[0][target], limit=100_000, task=task, random_state=seed + 1
             )
-            model, seconds, classes = fit_final_catboost(
+            model, seconds, classes = learners.fit_final(learners.staged_backend(),
                 tx,
                 ty,
                 task=task,
@@ -429,7 +429,7 @@ def main():
         "peak_rss_gib": rss / (1024**3 if sys.platform == "darwin" else 1024**2),
         "versions": {
             name: version(name)
-            for name in ("pandas", "numpy", "duckdb", "catboost", "relbench")
+            for name in ("pandas", "numpy", "duckdb", "relbench")
         },
         "implementation_sha256": IMPLEMENTATION_SHA256,
     }

@@ -6,6 +6,7 @@ Only inner-split state is used. Estimators run with one tree to drive ordinary
 materialization; their scores are discarded, never used as policy evidence.
 """
 
+from kurversc import learners
 import argparse
 import copy
 import gc
@@ -78,7 +79,7 @@ def main():
         temporal_estimator_mode="frame_ensemble",
         duckdb_memory_limit=args.duckdb_memory_limit,
         duckdb_max_temp_directory_size=args.duckdb_temp_limit,
-        model_params={"iterations": 1, "thread_count": 1},
+        model_params=learners.stage_params(learners.staged_backend(), threads=1, materialize=True),
     )
     manifests = []
     folds = retrospective_folds(cuts, size=block_size, origins=args.origins)

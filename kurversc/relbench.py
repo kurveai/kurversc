@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import random
 from dataclasses import dataclass, replace
 from typing import Any, Literal
@@ -425,7 +426,8 @@ def _edge_instances(
                     random_state=random_state + len(tables),
                 ).sort_index()
             child_fidelity_frame = None
-            if parent_fidelity_frame is not None:
+            same_cohort = parent_fidelity_frame is parent_search_frame and sample_rows is None
+            if parent_fidelity_frame is not None and not same_cohort:
                 fidelity_parent_values = parent_fidelity_frame[parent_key].dropna()
                 child_fidelity_frame = child_meta.df.loc[
                     child_meta.df[child_key].isin(fidelity_parent_values)
@@ -436,9 +438,14 @@ def _edge_instances(
                         random_state=random_state + len(tables),
                     ).sort_index()
                 child_fidelity_frame = child_fidelity_frame.reset_index(drop=True)
+            search_source = child_search_frame.reset_index(drop=True)
+            if same_cohort:
+                # An uncapped join on the same parent keys selects exactly
+                # the same rows and order for both stages, including descendants.
+                child_search_frame = child_fidelity_frame = search_source
             child = Table(
                 child_meta.df,
-                search_source=child_search_frame.reset_index(drop=True),
+                search_source=search_source,
                 fidelity_source=child_fidelity_frame,
                 name=instance,
                 key=child_meta.pkey_col,
@@ -666,9 +673,13 @@ def relbench_problem_from_objects(
         root_meta.df[root_meta.pkey_col].isin(entity_values)
     ]
     fidelity_entity_values = fidelity_labels[task.entity_col].dropna()
-    fidelity_root_frame = root_meta.df.loc[
-        root_meta.df[root_meta.pkey_col].isin(fidelity_entity_values)
-    ]
+    if (os.environ.get("KURVERSC_REUSE_ALIGNED_COHORTS") == "1"
+            and search_sample_rows is None and entity_values.equals(fidelity_entity_values)):
+        fidelity_root_frame = search_root_frame
+    else:
+        fidelity_root_frame = root_meta.df.loc[
+            root_meta.df[root_meta.pkey_col].isin(fidelity_entity_values)
+        ]
     parent, tables, relationships = _edge_instances(
         database,
         root_table=task.entity_table,

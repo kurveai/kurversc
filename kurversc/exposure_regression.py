@@ -7,7 +7,44 @@ assume the target is a binomial count or that its rate is bounded by one.
 """
 
 import numpy as np
+
+from . import learners
 import pandas as pd
+
+
+def supported_prediction(training_exposure, query_exposure, scaled, direct):
+    """Route unsupported queries to an already fitted, unscaled predictor.
+
+    Supply the exact mature training rows used by the scaled predictor.
+    The empirical range is fixed by those rows. No query outcomes, test
+    distribution or tunable percentiles influence the decision.
+    """
+    train, query, scaled, direct = (
+        np.asarray(v, dtype=float)
+        for v in (training_exposure, query_exposure, scaled, direct)
+    )
+    if (
+        train.ndim != 1
+        or query.ndim != 1
+        or not (query.shape == scaled.shape == direct.shape)
+    ):
+        raise ValueError("Expected 1D training and aligned query vectors")
+    values = train[np.isfinite(train) & (train > 0)]
+    if not values.size:
+        raise ValueError("No finite positive training exposures")
+    lower, upper = float(values.min()), float(values.max())
+    use = np.isfinite(query) & (query >= lower) & (query <= upper)
+    prediction = np.where(use, scaled, direct)
+    if not np.isfinite(prediction).all():
+        raise ValueError("Selected predictions must be finite")
+    return prediction, dict(
+        lower=lower,
+        upper=upper,
+        training_rows=len(train),
+        finite_positive=len(values),
+        direct=int((~use).sum()),
+        queries=len(query),
+    )
 
 
 class ExposureScaledRegressor:
@@ -20,7 +57,9 @@ class ExposureScaledRegressor:
         learning_rate=0.05,
         random_state=0,
         thread_count=4,
+        learner=learners.DEFAULT_BACKEND,
     ):
+        self.learner = learner
         self.weighted, self.iterations, self.depth = weighted, iterations, depth
         self.learning_rate, self.random_state, self.thread_count = (
             learning_rate,
@@ -41,8 +80,6 @@ class ExposureScaledRegressor:
         return 1.0 + values
 
     def fit(self, x, y, exposures, *, cat_features=None):
-        from catboost import CatBoostRegressor
-
         target = np.asarray(y, dtype=float)
         if (
             target.ndim != 1
@@ -79,16 +116,21 @@ class ExposureScaledRegressor:
         scale = self._scale(exposures)
         rate = target / scale
         weights = scale / scale.mean() if self.weighted else None
-        self.model_ = CatBoostRegressor(
-            iterations=self.iterations,
-            depth=self.depth,
-            learning_rate=self.learning_rate,
-            loss_function="MAE",
-            random_seed=self.random_state,
-            thread_count=self.thread_count,
-            verbose=False,
-            allow_writing_files=False,
-        ).fit(x, rate, sample_weight=weights, cat_features=cat_features)
+        self.model_ = learners.fit_objective(
+            self.learner,
+            x,
+            rate,
+            objective="regression",
+            categorical=cat_features,
+            seed=self.random_state,
+            sample_weight=weights,
+            options=dict(
+                iterations=self.iterations,
+                depth=self.depth,
+                learning_rate=self.learning_rate,
+                thread_count=self.thread_count,
+            ),
+        )
         self.fit_audit_ = dict(
             training_rows=len(target),
             selected_column=self.column_,

@@ -7,6 +7,7 @@ import gc
 import hashlib
 import io
 import multiprocessing
+import os
 import re
 from dataclasses import asdict, replace
 from contextlib import ExitStack, contextmanager, nullcontext, redirect_stderr, redirect_stdout
@@ -22,20 +23,12 @@ import numpy as np
 import pandas as pd
 import structlog
 
+from . import learners
 from .modeling import (
     FrameEnsemble,
     _binary_classes,
-    fit_catboost,
     fit_final_catboost,
-    fit_final_tabicl,
-    fit_final_tabfm,
-    fit_final_tabpfn_v3,
-    fit_final_tabpfn_v3_5,
     fit_incremental_catboost_frame,
-    fit_tabicl,
-    fit_tabfm,
-    fit_tabpfn_v3,
-    fit_tabpfn_v3_5,
     prepare_features,
     prepare_prediction_features,
     prepare_training_features,
@@ -268,43 +261,19 @@ def _rerank_objective(
     )
 
 
-def _fit_validation_estimator(*args: Any, model_backend: str, **kwargs: Any):
-    if model_backend == "catboost":
-        return fit_catboost(*args, **kwargs)
-    if model_backend == "tabpfn_v3":
-        return fit_tabpfn_v3(*args, **kwargs)
-    if model_backend == "tabpfn_v3_5":
-        return fit_tabpfn_v3_5(*args, **kwargs)
-    if model_backend == "tabicl":
-        return fit_tabicl(*args, **kwargs)
-    if model_backend == "tabfm":
-        return fit_tabfm(*args, **kwargs)
-    raise ValueError(
-        "model_backend must be 'catboost', 'tabpfn_v3', 'tabpfn_v3_5', 'tabicl', or 'tabfm'"
-    )
+def _fit_validation_estimator(*args: Any, model_backend, **kwargs: Any):
+    return learners.fit_validation(model_backend, *args, **kwargs)
 
 
-def _fit_final_estimator(*args: Any, model_backend: str, **kwargs: Any):
-    if model_backend == "catboost":
-        return fit_final_catboost(*args, **kwargs)
-    if model_backend == "tabpfn_v3":
-        return fit_final_tabpfn_v3(*args, **kwargs)
-    if model_backend == "tabpfn_v3_5":
-        return fit_final_tabpfn_v3_5(*args, **kwargs)
-    if model_backend == "tabicl":
-        return fit_final_tabicl(*args, **kwargs)
-    if model_backend == "tabfm":
-        return fit_final_tabfm(*args, **kwargs)
-    raise ValueError(
-        "model_backend must be 'catboost', 'tabpfn_v3', 'tabpfn_v3_5', 'tabicl', or 'tabfm'"
-    )
+def _fit_final_estimator(*args: Any, model_backend, **kwargs: Any):
+    return learners.fit_final(model_backend, *args, reference_fit=fit_final_catboost, **kwargs)
 
 
 def _fit_temporal_frame_estimator(
     features: pd.DataFrame,
     labels: pd.Series,
     *,
-    model_backend: str,
+    model_backend: str | learners.Learner,
     task: str,
     categorical: list[int],
     random_state: int,
@@ -314,26 +283,12 @@ def _fit_temporal_frame_estimator(
 ) -> tuple[Any, float, tuple[Any, ...]]:
     """Fit one independent estimator exactly as the frame ensemble does."""
 
-    if model_backend == "catboost":
-        return fit_incremental_catboost_frame(
-            features,
-            labels,
-            task=task,
-            categorical=categorical,
-            random_state=random_state,
-            model_params=model_params,
-            init_model=None,
-            target_classes=target_classes or None,
-            iterations=iterations,
-        )
-    return _fit_final_estimator(
-        features,
-        labels,
-        model_backend=model_backend,
-        task=task,
-        categorical=categorical,
-        random_state=random_state,
-        model_params=model_params,
+    return learners.fit_frame(
+        model_backend, features, labels, task=task, categorical=categorical,
+        random_state=random_state, model_params=model_params,
+        target_classes=target_classes, iterations=iterations,
+        reference_frame_fit=fit_incremental_catboost_frame,
+        final_fit=_fit_final_estimator,
     )
 
 
@@ -493,6 +448,35 @@ def _duckdb_compatible_frame(frame: pd.DataFrame) -> pd.DataFrame:
     return compatible
 
 
+def _arrow_string_scan(frame: pd.DataFrame):
+    """Reuse Arrow string buffers for SQL scans with the same inferred types."""
+    if frame.empty or not frame.columns.is_unique or not all(isinstance(c, str) for c in frame):
+        return None
+    if len({c.casefold() for c in frame}) != len(frame.columns):
+        return None
+
+    string_columns = []
+    for name, dtype in frame.dtypes.items():
+        if isinstance(dtype, pd.StringDtype) and dtype.storage == "pyarrow":
+            string_columns.append(name)
+        elif str(dtype) not in {
+            "int8", "int16", "int32", "int64", "uint8", "uint16", "uint32", "uint64",
+            "Int8", "Int16", "Int32", "Int64", "UInt8", "UInt16", "UInt32", "UInt64",
+            "float32", "float64", "bool", "boolean",
+        }:
+            return None
+    if not string_columns:
+        return None
+
+    import pyarrow as pa
+
+    # The pandas/object scanner can infer INTEGER if its string sample is all
+    # null. Leave nullable strings on the established path to preserve its SQL schema.
+    if any(pa.array(frame[c]).null_count for c in string_columns):
+        return None
+    return pa.Table.from_pandas(frame, preserve_index=False)
+
+
 def _nested_sample_frame(
     frame: pd.DataFrame,
     *,
@@ -546,7 +530,11 @@ class _Workspace:
             # DuckDB 1.2 predates pandas 3's dedicated ``str`` dtype. Keep the
             # public API compatible with both by presenting string columns as
             # the object dtype understood by that GraphReduce-pinned release.
-            compatible = _duckdb_compatible_frame(source)
+            compatible = None
+            if os.environ.get("KURVERSC_ARROW_STRING_SCANS") == "1":
+                compatible = _arrow_string_scan(source)
+            if compatible is None:
+                compatible = _duckdb_compatible_frame(source)
             self.connection.register(registration, compatible)
             self._registered.append(registration)
             return f"SELECT * FROM {_quote_identifier(registration)}"
@@ -561,7 +549,8 @@ class _Workspace:
             raise ValueError(f"Unsupported source file type: {path.suffix}")
         return f"SELECT * FROM {_quote_table(value)}"
 
-    def add(self, name: str, source: Source, *, sample: bool = True) -> str:
+    def add(self, name: str, source: Source, *, sample: bool = True,
+            existing_view: str | None = None) -> str:
         if name in self.views:
             raise ValueError(f"Duplicate table name: {name}")
         digest = hashlib.sha1(name.encode()).hexdigest()[:8]
@@ -575,7 +564,8 @@ class _Workspace:
                 random_state=self.random_state,
                 name=name,
             )
-        query = self._source_query(effective_source, name)
+        query = (self._source_query(effective_source, name) if existing_view is None
+                 else f"SELECT * FROM {_quote_identifier(existing_view)}")
         # Files and database relations retain the legacy bounded query path;
         # in-memory frames, including RelBench adapters, use representative
         # deterministic sampling before registration.
@@ -639,6 +629,8 @@ class _Workspace:
         relationships: Sequence[Relationship],
         root_keys: Sequence[str],
         entity_keys: pd.DataFrame,
+        *,
+        materialize_depth: int | None = None,
     ) -> Iterator[None]:
         """Push a root cohort through a path graph before SQL aggregation.
 
@@ -651,8 +643,8 @@ class _Workspace:
         original = self.views.copy()
         registered_before = len(self._registered)
         auxiliary_before = len(self._auxiliary_views)
-        temporary_tables: list[str] = []
-        scoped_children: set[str] = set()
+        temporary_relations: list[tuple[str, str]] = []
+        depths = {root_name: 0}
         try:
             self.views[root_name] = self.entity_filtered_view(
                 root_name, key_columns=root_keys, entity_keys=entity_keys
@@ -665,9 +657,9 @@ class _Workspace:
                     if edge.parent not in self.views or self.views[edge.parent] == original.get(edge.parent):
                         remaining.append(edge)
                         continue
-                    if edge.child in scoped_children:
+                    if edge.child in depths:
                         raise ValueError("Root-reachable materialization requires path-specific child nodes")
-                    ordinal = len(temporary_tables)
+                    ordinal = len(temporary_relations)
                     view = f"kurversc_reachable_{_slug(edge.child, 'child')}_{ordinal}_{registered_before}"
                     predicates = " AND ".join(
                         f"parent.{_quote_identifier(parent_key)} = source.{_quote_identifier(child_key)}"
@@ -698,14 +690,18 @@ class _Workspace:
                     projection = ", ".join(
                         f"source.{_quote_identifier(column)}" for column in selected
                     )
+                    child_depth = depths[edge.parent] + 1
+                    # Keep the same filtered rows and structural columns available at every
+                    # depth. A view outside a frozen traversal only executes if it is read.
+                    kind = "VIEW" if materialize_depth is not None and child_depth > materialize_depth else "TABLE"
                     self.connection.sql(
-                        f"CREATE TEMP TABLE {_quote_identifier(view)} AS "
+                        f"CREATE TEMP {kind} {_quote_identifier(view)} AS "
                         f"SELECT {projection} FROM {_quote_identifier(original[edge.child])} AS source "
                         f"WHERE EXISTS (SELECT 1 FROM {_quote_identifier(self.views[edge.parent])} "
                         f"AS parent WHERE {predicates})"
                     )
-                    temporary_tables.append(view)
-                    scoped_children.add(edge.child)
+                    temporary_relations.append((kind, view))
+                    depths[edge.child] = child_depth
                     self.views[edge.child] = view
                     progressed = True
                 if not progressed:
@@ -714,8 +710,8 @@ class _Workspace:
             yield
         finally:
             self.views = original
-            for view in reversed(temporary_tables):
-                self.connection.sql(f"DROP TABLE IF EXISTS {_quote_identifier(view)}")
+            for kind, view in reversed(temporary_relations):
+                self.connection.sql(f"DROP {kind} IF EXISTS {_quote_identifier(view)}")
             for view in self._auxiliary_views[auxiliary_before:]:
                 self.connection.sql(f"DROP VIEW IF EXISTS {_quote_identifier(view)}")
             del self._auxiliary_views[auxiliary_before:]
@@ -772,6 +768,8 @@ def _table_workspace(
             random_state=random_state,
         )
         try:
+            shared_frames: dict[int, str] = {}
+            reuse_frames = os.environ.get("KURVERSC_REUSE_FRAME_REGISTRATIONS") == "1"
             for name, table in tables.items():
                 # ``search_source`` is the adapter's task-connected relation,
                 # not necessarily a row sample.  ``search_full_data`` disables
@@ -784,11 +782,17 @@ def _table_workspace(
                     source = table.search_source
                 else:
                     source = table.source
-                workspace.add(
-                    name,
-                    source,
-                    sample=(search and not search_full_data and table.sample_in_search),
-                )
+                sample = search and not search_full_data and table.sample_in_search
+                if reuse_frames and not sample and isinstance(source, pd.DataFrame):
+                    # Unrolled relationship paths can reference the exact same
+                    # live frame. Keep distinct SQL views for their joins.
+                    key = id(source)
+                    existing = shared_frames.get(key)
+                    view = workspace.add(name, source, sample=False, existing_view=existing)
+                    if existing is None:
+                        shared_frames[key] = view
+                else:
+                    workspace.add(name, source, sample=sample)
             yield workspace
         finally:
             workspace.close()
@@ -940,21 +944,6 @@ def _prepare_target_history(
         ),
     )
     return normalized_tables, normalized_relationships, prediction_history
-
-
-def _iteration_schedule(total_iterations: int, frames: int) -> tuple[int, ...]:
-    """Distribute a fixed CatBoost tree budget over sequential frame updates."""
-
-    if total_iterations < 1:
-        raise ValueError("CatBoost iterations must be positive")
-    if frames < 1:
-        raise ValueError("At least one incremental training frame is required")
-    if total_iterations < frames:
-        # CatBoost needs at least one new tree per continuation. This is only a
-        # corner case for deliberately tiny test configurations.
-        return (1,) * frames
-    quotient, remainder = divmod(total_iterations, frames)
-    return tuple(quotient + (1 if index < remainder else 0) for index in range(frames))
 
 
 def _plan_with_schema(
@@ -2200,6 +2189,40 @@ def _topology_for_config(
     return selected, selected_relationships
 
 
+def _restrict_frozen_replay(graph, plan):
+    """Skip node preparation outside a verified, depth-bounded SQL traversal."""
+    from networkx import is_arborescence
+
+    if (
+        not plan.get("kurversc_source_blueprint")
+        or graph.auto_feature_hops_front
+        or graph.date_node is not None
+        or graph.label_node is not None
+        or not is_arborescence(graph)
+    ):
+        return
+    edges = list(graph.depth_first_generator())
+    runtime_edges = {(parent.prefix, child.prefix) for parent, child in edges}
+    frozen_edges = {tuple(r["edge"]) for r in plan["records"] if r.get("edge")}
+    # A plain dimension join may emit no edge-specific SQL operation record.
+    # Keep the whole traversal, including those joined dimensions.
+    reductions = set()
+    for parent, child in edges:
+        data = graph.get_edge_data(parent, child)
+        if data.get("keys", data).get("reduce", True):
+            reductions.add((parent.prefix, child.prefix))
+    if not reductions <= frozen_edges <= runtime_edges:
+        return
+
+    active = {graph.parent_node}
+    for parent, child in edges:
+        active.update((parent, child))
+    if len(active) < len(graph):
+        # Preserve validation of the complete plan, including unused prefixes.
+        graph.prefix_uniqueness()
+        graph.remove_nodes_from([node for node in graph if node not in active])
+
+
 def _materialize_at_cutoff(
     workspace: _Workspace,
     tables: Mapping[str, Table],
@@ -2296,7 +2319,13 @@ def _materialize_at_cutoff(
     )
     scope = (
         workspace.reachable_sources(
-            tables, root_name, active_relationships, root_keys, root_entity_keys
+            tables, root_name, active_relationships, root_keys, root_entity_keys,
+            materialize_depth=config.depth if (
+                execution_plan and execution_plan.get("kurversc_source_blueprint")
+                and frozen_plan_sink is None
+                and os.environ.get("KURVERSC_PRUNE_UNUSED_REPLAY_NODES") == "1"
+                and os.environ.get("KURVERSC_DEFER_DEEP_REACHABILITY") == "1"
+            ) else None,
         )
         if config.root_reachable_materialization
         else nullcontext()
@@ -2322,6 +2351,11 @@ def _materialize_at_cutoff(
             infer_ts_periods=infer_ts_periods,
         )
         try:
+            if (
+                execution_plan is not None and frozen_plan_sink is None
+                and os.environ.get("KURVERSC_PRUNE_UNUSED_REPLAY_NODES") == "1"
+            ):
+                _restrict_frozen_replay(graph, execution_plan)
             graph.do_transformations_sql()
             if frozen_plan_sink is not None:
                 frozen_plan_sink.append(_freeze_execution_plan(graph, cut_date))
@@ -2822,8 +2856,9 @@ def _fit_buffered_legacy(
     validation_fraction: float = 0.2,
     compute_period_days: int = 3650,
     random_state: int = 42,
-    model_backend: str = "catboost",
-    final_model_backend: str | None = None,
+    model_backend: str | learners.Learner = learners.DEFAULT_BACKEND,
+    final_model_backend: str | learners.Learner | None = None,
+    final_model_params: Mapping[str, Any] | None = None,
     estimator_train_rows: int | None = None,
     model_params: Mapping[str, Any] | None = None,
     connection: duckdb.DuckDBPyConnection | None = None,
@@ -2866,34 +2901,10 @@ def _fit_buffered_legacy(
         raise ValueError("full_training_frames must be positive or None")
     if rerank_top_k < 1:
         raise ValueError("rerank_top_k must be positive")
-    if model_backend not in {
-        "catboost",
-        "tabpfn_v3",
-        "tabpfn_v3_5",
-        "tabicl",
-        "tabfm",
-    }:
-        raise ValueError(
-            "model_backend must be 'catboost', 'tabpfn_v3', 'tabpfn_v3_5', 'tabicl', or 'tabfm'"
-        )
-    resolved_final_model_backend = final_model_backend or model_backend
-    if resolved_final_model_backend not in {
-        "catboost",
-        "tabpfn_v3",
-        "tabpfn_v3_5",
-        "tabicl",
-        "tabfm",
-    }:
-        raise ValueError(
-            "final_model_backend must be 'catboost', 'tabpfn_v3', 'tabpfn_v3_5', 'tabicl', or 'tabfm'"
-        )
-    if estimator_train_rows is None and model_backend in {
-        "tabpfn_v3",
-        "tabpfn_v3_5",
-        "tabicl",
-        "tabfm",
-    }:
-        estimator_train_rows = 10_000
+    resolved_final_model_backend, final_model_params, same_learner = learners.final_config(
+        model_backend, model_params, final_model_backend, final_model_params,
+    )
+    estimator_train_rows = learners.frame_limit(model_backend, estimator_train_rows)
     if estimator_train_rows is not None and estimator_train_rows < 2:
         raise ValueError("estimator_train_rows must be at least 2 or None")
     if duckdb_memory_limit is not None and (
@@ -3747,18 +3758,18 @@ def _fit_buffered_legacy(
             final_estimator_x, final_estimator_y = sample_training_rows(
                 combined_x,
                 combined_y,
-                limit=estimator_train_rows,
+                limit=learners.frame_limit(resolved_final_model_backend, estimator_train_rows),
                 task=resolved_task,
                 random_state=random_state,
             )
             final_model, final_model_seconds, target_classes = _fit_final_estimator(
                 final_estimator_x,
                 final_estimator_y,
-                model_backend=model_backend,
+                model_backend=resolved_final_model_backend,
                 task=resolved_task,
                 categorical=full_categorical,
                 random_state=random_state,
-                model_params=model_params,
+                model_params=final_model_params,
             )
 
             test_frame = (
@@ -3863,7 +3874,7 @@ def _fit_buffered_legacy(
                 train_rows=validation_estimator_rows,
                 validation_rows=len(full_validation_x),
                 training_frames=production_training_frames,
-                model_backend=model_backend,
+                model_backend=learners.name(resolved_final_model_backend),
                 target_classes=target_classes,
                 test_predictions=test_predictions,
                 test_score=test_score,
@@ -3894,7 +3905,7 @@ def _fit_buffered_legacy(
                 "full_refit_completed",
                 metric=full_metric,
                 validation_score=round(full_validation_score, 6),
-                model_backend=model_backend,
+                model_backend=learners.name(resolved_final_model_backend),
                 training_frames=production_training_frames,
                 train_rows=len(full_train_x),
                 estimator_train_rows=validation_estimator_rows,
@@ -4169,8 +4180,9 @@ def fit(
     validation_fraction: float = 0.2,
     compute_period_days: int = 3650,
     random_state: int = 42,
-    model_backend: str = "catboost",
-    final_model_backend: str | None = None,
+    model_backend: str | learners.Learner = learners.DEFAULT_BACKEND,
+    final_model_backend: str | learners.Learner | None = None,
+    final_model_params: Mapping[str, Any] | None = None,
     estimator_train_rows: int | None = None,
     temporal_estimator_mode: str = "pooled",
     model_params: Mapping[str, Any] | None = None,
@@ -4375,37 +4387,10 @@ def fit(
         raise ValueError("planner_collection_column_budgets must not be empty")
     if search_checkpoint_path is not None and not str(search_checkpoint_path).strip():
         raise ValueError("search_checkpoint_path must be a non-empty path or None")
-    if model_backend not in {
-        "catboost",
-        "tabpfn_v3",
-        "tabpfn_v3_5",
-        "tabicl",
-        "tabfm",
-    }:
-        raise ValueError(
-            "model_backend must be 'catboost', 'tabpfn_v3', 'tabpfn_v3_5', 'tabicl', or 'tabfm'"
-        )
-    # Candidate screening and walk-forward reranking intentionally retain
-    # ``model_backend``. A different final backend lets an expensive frozen
-    # in-context model consume only the selected GraphReduce representation.
-    resolved_final_model_backend = final_model_backend or model_backend
-    if resolved_final_model_backend not in {
-        "catboost",
-        "tabpfn_v3",
-        "tabpfn_v3_5",
-        "tabicl",
-        "tabfm",
-    }:
-        raise ValueError(
-            "final_model_backend must be 'catboost', 'tabpfn_v3', 'tabpfn_v3_5', 'tabicl', or 'tabfm'"
-        )
-    if estimator_train_rows is None and model_backend in {
-        "tabpfn_v3",
-        "tabpfn_v3_5",
-        "tabicl",
-        "tabfm",
-    }:
-        estimator_train_rows = 10_000
+    resolved_final_model_backend, final_model_params, same_learner = learners.final_config(
+        model_backend, model_params, final_model_backend, final_model_params,
+    )
+    estimator_train_rows = learners.frame_limit(model_backend, estimator_train_rows)
     if estimator_train_rows is not None and estimator_train_rows < 2:
         raise ValueError("estimator_train_rows must be at least 2 or None")
     if temporal_estimator_mode not in {"pooled", "frame_ensemble"}:
@@ -5056,7 +5041,7 @@ def fit(
             ),
             "rerank_practical_recent_ties": rerank_practical_recent_ties,
             "estimator_train_rows": estimator_train_rows,
-            "model_backend": model_backend,
+            "model_backend": learners.identity(model_backend),
             "temporal_estimator_mode": temporal_estimator_mode,
             "model_params": dict(model_params or {}),
             "random_state": random_state,
@@ -7928,19 +7913,8 @@ def fit(
     production_training_frames = len(full_train_cutoffs)
     validation_frame_count = len(validation_descriptors)
     total_fit_frames = production_training_frames + validation_frame_count
-    iterations_per_model = (
-        int((model_params or {}).get("iterations", 300))
-        if resolved_final_model_backend == "catboost"
-        else None
-    )
-    # TabFM's published ICL context is explicitly bounded. Sampling before its
-    # context builder means a CatBoost search can remain full-fidelity while
-    # the selected production frame stays inexpensive and reproducible.
-    per_frame_limit = (
-        100
-        if resolved_final_model_backend == "tabfm" and estimator_train_rows is None
-        else estimator_train_rows
-    )
+    iterations_per_model = learners.iteration_budget(resolved_final_model_backend, final_model_params)
+    per_frame_limit = learners.frame_limit(resolved_final_model_backend, estimator_train_rows)
     logger.info(
         "temporal_refit_started",
         feature_families=recommended.config.feature_families,
@@ -7996,7 +7970,7 @@ def fit(
             task=resolved_task,
             categorical=categorical,
             random_state=random_state,
-            model_params=model_params,
+            model_params=final_model_params,
             target_classes=target_classes,
             iterations=iterations_per_model,
         )
@@ -8235,7 +8209,7 @@ def fit(
                 ):
                     # Autocomplete label days can contain a single observed
                     # category. They remain valid validation observations above,
-                    # but cannot instantiate an independent CatBoost frame model.
+                    # but cannot instantiate an independent frame model.
                     logger.info(
                         "frame_ensemble_refit_skipped",
                         reason="single_class_frame",
@@ -8303,7 +8277,9 @@ def fit(
         and preselected_config is None
         and not rerank_trials
         and search_full_data
-        and model_backend == resolved_final_model_backend
+        and same_learner
+        and final_model_params is model_params
+        and per_frame_limit == estimator_train_rows
         and len(full_train_cutoffs) == search_training_frame_count
         and full_validation_frames is None
     ):
@@ -8454,7 +8430,7 @@ def fit(
         train_rows=train_rows,
         validation_rows=validation_rows,
         training_frames=production_training_frames,
-        model_backend=resolved_final_model_backend,
+        model_backend=learners.name(resolved_final_model_backend),
         target_classes=target_classes,
         target_history=prediction_target_history,
         target_history_key=(labels_spec.key if labels_spec is not None else None),
@@ -8484,7 +8460,7 @@ def fit(
         "temporal_refit_completed",
         metric=full_metric,
         validation_score=round(full_validation_score, 6),
-        model_backend=resolved_final_model_backend,
+        model_backend=learners.name(resolved_final_model_backend),
         training_frames=production_training_frames,
         train_rows=source_train_rows,
         estimator_train_rows=train_rows,

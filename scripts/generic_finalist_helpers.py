@@ -86,14 +86,17 @@ def small_finalist(trials, incumbent, *, relative_recent_loss_cap=.01):
 def normalized_engine_limits():
     # Same normalization used by the full staged executor; process-local only.
     import kurversc.core as core
+    import os
     original = core._connection_scope
 
     @contextmanager
     def scope(connection, *, memory_limit=None, max_temp_directory_size=None):
         def normalize(v):
             return None if isinstance(v, str) and v.lower() in {"none", "null", "unlimited"} else v
-        with original(connection, memory_limit=normalize(memory_limit),
-                      max_temp_directory_size=normalize(max_temp_directory_size)) as con:
+        memory = os.environ.get("KURVERSC_DUCKDB_MEMORY_LIMIT", memory_limit)
+        temporary = os.environ.get("KURVERSC_DUCKDB_MAX_TEMP_DIRECTORY_SIZE", max_temp_directory_size)
+        with original(connection, memory_limit=normalize(memory),
+                      max_temp_directory_size=normalize(temporary)) as con:
             yield con
 
     core._connection_scope = scope

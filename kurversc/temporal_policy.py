@@ -13,6 +13,8 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import mean_absolute_error, roc_auc_score
 
+from . import learners
+from .fast_selection import _weighted_auc
 from .modeling import (
     _binary_classes,
     FrameEnsemble,
@@ -208,6 +210,7 @@ def fit_temporal_policy(
     categorical: list[int],
     random_state: int = 0,
     row_limit: int | None = 100_000,
+    learner: str | learners.Learner = learners.DEFAULT_BACKEND,
     model_params: dict | None = None,
     frame_model_cache: dict | None = None,
     incumbent_policy: TemporalFitPolicy | None = None,
@@ -221,6 +224,9 @@ def fit_temporal_policy(
     """
     from .core import _sample_temporal_frame
 
+    if learners.bounded(learner):
+        limit = 100 if learners.name(learner) == "tabfm" else 4000
+        row_limit = min(row_limit,limit) if row_limit is not None else limit
     if not (len(features) == len(labels) == len(timestamps)):
         raise ValueError("Aligned feature, target and cutoff rows required")
     if task not in {"classification", "regression"}:
@@ -239,6 +245,7 @@ def fit_temporal_policy(
             categorical=categorical,
             random_state=random_state,
             row_limit=row_limit,
+            learner=learner,
             model_params=model_params,
             frame_model_cache=frame_model_cache,
             available_at=available_at,
@@ -301,18 +308,21 @@ def fit_temporal_policy(
             if set(params) - allowed:
                 raise ValueError("Unsupported ordered-readout model parameters")
             model = OrderedTargetRegressor(
+                **({"learner": learner} if learner != learners.DEFAULT_BACKEND else {}),
                 l2_leaf_reg=params.get("l2_leaf_reg", 10.0),
                 random_state=random_state,
                 **{k: v for k, v in params.items() if k != "l2_leaf_reg"},
             )
             return model.fit(tx, ty, cat_features=categorical)
-        return fit_final_catboost(
+        return learners.fit_final(
+            learner,
             tx,
             ty,
             task=task,
             categorical=categorical,
             random_state=random_state,
             model_params=params,
+            reference_fit=fit_final_catboost,
         )[0]
 
     models, skipped, fitted_rows = [], [], 0
@@ -329,7 +339,8 @@ def fit_temporal_policy(
             if task == "classification" and ty.nunique() < 2:
                 skipped.append(str(cutoff))
                 continue
-            key = (str(cutoff), random_state, number, policy.readout, row_limit)
+            key = (str(cutoff), random_state, number, policy.readout, row_limit,
+                   learner if isinstance(learner, str) else id(learner), repr(params))
             if ready is not None:
                 # Availability may change membership at a later phase even
                 # for the same cohort. Never reuse a partial-cohort model.
@@ -388,6 +399,7 @@ def fit_temporal_policy(
         model = fit_one(tx, ty)
         fitted_rows = len(tx)
     audit = dict(
+        learner=learners.name(learner),
         policy=asdict(policy),
         origin=str(pd.Timestamp(origin)),
         initial_cutoffs=list(map(str, support["initial"])),
@@ -412,6 +424,51 @@ def _score(y, prediction, task):
     )
 
 
+def _paired_gain_function(task, truth, control, candidate, groups):
+    """Compile a paired metric once, then apply whole-entity multiplicities."""
+    if task == "classification":
+        a, b = (np.unique(p, return_inverse=True)[1] for p in (control, candidate))
+
+        def gain(weights):
+            rows = weights[groups]
+            pos = rows * truth
+            neg = rows - pos
+            pairs = float(pos.sum()) * float(neg.sum())
+            if not pairs:
+                return None
+            return _weighted_auc(b, pos, neg, pairs) - _weighted_auc(a, pos, neg, pairs)
+
+    else:
+        old = np.abs(truth - control)
+        new = np.abs(truth - candidate)
+
+        def gain(weights):
+            rows = weights[groups]
+            size = rows.sum()
+            if not size:
+                return None
+            return (old * rows).sum() / size - (new * rows).sum() / size
+
+    return gain
+
+
+def _recent_gain_lower_bound(pair, *, task, alpha, repeats):
+    """Draw the same entities without building one index scan per entity."""
+    truth, control, candidate, groups = pair
+    codes, unique = pd.factorize(groups, sort=True)
+    count = len(unique)
+    if count < 2:
+        return None
+    metric = _paired_gain_function(task, truth, control, candidate, codes)
+    rng, gains = np.random.default_rng(42), []
+    for _ in range(repeats):
+        weights = np.bincount(rng.integers(0, count, count), minlength=count)
+        value = metric(weights)
+        if value is not None:
+            gains.append(value)
+    return float(np.quantile(gains, alpha)) if gains else None
+
+
 def _temporal_gain_lower_bound(pairs, *, task, alpha, repeats):
     """Recent-weighted paired gain, clustered by entity across ALL origins."""
     codes, unique = pd.factorize(np.concatenate([p[3] for p in pairs]), sort=True)
@@ -421,15 +478,16 @@ def _temporal_gain_lower_bound(pairs, *, task, alpha, repeats):
     for truth, _, _, _ in pairs:
         split_codes.append(codes[position : position + len(truth)])
         position += len(truth)
-    ordered_pairs, ordered_codes = [], []
-    for (truth, control, candidate, groups), ids in zip(pairs, split_codes):
+    metrics = []
+    for (truth, control, candidate, _), ids in zip(pairs, split_codes):
         # Fix weighted reduction order as well as cluster enumeration. This
         # keeps even floating-point confidence bounds row-order invariant.
         order = np.lexsort((candidate, control, truth, ids))
-        ordered_pairs.append(
-            (truth[order], control[order], candidate[order], groups[order])
+        metrics.append(
+            _paired_gain_function(
+                task, truth[order], control[order], candidate[order], ids[order]
+            )
         )
-        ordered_codes.append(ids[order])
     weights = np.full(len(pairs), 0.5 / max(1, len(pairs) - 1))
     weights[-1] = 0.5
     rng, gains = np.random.default_rng(43), []
@@ -438,17 +496,11 @@ def _temporal_gain_lower_bound(pairs, *, task, alpha, repeats):
         # entity dependence; no seed averaging is used in these predictions.
         multipliers = rng.poisson(1.0, len(unique))
         fold_gains = []
-        for (truth, control, candidate, _), ids in zip(ordered_pairs, ordered_codes):
-            sample_weight = multipliers[ids]
-            if not sample_weight.sum() or (
-                task == "classification"
-                and np.unique(truth[sample_weight > 0]).size < 2
-            ):
+        for metric in metrics:
+            gain = metric(multipliers)
+            if gain is None:
                 break
-            metric = roc_auc_score if task == "classification" else mean_absolute_error
-            a = metric(truth, control, sample_weight=sample_weight)
-            b = metric(truth, candidate, sample_weight=sample_weight)
-            fold_gains.append(b - a if task == "classification" else a - b)
+            fold_gains.append(gain)
         if len(fold_gains) == len(pairs):
             gains.append(float(weights @ fold_gains))
     return float(np.quantile(gains, alpha)) if gains else None
@@ -466,6 +518,7 @@ def select_temporal_policy(
     classification_loss_cap: float = 0.005,
     regression_relative_loss_cap: float = 0.01,
     deployment_seed: int = 0,
+    require_recent_lower_bound: bool = False,
 ) -> dict:
     """Recent-origin paired improvement, older-origin veto, safe fallback.
 
@@ -582,30 +635,11 @@ def select_temporal_policy(
                 deployment_seed=deployment_seed,
             )
             if origin == origins[-1]:
-                codes, unique = pd.factorize(groups, sort=True)
-                blocks = [
-                    np.flatnonzero(codes == index) for index in range(len(unique))
-                ]
-                rng, gains = np.random.default_rng(42), []
-                if len(blocks) >= 2:
-                    for _ in range(bootstrap_repeats):
-                        pos = np.concatenate(
-                            [
-                                blocks[i]
-                                for i in rng.integers(0, len(blocks), len(blocks))
-                            ]
-                        )
-                        if task == "classification" and np.unique(y[pos]).size < 2:
-                            continue
-                        av, bv = (
-                            _score(y[pos], control[pos], task),
-                            _score(y[pos], candidate[pos], task),
-                        )
-                        gains.append(bv - av if task == "classification" else av - bv)
-                result["recent_lower_bound"] = (
-                    float(np.quantile(gains, alpha / max(1, len(names))))
-                    if gains
-                    else None
+                result["recent_lower_bound"] = _recent_gain_lower_bound(
+                    paired_folds[-1],
+                    task=task,
+                    alpha=alpha / max(1, len(names)),
+                    repeats=bootstrap_repeats,
                 )
             fold_results.append(result)
         if reason is None:
@@ -616,6 +650,10 @@ def select_temporal_policy(
                 reason = "recent_gain_not_seed_stable"
             elif any(r["gain"] < -r["practical_loss_cap"] for r in older):
                 reason = "older_origin_regression"
+            elif require_recent_lower_bound and (
+                latest.get("recent_lower_bound") is None or latest["recent_lower_bound"] <= 0
+            ):
+                reason = "no_confident_recent_improvement"
             else:
                 lower = _temporal_gain_lower_bound(
                     paired_folds,
@@ -676,6 +714,7 @@ def select_and_fit_temporal_policy(
     max_origins: int = 3,
     holdout_frames: int | None = None,
     row_limit: int | None = 100_000,
+    learner: str | learners.Learner = learners.DEFAULT_BACKEND,
     model_params: dict | None = None,
     policies: tuple[TemporalFitPolicy, ...] | None = None,
     on_evaluation=None,
@@ -725,7 +764,15 @@ def select_and_fit_temporal_policy(
     times = times.loc[known].reset_index(drop=True)
     if times.empty or times.isna().any() or groups.isna().any():
         raise ValueError("Complete nonempty observed support required")
-    policies = bounded_temporal_policies(task) if policies is None else tuple(policies)
+    if policies is None:
+        policies = tuple(
+            p for p in bounded_temporal_policies(task)
+            if p.readout == "direct" or learners.can_order(learner)
+        )
+    else:
+        policies = tuple(policies)
+        if any(p.readout == "ordered_median" for p in policies) and not learners.can_order(learner):
+            raise learners.UnsupportedObjective("The requested policy requires ordered regression")
     if len({p.name for p in policies}) != len(policies) or not any(
         p.name == "incumbent" for p in policies
     ):
@@ -797,6 +844,7 @@ def select_and_fit_temporal_policy(
                             categorical=categorical,
                             random_state=seed,
                             row_limit=row_limit,
+                            learner=learner,
                             model_params=model_params,
                             frame_model_cache=cache,
                         )
@@ -857,9 +905,11 @@ def select_and_fit_temporal_policy(
         categorical=categorical,
         random_state=random_state,
         row_limit=row_limit,
+        learner=learner,
         model_params=model_params,
         incumbent_policy=next(p for p in policies if p.name == "incumbent"),
     )
+    selection["learner"] = learners.name(learner)
     selection["evaluations"] = records
     selection["selected_policy"] = asdict(selected)
     return SelectedTemporalEstimator(model, selected, selection, fit_audit)
