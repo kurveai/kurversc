@@ -115,6 +115,25 @@ def finalists(phase, reference):
         and learners.can_order(phase.learner)
         and "rates" not in phase.groups
     ):
+        # For sparse outcomes the conditional median first depends on whether
+        # the response is positive. Use mature rows to rank that boundary,
+        # retaining the original target distribution for all three fits.
+        width = len(phase.groups.get("compact", ()))
+        if (
+            family == "zero_aware"
+            and labels.iloc[g.positions["pool"]].median() == 0
+            and 0 < width < len(phase.groups["joint"])
+        ):
+            from .adaptive_search import rank_columns
+
+            phase.groups["occurrence"] = rank_columns(
+                phase.x,
+                labels.gt(0).astype(float),
+                g.positions["pool"],
+                phase.groups["joint"],
+                g.budget.seed,
+            )[:width]
+            view = "occurrence"
         yield "window_median", [C(view, "pool", True, "context_median")]
 
 

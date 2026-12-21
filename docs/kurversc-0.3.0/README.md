@@ -9,9 +9,10 @@ CatBoost is the default learner and is now an optional installation extra.
 For the native quickstart, run `python -m pip install ".[catboost]"` from the repository root.
 
 **The optimized worker requires the companion GraphReduce implementation.**
-The current revision uses [GraphReduce commit 4129d00](https://github.com/wesmadrigal/GraphReduce/commit/4129d009cfbb756e63ab270811afcfef93071938)
+The current revision uses [GraphReduce commit 4eff8df](https://github.com/wesmadrigal/GraphReduce/commit/4eff8df9e00209ee95fe8fe9666c58c9f0205574)
 from [GraphReduce #42](https://github.com/wesmadrigal/GraphReduce/pull/42).
-The development version is `1.10.25.dev1`.
+The development version is `1.10.25.dev2`. It keeps the standard deviation
+of constant payload groups at zero across parallel reductions.
 The public 1.10.24 wheel lacks the request APIs. The native quickstart and
 the staged pipeline keep their previous dependency requirements.
 
@@ -19,7 +20,7 @@ In a clean environment, run the following commands from this checkout.
 The optimized entry point checks for the required modules before fitting.
 
 ```bash
-python -m pip install "graphreduce[point-in-time] @ git+https://github.com/wesmadrigal/GraphReduce.git@4129d009cfbb756e63ab270811afcfef93071938" ".[optimized,catboost]"
+python -m pip install "graphreduce[point-in-time] @ git+https://github.com/wesmadrigal/GraphReduce.git@4eff8df9e00209ee95fe8fe9666c58c9f0205574" ".[optimized,catboost]"
 python -c 'from kurversc.submission import require_engine; require_engine()'
 kurversc-optimized --context ./context --output ./predictions \
   --seed 0 --model-backend catboost --threads 4 --memory 12GiB \
@@ -38,6 +39,21 @@ The [learner interface](../../kurversc/learners.py) also supports `sklearn`,
 backend and provide any required weights separately. The table reports only
 the CatBoost configuration. The text option allows a separate sparse linear
 model subject to validation.
+
+## Selecting features for sparse regression
+
+When the target is nonnegative and its median is zero, the probability of
+a positive outcome determines whether the conditional median exceeds zero.
+For eligible full-history regressions, the existing window-median candidate
+ranks joint features by how well they distinguish zero from a positive value
+on mature training rows. It uses the compact view's width and the original
+target values for its three historical windows. The ranking does not use
+query labels or require another model fit.
+
+The candidate competes on calibration entities. It must improve MAE on
+separate confirmation entities and across validation, with positive paired
+lower bounds in both checks. The outer refit keeps the selected columns.
+Projected histories and bounded-context learners keep their existing paths.
 
 ## Automatic historical evidence
 

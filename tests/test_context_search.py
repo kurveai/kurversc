@@ -52,6 +52,40 @@ def test_training_window_and_numeric_selection_use_no_query_labels(monkeypatch):
     ]
 
 
+def test_sparse_median_uses_occurrence_ranking_on_training_rows_only():
+    rng = np.random.default_rng(58)
+    x = pd.DataFrame(rng.normal(size=(630, 150)), columns=[f"v{i}" for i in range(150)])
+    train = pd.DataFrame({"response": (x.v149.iloc[:600] > 0.5).astype(float)})
+    task = NS(target_col="response", definition=NS(kind="regression"))
+    graph = NS(
+        positions={"pool": np.arange(600)},
+        projected=False,
+        budget=NS(screen_rows=1000, seed=0),
+    )
+    phase = NS(
+        source=NS(task=task),
+        train=train,
+        x=x,
+        graph=graph,
+        learner=BinaryAdapter(),
+        groups={"base": ["v0"], "joint": list(x), "compact": list(x)[:32]},
+    )
+    reference = {"weights": {context_search.C("base", "pool").name: 1.0}}
+
+    def chosen():
+        [(name, [spec])] = context_search.finalists(phase, reference)
+        assert name == "window_median" and spec.estimator == "context_median"
+        return phase.groups[spec.view]
+
+    columns = chosen()
+    assert len(columns) == 32 and columns[0] == "v149"
+    x.iloc[len(train) :] = 1e6
+    train["response"] *= rng.uniform(2, 20, size=len(train))
+    assert chosen() == columns
+    train["response"] = 1.0 - (train.response > 0).astype(float)
+    assert chosen() == ["v0"]
+
+
 @pytest.mark.parametrize("held_truth", [0.0, 1.0])
 def test_confirmation_cannot_pick_winner(monkeypatch, held_truth):
     n = 360
