@@ -9,9 +9,9 @@ CatBoost is the default learner and is now an optional installation extra.
 For the native quickstart, run `python -m pip install ".[catboost]"` from the repository root.
 
 **The optimized worker requires the companion GraphReduce implementation.**
-The current revision uses [GraphReduce commit a863801](https://github.com/wesmadrigal/GraphReduce/commit/a863801d20ec3c76bc4c5932591f84ab93bbcefd)
+The current revision uses [GraphReduce commit 833f707](https://github.com/wesmadrigal/GraphReduce/commit/833f7072f44fdc56de9ff5a63923519286f4548a)
 from [GraphReduce #42](https://github.com/wesmadrigal/GraphReduce/pull/42).
-The development version is `1.10.25.dev3`. It keeps the standard deviation
+GraphReduce `1.10.25` keeps the standard deviation
 of constant payload groups at zero across parallel reductions.
 The public 1.10.24 wheel lacks the request APIs. The native quickstart and
 the staged pipeline keep their previous dependency requirements.
@@ -20,7 +20,7 @@ In a clean environment, run the following commands from this checkout.
 The optimized entry point checks for the required modules before fitting.
 
 ```bash
-python -m pip install "graphreduce[point-in-time] @ git+https://github.com/wesmadrigal/GraphReduce.git@a863801d20ec3c76bc4c5932591f84ab93bbcefd" ".[optimized,catboost]"
+python -m pip install "graphreduce[point-in-time] @ git+https://github.com/wesmadrigal/GraphReduce.git@833f7072f44fdc56de9ff5a63923519286f4548a" ".[optimized,catboost]"
 python -c 'from kurversc.submission import require_engine; require_engine()'
 kurversc-optimized --context ./context --output ./predictions \
   --seed 0 --model-backend catboost --threads 4 --memory 12GiB \

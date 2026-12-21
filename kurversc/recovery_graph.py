@@ -17,7 +17,7 @@ def propagation_plan(mode, *, ranking=False):
         return Propagation()
     if not hasattr(Propagation, "restrict"):
         raise ImportError(
-            "Relational search requires GraphReduce 1.10.25.dev3 or later"
+            "Relational search requires GraphReduce 1.10.25 or later"
         )
     return Propagation(
         profile_routes=mode in ("profiled", "change"),
