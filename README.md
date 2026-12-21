@@ -2,7 +2,7 @@
 
 [![How KurveRSC changed from 0.2.0 to 0.3.0. The new workflow shares relational features across candidates and refits the selected model.](output/figures/kurversc-workflow-comparison.png)](output/figures/kurversc-workflow-comparison.svg)
 
-[0.3.0 technical report](output/pdf/kurversc-0.3.0-technical-report.pdf) · [Workflow PDF](output/pdf/kurversc-execution-and-architecture.pdf) · [0.3.0 run guide](docs/kurversc-0.3.0/README.md) · [Task scores](#per-task-comparison) · [Runtime and RAM chart](#measured-resources)
+[0.3.0 technical report](output/pdf/kurversc-0.3.0-technical-report.pdf) · [Workflow PDF](output/pdf/kurversc-execution-and-architecture.pdf) · [0.3.0 run guide](docs/kurversc-0.3.0/README.md) · [RelArena scores](#per-task-comparison) · [RelBench v2 results](#relbench-v2-results) · [Runtime and RAM chart](#measured-resources)
 
 **KurveRSC 0.3.0** beat 0.2.0 on **16 of 21 tasks**. In a local
 replay of the archived 20-method RelArena field, it ranked first by **3.1 Elo**.
@@ -237,6 +237,72 @@ separately because total time and peak memory are unavailable.
 
 The totals above use unrounded times. See [run conditions and limitations](docs/kurversc-0.3.0/README.md)
 and [0.2.0 resource measurements](docs/kurversc-staged-resources.md).
+
+## RelBench v2 results
+
+We scored **15 tasks** on the RelBench 2.1.2 test splits. Thirteen ask for a
+masked field on an observed row. The two arXiv tasks forecast future outcomes.
+This evaluation is separate from the 21 tasks used for RelArena Elo.
+
+[Appendix A, pp. 26–27](output/pdf/kurversc-0.3.0-technical-report.pdf#page=26) · [Full scores, times and prediction checksums](docs/kurversc-0.3.0/data/relbench-v2.csv) · [Published GNN results](https://arxiv.org/pdf/2602.12606v2#page=19)
+
+Both versions produced identical predictions on all 13 tasks run with the same
+native settings. **Matched** shows that 0.3.0 run. **Search** shows the later
+0.3.0 run where KurveRSC compared GraphReduce parent attributes, related text
+and interaction history independently. We report the deployed choice on all
+five reruns. A dash means only 0.2.0 has a completed result.
+
+### Binary classification
+
+Scores are test AUROC on a 0–100 scale. Higher is better.
+
+| Dataset | Task | 0.3.0 run | 0.2.0 | 0.3.0 | GNN | 0.2.0 (s) | 0.3.0 (s) |
+|---|---|---|---:|---:|---:|---:|---:|
+| rel-avito | `searchinfo-isuserloggedon` | Matched | 61.46 | 61.46 | 73.00 | 143.7 | 127.1 |
+| rel-avito | `searchstream-click` | Matched | 66.86 | 66.86 | 55.92 | 54.0 | 48.9 |
+| rel-event | `event_interest-interested` | Search | 56.89 | 68.47 | 47.64 | 21.6 | 14.2 |
+| rel-event | `event_interest-not_interested` | Search | 26.38 | 71.57 | 60.40 | 20.0 | 15.3 |
+| rel-trial | `eligibilities-adult` | Search | 56.52 | 90.59 | 93.73 | 22.1 | 74.7 |
+| rel-trial | `eligibilities-child` | Search | 57.72 | 83.41 | 87.25 | 22.8 | 75.1 |
+| rel-trial | `studies-has_dmc` | Matched | 75.08 | 75.08 | 75.72 | 173.7 | 163.7 |
+| rel-arxiv | `paper-citation` | Matched | 82.49 | 82.49 | 82.50 | 199.2 | 200.5 |
+
+![AUROC and elapsed seconds for the four classification tasks with operation search](output/figures/paper/relbench-v2.svg)
+
+The figure compares two 0.3.0 runs. Compared with the matched run, operation
+search gained **34.07** AUROC points for adult eligibility and **25.69** for
+child eligibility. Combined runtime rose from 39.1 to 149.8 seconds. Both
+Event tasks improved in less time. Only four of the 420 test rows were positive for
+`event_interest-not_interested`, so its AUROC is sensitive to individual rows.
+
+### Regression
+
+Each score cell gives **MAE / R²**. Lower MAE and higher R² are better.
+
+| Dataset | Task | 0.3.0 run | 0.2.0 | 0.3.0 | GNN | 0.2.0 (s) | 0.3.0 (s) |
+|---|---|---|---:|---:|---:|---:|---:|
+| rel-event | `users-birthyear` | Matched | 5.0949 / 0.0205 | 5.0949 / 0.0205 | 5.2240 / -0.0300 | 152.2 | 144.0 |
+| rel-f1 | `qualifying-position` | Search | 5.0664 / 0.0043 | 5.2857 / -0.0861 | 5.3120 / 0.0150 | 8.0 | 8.5 |
+| rel-f1 | `results-position` | Matched | 2.9110 / 0.4972 | 2.9110 / 0.4972 | 3.1390 / 0.3940 | 8.2 | 10.1 |
+| rel-hm | `transactions-price` | — | 0.0107 / 0.3220 | — | 0.0040 / 0.7360 | 736.8 | — |
+| rel-ratebeer | `beer_ratings-total_score` | — | 0.3857 / 0.1693 | — | 0.3230 / 0.3940 | 581.8 | — |
+| rel-trial | `studies-enrollment` | Matched | 17,626.1859 / -0.0002 | 17,626.1859 / -0.0002 | 17,604.6330 / 0.0000 | 173.1 | 165.7 |
+| rel-arxiv | `author-publication` | Matched | 0.5176 / 0.1409 | 0.5176 / 0.1409 | 0.5130 / 0.2490 | 54.5 | 43.0 |
+
+On F1 qualifying position, the default complexity rule chose 46 parent
+features and dropped interaction history. The selected model scored **5.2857**
+MAE. A separate replay of the 128-feature validation winner scored 5.0322.
+
+The two arXiv rows use bounded native fits. A separate full staged 0.2.0 run on
+the same 39,655 author-publication requests scored 0.4969 MAE and 0.2499 R²
+in 8,004.5 seconds.
+
+**Run conditions.** Each KurveRSC entry is one local CatBoost run with seed 42,
+100 iterations, two learner threads and up to 10,000 search rows. The GNN
+columns are five-run test means from Appendix D of the RelBench v2 paper.
+Native elapsed time spans task loading through prediction export and excludes
+offline scoring. Other jobs ran concurrently. The five search runs used local
+development builds of KurveRSC 0.3.0 and GraphReduce 1.10.26.
 
 ## Native API details
 
