@@ -9,7 +9,8 @@ from kurversc import adaptive_search, context_search, submission
 from test_portable_policy import BinaryAdapter, regression_bundle
 
 
-def test_masked_run_on_bounded_adapter(tmp_path, monkeypatch):
+@pytest.mark.parametrize("mode", [None, "change"])
+def test_masked_run_on_bounded_adapter(tmp_path, monkeypatch, mode):
     monkeypatch.setitem(sys.modules, "catboost", None)
     backend = BinaryAdapter()
     result = submission.run_bundle(
@@ -19,12 +20,14 @@ def test_masked_run_on_bounded_adapter(tmp_path, monkeypatch):
         portable=True,
         text_ensemble=True,
         context_search=True,
+        relational_search=mode,
         threads=1,
         memory="1GiB",
     )
     assert result["profile"] == context_search.Policy.PROFILE
     assert result["heldout_targets_used"] is False
     assert result["stages"]["learner"] == "plain" and backend.calls
+    assert result["stages"].get("relational_search") == mode
     assert "full_calibration" not in result["stages"]["adaptive"]
 
 
@@ -142,3 +145,66 @@ def test_constant_ages_and_nonzero_spread(tmp_path):
     finally:
         graph.con.close()
         graph.backing.cleanup()
+
+
+def test_mixed_ranking_uses_one_screen_and_adapter_cap():
+    class Ranker:
+        name = "local"
+        adaptive_feature_budget = 3
+
+        def fit(self, *args, **kwargs):
+            raise AssertionError("No model fits during ranking")
+
+        def rank_features(self, x, y, *, kind, seed):
+            assert len(x) == 4 and sorted(y.tolist()) == [0, 0, 1, 1]
+            assert list(x) == [
+                "direct",
+                "prop0_v1",
+                "event0_a",
+                "extra",
+                "prop0_change_mean",
+            ]
+            assert x.max().max() < 10
+            return [0.1, 0.4, 0.2, 0.3, 0.5]
+
+    g = NS(
+        relational_search="change",
+        positions={"pool": np.arange(6), "screen_pool": np.arange(4)},
+        categorical=["code"],
+        varying_extras=["extra"],
+        change_columns=["prop0_change_mean"],
+        budget=NS(seed=11),
+    )
+    t = NS(
+        target_col="y",
+        time_col="when",
+        entity_col="entity",
+        definition=NS(kind="classification"),
+    )
+    cols = [
+        "direct",
+        "prop0_v1",
+        "event0_a",
+        "extra",
+        "prop0_change_mean",
+        "code",
+        "unused",
+    ]
+    x = pd.DataFrame({c: [0, 1, 2, 3, 100, 200, 300] for c in cols})
+    phase = NS(
+        source=NS(task=t),
+        graph=g,
+        learner=Ranker(),
+        x=x,
+        threads=1,
+        groups={"base": ["direct"], "joint": cols[:3] + ["code"]},
+        train=pd.DataFrame({"y": [0, 1, 0, 1, 1, 0]}),
+    )
+    assert context_search._ranked(phase) == ["prop0_change_mean", "prop0_v1", "extra"]
+
+
+def test_relational_search_requires_a_fresh_context(tmp_path):
+    with pytest.raises(ValueError, match="Relational search"):
+        submission.run_bundle(None, tmp_path, relational_search="joint")
+    with pytest.raises(ValueError, match="Unknown relational"):
+        context_search.Policy(relational_search="unknown")

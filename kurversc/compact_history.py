@@ -22,7 +22,7 @@ def select_numeric(
     seed=0,
     learner=learners.DEFAULT_BACKEND,
 ):
-    """Rank the numeric base view on a bounded historical sample."""
+    """Rank a numeric view on a bounded historical sample."""
     if not 1 <= width <= 1024 or threads < 1:
         raise ValueError("Invalid feature or CPU budget")
     protected = {task.target_col, task.entity_col, task.time_col}

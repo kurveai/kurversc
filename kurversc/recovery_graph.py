@@ -9,6 +9,22 @@ from graphreduce import request_events as recovery_events
 from . import fast_graph, recovery_context
 
 
+def propagation_plan(mode, *, ranking=False):
+    """Historical controls repeat the path policy at their own cutoff."""
+    from graphreduce.request_propagation import Propagation
+
+    if mode is None:
+        return Propagation()
+    if not hasattr(Propagation, "restrict"):
+        raise ImportError(
+            "Relational search requires GraphReduce 1.10.25.dev3 or later"
+        )
+    return Propagation(
+        profile_routes=mode in ("profiled", "change"),
+        neighbor_change=ranking and mode == "change",
+    )
+
+
 class RecoveryGraph(fast_graph.SharedGraph):
     """Project only output requests. Keep all mature labels, events and historical links."""
 
@@ -118,16 +134,20 @@ class RecoveryGraph(fast_graph.SharedGraph):
         if events:
             if self.phase == "inner":
                 profile = recovery_events.make_plan(self)
-            elif profile is None:
-                raise ValueError("Inner profile required")
-            extra = self.compact(recovery_events.features(self, profile))
-            if (
-                len(x) != len(extra)
-                or not x.index.equals(extra.index)
-                or set(x) & set(extra)
-            ):
-                raise ValueError("Unaligned event summaries")
-            x = pd.DataFrame(
-                {k: part[k] for part in [x, extra] for k in part}, copy=False
-            )
+            x = self.with_events(x, profile, events)
         return x, tr, ev, profile
+
+    def with_events(self, x, profile, events):
+        if profile is None:
+            raise ValueError("Inner profile required")
+        options = {} if events is True else {"columns": events}
+        extra = self.compact(recovery_events.features(self, profile, **options))
+        if (
+            len(x) != len(extra)
+            or not x.index.equals(extra.index)
+            or set(x) & set(extra)
+        ):
+            raise ValueError("Unaligned event summaries")
+        return pd.DataFrame(
+            {k: part[k] for part in [x, extra] for k in part}, copy=False
+        )

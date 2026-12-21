@@ -166,3 +166,73 @@ def test_projected_requests_preserve_peer_and_own_history(tmp_path, reverse):
         for g in (projected, baseline):
             g.con.close()
             g.backing.cleanup()
+
+
+def test_mixed_ranked_refit_preserves_selected_origins(tmp_path):
+    from kurversc.frozen_base import FrozenBaseGraph
+    from kurversc.portable_candidate import Trial
+    import json
+
+    src = fixture(tmp_path)
+    fixture(tmp_path, phase="outer")
+    src.manifest["outer_cutoff"] = "2020-01-06"
+    src.task.definition = SimpleNamespace(kind="regression")
+    trial = Trial.__new__(Trial)
+    trial.prop = Propagation(profile_routes=True, neighbor_change=True)
+    full = Propagation(profile_routes=True, neighbor_change=True)
+    profile = plan = None
+    opts = dict(budget=rc.Budget(), threads=1, memory="512MiB")
+    for stage in ("inner", "outer"):
+        graph = RecoveryGraph(src, stage, tmp_path / "spill", **opts)
+        try:
+            x, train, query, profile = graph.features(
+                full, profile, True, adaptive=stage == "inner", feature_plan=plan
+            )
+            if stage == "inner":
+                plan = graph.feature_plan
+                picked = [
+                    next(c for c in x if c.startswith(prefix))
+                    for prefix in (
+                        "p0_",
+                        "event0_",
+                        "labels_peer",
+                        "prop",
+                        "labels_clock_",
+                    )
+                ]
+                picked.append(
+                    next(c for c, spec in plan.specs.items() if spec.route is not None)
+                )
+                trial.s = json.loads(
+                    json.dumps(
+                        dict(
+                            relational_search="change",
+                            profile=profile,
+                            columns={"ranked": picked},
+                            propagation=full.describe(),
+                            feature_plan=plan.describe(),
+                        )
+                    )
+                )
+                edges = graph.edges
+        finally:
+            graph.con.close()
+            graph.backing.cleanup()
+        reduced = FrozenBaseGraph(
+            src,
+            stage,
+            tmp_path / "frozen",
+            frozen_columns=picked,
+            frozen_edges=edges,
+            **opts,
+        )
+        try:
+            if stage == "outer":
+                reduced.route_sample = None
+            matrix, tr, q = trial._ranked_matrix(reduced, picked)
+            pd.testing.assert_frame_equal(matrix, x[picked])
+            pd.testing.assert_frame_equal(tr, train)
+            pd.testing.assert_frame_equal(q, query)
+        finally:
+            reduced.con.close()
+            reduced.backing.cleanup()

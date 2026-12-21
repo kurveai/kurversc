@@ -59,7 +59,8 @@ def run(
     output = Path(output)
     output.mkdir(parents=True, exist_ok=False)
     foundation = learners.bounded(learner)
-    propagation = fast_propagation.Propagation()
+    relational_search = getattr(candidate_policy, "relational_search", None)
+    propagation = recovery_graph.propagation_plan(relational_search, ranking=True)
     profile = None
     timings = {}
     sources = [Path(__file__)] + [
@@ -213,8 +214,18 @@ def run(
                 ]
                 feature_plan = graph.feature_plan
                 extra = feature_plan.specs if feature_plan else {}
+                graph.relational_search = relational_search
+                graph.change_columns = (
+                    propagation.change_columns(columns)
+                    if relational_search == "change"
+                    else []
+                )
                 groups = recovery_search.views(
-                    [k for k in columns if k not in extra],
+                    [
+                        k
+                        for k in columns
+                        if k not in extra and k not in graph.change_columns
+                    ],
                     propagation.describe()["columns"],
                 )
                 if feature_plan:
@@ -297,6 +308,16 @@ def run(
                     and not (feature_plan and feature_plan.routes)
                 ):
                     propagation = None
+                elif (
+                    relational_search
+                    and scale is None
+                    and not selected.get("companion_columns")
+                ):
+                    propagation = propagation.restrict(used, feature_plan)
+                if relational_search:
+                    selected["relational_search"] = relational_search
+                    if events and not selected.get("companion_columns"):
+                        events = frozenset(k for k in used if k.startswith("event"))
                 (output / "selection.json").write_text(
                     json.dumps(selected, indent=2, allow_nan=False) + "\n"
                 )

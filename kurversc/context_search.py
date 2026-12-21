@@ -31,20 +31,34 @@ def _annotation(sample):
 
 def _ranked(phase):
     t = phase.source.task
+    g = phase.graph
+    joint = getattr(g, "relational_search", None)
+    fields = phase.groups["base"]
+    if joint:
+        # Use the same screen as the compact view. Keep physical order stable
+        # and leave protected columns, categorical codes and rate targets out.
+        allowed = set(phase.groups["joint"]).union(g.varying_extras, g.change_columns)
+        fields = [k for k in phase.x if k in allowed]
     cols = [
         k
-        for k in phase.groups["base"]
+        for k in fields
         if k not in phase.graph.categorical
         and pd.api.types.is_numeric_dtype(phase.x[k])
     ]
     if not cols:
         return []
-    ids = phase.graph.positions["pool"]
+    ids = g.positions["screen_pool" if joint else "pool"]
+    width = (
+        min(128, getattr(phase.learner, "adaptive_feature_budget", None) or 128)
+        if joint
+        else 128
+    )
     try:
         return compact_history.select_numeric(
             t,
             phase.x.iloc[ids, phase.x.columns.get_indexer(cols)],
             phase.train.iloc[ids],
+            width=width,
             threads=phase.threads,
             seed=phase.graph.budget.seed,
             learner=phase.learner,
@@ -76,12 +90,15 @@ def finalists(phase, reference):
     if t.definition.kind == "classification":
         # Use compact supervised ranking on the mature pool and compare
         # history lengths within the same fixed representation.
-        if not g.projected:
+        if not g.projected and not getattr(g, "relational_search", None):
             return
         cols = _ranked(phase)
         if cols:
             phase.groups["ranked"] = cols
-            specs = [C("ranked", w) for w in history_portfolio.SUPPORTS]
+            # Small ledgers already fit in one matrix. A single pooled fit
+            # tests the representation without adding another window search.
+            supports = history_portfolio.SUPPORTS if g.projected else ("pool",)
+            specs = [C("ranked", w) for w in supports]
             yield (
                 "ranked_history",
                 list(recovery_search.unique(specs, phase.groups, g.support)),
@@ -145,7 +162,10 @@ class Policy:
     forecast = staticmethod(text.forecast)
     combine = staticmethod(text.combine)
 
-    def __init__(self):
+    def __init__(self, *, relational_search=None):
+        if relational_search not in (None, "joint", "profiled", "change"):
+            raise ValueError("Unknown relational search mode")
+        self.relational_search = relational_search
         self.route = None
         self.encoder = None
         self.fields = None

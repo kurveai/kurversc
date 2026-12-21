@@ -368,9 +368,9 @@ def test_direct_lookup_and_two_roles_share_history_without_mixing(
     executed = []
     original = plan._history
 
-    def track(g, t, k, slot):
+    def track(g, t, k, slot, **options):
         executed.append((t.name, k))
-        return original(g, t, k, slot)
+        return original(g, t, k, slot, **options)
 
     monkeypatch.setattr(plan, "_history", track)
     x = compute(src, plan)
@@ -417,3 +417,28 @@ def test_self_lookup_and_no_eligible_path(tmp_path):
     assert x[feature].iloc[3] == 9.5
     no_repeated = compute(src, Propagation(max_occurrences=1), integrated=True)
     assert not any(k.startswith(("prop", "labels_peer")) for k in no_repeated)
+
+
+def test_route_sample_ignores_unreleased_labels_and_storage_order(tmp_path):
+    src = fixture(tmp_path)
+    path = tmp_path / "inner/train_table.parquet"
+    # Cross a batch boundary. The ledger deliberately has no response column.
+    frame = pd.DataFrame(
+        dict(
+            account=range(65538),
+            when=pd.Timestamp("2020-01-03"),
+            released=pd.Timestamp("2020-01-06"),
+        )
+    )
+    frame.loc[[0, 65537], "released"] = pd.Timestamp("2020-01-05")
+    g = SharedGraph(src, "inner", tmp_path / "spill", threads=1, memory="512MiB")
+    try:
+        frame.to_parquet(path, index=False)
+        first = g.route_sample(512)
+        assert sorted(first.entity) == [0, 65537]
+        frame.iloc[::-1].to_parquet(path, index=False)
+        pd.testing.assert_frame_equal(first, g.route_sample(512))
+        pd.testing.assert_frame_equal(first.iloc[:1], g.route_sample(1))
+    finally:
+        g.con.close()
+        g.backing.cleanup()

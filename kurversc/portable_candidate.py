@@ -174,7 +174,10 @@ class Trial:
             context=src.identity_digest,
         )
         self.records = {}
-        self.prop = fast_propagation.Propagation()
+        self.prop = fast_propagation.Propagation(
+            **s.get("propagation", {}).get("budget", {})
+        )
+        self.ranked_plan = None
         self.v = None
 
     @contextmanager
@@ -312,6 +315,28 @@ class Trial:
                 self.t, x.iloc[: len(tr)][names], tr, learner=self.model, threads=2
             )
 
+    def _ranked_matrix(self, g, columns):
+        """Rebuild only the winning paths, with the original inner feature ids."""
+        if not self.s.get("relational_search") or "ranked" not in self.s["columns"]:
+            return g.materialize()
+        if g.phase == "inner":
+            from graphreduce.request_features import FeaturePlan
+
+            plan = FeaturePlan.fit(g, self.prop)
+            original = self.s["propagation"]
+            if (
+                json.loads(json.dumps(self.prop.describe()["routes"]))
+                != original["routes"]
+                or plan.describe() != self.s["feature_plan"]
+            ):
+                raise ValueError("Relational feature origins changed since ranking")
+            plan = plan.restrict(columns)
+            prop = self.prop.restrict(columns, plan, lineage=original["columns"])
+            self.ranked_plan = (prop, plan, self.s["profile"])
+        if self.ranked_plan is None:
+            raise ValueError("An inner ranking is required before refit")
+        return g.materialize(ranked=self.ranked_plan)
+
     def long_history(self, stage):
         inner = stage == "inner"
         cols = self.rank() if inner else self.plan["columns"]
@@ -342,7 +367,7 @@ class Trial:
             return extended_history.history_positions(t, tr, recipe)
 
         with self.graph(stage, columns=cols, history=support) as g:
-            x, tr, q = g.materialize()
+            x, tr, q = self._ranked_matrix(g, cols)
             self.align(q, stage)
             if (
                 inner
@@ -384,7 +409,7 @@ class Trial:
         needed = {support, spec.support} if stage == "inner" else {support}
         cols = self.s["columns"]["ranked"]
         with self.graph(stage, columns=cols, support=needed) as g:
-            x, tr, q = g.materialize()
+            x, tr, q = self._ranked_matrix(g, cols)
             y = tr[self.t.target_col].iloc[g.positions[support]].to_numpy(float)
             if (
                 not np.equal(np.floor(y), y).all()

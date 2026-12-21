@@ -113,6 +113,42 @@ class SharedGraph(RequestGraph):
         if not self.root.pk or self.days <= 0:
             raise ValueError("A keyed root and positive horizon are required")
 
+    def route_sample(self, limit):
+        """Deterministic, label-free requests for fitting the inner route plan."""
+        if self.phase != "inner":
+            raise ValueError("Use only the inner ledger to profile paths")
+        t = self.task
+        names = [t.entity_col, t.time_col]
+        if t.label_available_at:
+            names.append(t.label_available_at)
+        ledger = pq.ParquetFile(self.path / "train_table.parquet")
+        cutoff = pd.Timestamp(self.source.manifest["inner_cutoff"])
+        sample = None
+        for batch in ledger.iter_batches(
+            columns=names, batch_size=65536, use_threads=False
+        ):
+            rows = self.source.mature_labels(batch.to_pandas(), cutoff)
+            if rows.empty:
+                continue
+            keys = pd.DataFrame(
+                dict(
+                    entity=rows[t.entity_col].astype("int64"),
+                    cut=rows[t.time_col].astype("datetime64[ns]").astype("int64"),
+                )
+            )
+            keys["priority"] = pd.util.hash_pandas_object(keys, index=False)
+            if sample is not None:
+                keys = pd.concat([sample, keys], ignore_index=True)
+            sample = keys.nsmallest(limit, ["priority", "entity", "cut"])
+        if sample is None:
+            return pd.DataFrame(columns=["rid", "entity", "cut"])
+        return (
+            sample[["entity", "cut"]]
+            .reset_index(drop=True)
+            .rename_axis("rid")
+            .reset_index()
+        )
+
     def requests(self):
         t = self.task
         train = pd.read_parquet(self.path / "train_table.parquet")

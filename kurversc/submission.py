@@ -51,6 +51,7 @@ def run_bundle(
     portable=False,
     text_ensemble=False,
     context_search=False,
+    relational_search=None,
     portable_challengers=False,
     history_dir=None,
     auto_history=False,
@@ -74,6 +75,10 @@ def run_bundle(
     from .recovery_context import Budget
 
     policy = submission_policy
+    if relational_search and (not context_search or history_dir is not None):
+        raise ValueError(
+            "Relational search requires context search and fresh historical evidence"
+        )
     if context_search:
         if not portable or not text_ensemble:
             raise ValueError(
@@ -81,7 +86,7 @@ def run_bundle(
             )
         from .context_search import Policy
 
-        policy = Policy()
+        policy = Policy(relational_search=relational_search)
     elif text_ensemble:
         if not portable:
             raise ValueError("The text ensemble requires portable search")
@@ -181,6 +186,11 @@ def main(argv=None):
         help="Validate mature history and relational payload candidates at full fidelity",
     )
     p.add_argument(
+        "--relational-search",
+        choices=("joint", "profiled", "change"),
+        help="Experimental cumulative options: rank all families, then profile contested paths, then include external activity changes",
+    )
+    p.add_argument(
         "--portable-challengers",
         action="store_true",
         help="Use the same selected learner for paired, validation-gated challenger fits",
@@ -222,6 +232,7 @@ def main(argv=None):
         portable=args.portable,
         text_ensemble=args.text_ensemble,
         context_search=args.context_search,
+        relational_search=args.relational_search,
         portable_challengers=args.portable_challengers,
         model_backend=recovery.cli_learner(p, args),
     )

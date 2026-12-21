@@ -9,7 +9,6 @@ import time
 import gc
 from . import history_evidence
 import pandas as pd
-from graphreduce import request_propagation as fast_propagation
 from kurversc import (
     fast,
     learners,
@@ -133,7 +132,7 @@ def fit(
     plan = th.TimingPlan(
         support, tuple(frozen["columns"]), frozen["families"], budget.seed
     )
-    prop = fast_propagation.Propagation()
+    prop = rg.propagation_plan(settings.get("relational_search"))
     keys = [t.entity_col, t.time_col]
     with tempfile.TemporaryDirectory(dir=out) as td:
         for stage in ("inner", "outer"):

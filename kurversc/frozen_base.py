@@ -1,4 +1,4 @@
-"""Project relationship outputs before backing a frozen base-only refit."""
+"""Project relationship outputs before backing a frozen refit."""
 
 from collections import defaultdict
 import re
@@ -37,12 +37,12 @@ def select(frame, needed):
 
 
 class FrozenBaseGraph(RecoveryGraph):
-    """Opt-in refit for a frozen base view.
+    """Opt-in refit for frozen direct and selected relational fields.
 
     Call materialize() with the same input schema, ordered path names and
     selected columns as the training run. The parent handles graph reduction,
     request selection, label availability and arithmetic. Only the temporary
-    relationship frames are narrowed. Other feature families need full frames.
+    relationship frames are narrowed. Auxiliary plans must be frozen too.
     """
 
     def __init__(self, *args, frozen_columns, frozen_edges, **kwargs):
@@ -73,10 +73,15 @@ class FrozenBaseGraph(RecoveryGraph):
         x, tr, ev = self.materialize(propagation)
         return x, tr, ev, None
 
-    def materialize(self, propagation=None):
+    def materialize(self, propagation=None, *, ranked=None):
         if propagation is not None or self.feature_plan is not None or self.edges:
             raise ValueError("Expected a fresh base view without propagation")
-        x, tr, ev = super().materialize()
+        if ranked is not None:
+            propagation, self.feature_plan, profile = ranked
+        x, tr, ev = super().materialize(propagation)
+        events = {k for k in self.frozen_columns if k.startswith("event")}
+        if events and ranked is not None:
+            x = self.with_events(x, profile, events)
         if tuple(self.edges) != self.frozen_edges:
             raise ValueError("Relationship order changed since feature selection")
         if not x.columns.is_unique or not set(self.frozen_columns).issubset(x):

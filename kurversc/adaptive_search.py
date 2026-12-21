@@ -73,7 +73,7 @@ def candidates(phase):
     extras = graph.varying_extras
     base = phase.groups["joint"]
     y = phase.train[phase.source.task.target_col]
-    pool = base + extras
+    pool = base + extras + getattr(graph, "change_columns", [])
     budget = getattr(phase.learner, "adaptive_feature_budget", None)
     ranked = rank_columns(
         phase.x, y, graph.positions["screen_pool"], pool, graph.budget.seed
@@ -90,7 +90,7 @@ def candidates(phase):
         add = [c for c in extras if graph.feature_plan.specs[c].family in families]
         if add:
             views[name] = base + add
-    if len(ranked) > 128:
+    if len(ranked) > 128 or getattr(graph, "change_columns", None):
         views["compact"] = ranked[:128]
     seen = set()
     for name, cols in views.items():

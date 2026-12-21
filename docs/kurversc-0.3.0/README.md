@@ -9,9 +9,9 @@ CatBoost is the default learner and is now an optional installation extra.
 For the native quickstart, run `python -m pip install ".[catboost]"` from the repository root.
 
 **The optimized worker requires the companion GraphReduce implementation.**
-The current revision uses [GraphReduce commit 4eff8df](https://github.com/wesmadrigal/GraphReduce/commit/4eff8df9e00209ee95fe8fe9666c58c9f0205574)
+The current revision uses [GraphReduce commit a863801](https://github.com/wesmadrigal/GraphReduce/commit/a863801d20ec3c76bc4c5932591f84ab93bbcefd)
 from [GraphReduce #42](https://github.com/wesmadrigal/GraphReduce/pull/42).
-The development version is `1.10.25.dev2`. It keeps the standard deviation
+The development version is `1.10.25.dev3`. It keeps the standard deviation
 of constant payload groups at zero across parallel reductions.
 The public 1.10.24 wheel lacks the request APIs. The native quickstart and
 the staged pipeline keep their previous dependency requirements.
@@ -20,7 +20,7 @@ In a clean environment, run the following commands from this checkout.
 The optimized entry point checks for the required modules before fitting.
 
 ```bash
-python -m pip install "graphreduce[point-in-time] @ git+https://github.com/wesmadrigal/GraphReduce.git@4eff8df9e00209ee95fe8fe9666c58c9f0205574" ".[optimized,catboost]"
+python -m pip install "graphreduce[point-in-time] @ git+https://github.com/wesmadrigal/GraphReduce.git@a863801d20ec3c76bc4c5932591f84ab93bbcefd" ".[optimized,catboost]"
 python -c 'from kurversc.submission import require_engine; require_engine()'
 kurversc-optimized --context ./context --output ./predictions \
   --seed 0 --model-backend catboost --threads 4 --memory 12GiB \
@@ -39,6 +39,77 @@ The [learner interface](../../kurversc/learners.py) also supports `sklearn`,
 backend and provide any required weights separately. The table reports only
 the CatBoost configuration. The text option allows a separate sparse linear
 model subject to validation.
+
+## Experimental relational search
+
+Leave `--relational-search` unset to keep the benchmark search policy.
+Append one of these options to the command above for a separate experiment.
+Each row includes the preceding changes.
+
+| Option | Change |
+|---|---|
+| `--relational-search joint` | Rank numeric direct, propagated, event and adaptive columns together on the mature training screen. Reuse the adapter's feature ranking or the existing statistical fallback. |
+| `--relational-search profiled` | When the path budget is oversubscribed, compare paths at the contested depth on at most 512 mature requests. Keep up to eight paths. |
+| `--relational-search change` | Compare two adjacent forecast-length windows of external activity at shared neighbors. Exclude all links belonging to the focal entity. Offer the mean, dispersion and supported neighbor count to the compact views. |
+
+The ranked history candidate retains at most 128 columns and honors a
+smaller adapter limit. Eligible small classification problems try one
+pooled fit. Projected classification problems retain the existing history
+windows. Bounded learners keep the compact screening path. The outer fit
+uses frozen selections. When a companion or rate calculation depends on
+a broader view, it still receives its required inputs.
+
+Use a fresh output directory. Reusing an external `--history-dir` with
+these modes could mix feature definitions. Generate new evidence with
+`--auto-history` when using the portable challengers.
+
+### Historical transfer check
+
+The following are exploratory comparisons on two previously released
+origins per task and two seeds. Each arm used the same rows, at most 10,000
+training examples and 12,000 queries per origin, with a single CatBoost fit
+after feature ranking. The base column uses ranked direct features.
+The complete search can already select stronger models. These averages
+do not replace any of the 21 benchmark scores.
+
+| Task | Metric | Base | Joint | Profiled | Change |
+|---|---|---:|---:|---:|---:|
+| Amazon item-churn | AUROC ↑ | 0.801326 | 0.804348 | 0.804348 | 0.803985 |
+| Amazon user-churn | AUROC ↑ | 0.677770 | 0.685341 | 0.685341 | 0.685129 |
+| Avito user-clicks | AUROC ↑ | 0.642755 | 0.656450 | 0.660926 | 0.661957 |
+| Event user-repeat | AUROC ↑ | 0.703835 | 0.707067 | 0.707067 | 0.705482 |
+| Stack post-votes | MAE ↓ | 0.068407 | 0.068472 | 0.068775 | 0.068156 |
+| Stack user-engagement | AUROC ↑ | 0.880808 | 0.881423 | 0.879780 | 0.880459 |
+
+For Amazon user-churn we also compared the joint ranking against the
+previously selected compact representation. Both used up to 250,000
+rows per training window and the same three windows. On 273,195
+confirmation entities the two AUROC differences were +0.000197 and
+−0.000045. Neither passed the paired confirmation check. The historical
+screen alone would have overstated the benefit.
+
+### Full masked user-clicks check
+
+| Configuration | Test AUROC ↑ | Wall time | Peak RSS |
+|---|---:|---:|---:|
+| December 20 benchmark | 0.661687 | 275.4 s | 11.81 GiB |
+| Joint ranking | 0.661687 | 279.8 s | 11.83 GiB |
+| Joint ranking, path profiling and external activity | 0.613596 | 109.3 s | 11.92 GiB |
+
+With joint ranking, confirmation was inconclusive. The final predictions
+and all five historical evidence files matched the benchmark byte for byte.
+The combined mode changed which paths the ordinary search used. Its proposed
+blend failed the full validation check. The fallback scored 0.576056 on
+the test set before a secondary model recovered part of the loss. That
+acceptance skipped additional historical fits, shortening the run.
+The paired 95% bootstrap interval for the final AUROC loss was 0.0322
+to 0.0650 across 47,996 entities. This comparison cannot separate the
+effect of changing paths from their interaction with the activity summaries.
+
+The masked runs used seed zero and four threads. A separate scorer joined
+predictions to held-out outcomes only after each run finished. The two new
+runs used the worker process high-water mark. The benchmark used sampled
+RSS. Small resource differences are within the limits of this comparison.
 
 ## Selecting features for sparse regression
 

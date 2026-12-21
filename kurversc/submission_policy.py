@@ -13,7 +13,6 @@ from tempfile import TemporaryDirectory
 import numpy as np
 import pandas as pd
 
-from graphreduce import request_propagation as fast_propagation
 from . import (
     cohort_calibration,
     context_median,
@@ -175,7 +174,11 @@ def _past(ordinary, selection, cut, train, query, memory, spill):
                 _censor(graph, cut)
                 if cls is recovery_graph.RecoveryGraph:
                     x, tr, ev, _ = graph.features(
-                        fast_propagation.Propagation(), None, True
+                        recovery_graph.propagation_plan(
+                            getattr(ordinary.graph, "relational_search", None)
+                        ),
+                        None,
+                        True,
                     )
                     fields = selection["columns"]
                     if any(not set(c) <= set(x) for c in fields.values()):

@@ -14,7 +14,6 @@ from time import perf_counter
 
 import numpy as np
 import pandas as pd
-from graphreduce import request_propagation
 
 from . import (
     adaptive_support,
@@ -122,7 +121,7 @@ def _forecast(
             graph.path = path
             if not latest:
                 submission_policy._censor(graph, cut)
-            prop = request_propagation.Propagation()
+            prop = recovery_graph.propagation_plan(trial.s.get("relational_search"))
             x, tr, q, _ = graph.features(prop, None, True)
             pd.testing.assert_frame_equal(q[keys], query[keys], check_dtype=False)
             meta, frames = timed_history.blocks(graph, linked=not correction)
