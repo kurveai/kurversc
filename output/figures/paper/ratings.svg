@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="324" viewBox="0 0 900 324"><title>Five highest local Elo estimates with task-bootstrap ranges</title><rect width="900" height="324" fill="white"/>
+<rect x="0" y="0" width="900" height="33" rx="0" fill="#15334A"/>
+<text x="14" y="23" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="white">Local Elo estimates     /     top five of twenty methods</text>
+<line x1="222.0" y1="68" x2="222.0" y2="310" stroke="#CDDBE3" stroke-width="1" stroke-dasharray="none"/>
+<text x="222.0" y="59" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" text-anchor="middle" fill="#476177">1700</text>
+<line x1="297.45454545454544" y1="68" x2="297.45454545454544" y2="310" stroke="#CDDBE3" stroke-width="1" stroke-dasharray="none"/>
+<text x="297.45454545454544" y="59" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" text-anchor="middle" fill="#476177">1800</text>
+<line x1="372.9090909090909" y1="68" x2="372.9090909090909" y2="310" stroke="#CDDBE3" stroke-width="1" stroke-dasharray="none"/>
+<text x="372.9090909090909" y="59" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" text-anchor="middle" fill="#476177">1900</text>
+<line x1="448.3636363636364" y1="68" x2="448.3636363636364" y2="310" stroke="#CDDBE3" stroke-width="1" stroke-dasharray="none"/>
+<text x="448.3636363636364" y="59" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" text-anchor="middle" fill="#476177">2000</text>
+<line x1="523.8181818181818" y1="68" x2="523.8181818181818" y2="310" stroke="#CDDBE3" stroke-width="1" stroke-dasharray="none"/>
+<text x="523.8181818181818" y="59" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" text-anchor="middle" fill="#476177">2100</text>
+<line x1="599.2727272727273" y1="68" x2="599.2727272727273" y2="310" stroke="#CDDBE3" stroke-width="1" stroke-dasharray="none"/>
+<text x="599.2727272727273" y="59" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" text-anchor="middle" fill="#476177">2200</text>
+<text x="888" y="59" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="end" fill="#476177">Elo      [95% range]</text>
+<text x="4" y="97" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#00756C">KurveRSC 0.3.0</text>
+<line x1="443.0818181818182" y1="91" x2="554.150909090909" y2="91" stroke="#00756C" stroke-width="3" stroke-dasharray="none"/>
+<line x1="443.0818181818182" y1="84" x2="443.0818181818182" y2="98" stroke="#00756C" stroke-width="2" stroke-dasharray="none"/>
+<line x1="554.150909090909" y1="84" x2="554.150909090909" y2="98" stroke="#00756C" stroke-width="2" stroke-dasharray="none"/>
+<circle cx="486.09090909090907" cy="91" r="10" fill="white"/>
+<circle cx="486.09090909090907" cy="91" r="7" fill="#00756C"/>
+<text x="703" y="97" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="end" fill="#00756C">2050.0</text>
+<text x="892" y="97" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="400" text-anchor="end" fill="#00756C">[1993.0, 2140.2]</text>
+<text x="4" y="146" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#325E99">TabPFN-Rel 4</text>
+<line x1="402.33636363636367" y1="140" x2="597.1600000000002" y2="140" stroke="#325E99" stroke-width="3" stroke-dasharray="none"/>
+<line x1="402.33636363636367" y1="133" x2="402.33636363636367" y2="147" stroke="#325E99" stroke-width="2" stroke-dasharray="none"/>
+<line x1="597.1600000000002" y1="133" x2="597.1600000000002" y2="147" stroke="#325E99" stroke-width="2" stroke-dasharray="none"/>
+<circle cx="483.75181818181824" cy="140" r="10" fill="white"/>
+<circle cx="483.75181818181824" cy="140" r="7" fill="#325E99"/>
+<text x="703" y="146" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="end" fill="#325E99">2046.9</text>
+<text x="892" y="146" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="400" text-anchor="end" fill="#325E99">[1939.0, 2197.2]</text>
+<text x="4" y="195" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#476177">RelFlow (Nov 30)</text>
+<line x1="371.92818181818166" y1="189" x2="537.5509090909089" y2="189" stroke="#476177" stroke-width="3" stroke-dasharray="none"/>
+<line x1="371.92818181818166" y1="182" x2="371.92818181818166" y2="196" stroke="#476177" stroke-width="2" stroke-dasharray="none"/>
+<line x1="537.5509090909089" y1="182" x2="537.5509090909089" y2="196" stroke="#476177" stroke-width="2" stroke-dasharray="none"/>
+<circle cx="440.51636363636356" cy="189" r="10" fill="white"/>
+<circle cx="440.51636363636356" cy="189" r="7" fill="#476177"/>
+<text x="703" y="195" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="end" fill="#476177">1989.6</text>
+<text x="892" y="195" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="400" text-anchor="end" fill="#476177">[1898.7, 2118.2]</text>
+<text x="4" y="244" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#476177">TabPFN-Rel (Sep 28)</text>
+<line x1="343.4063636363637" y1="238" x2="450.77818181818185" y2="238" stroke="#476177" stroke-width="3" stroke-dasharray="none"/>
+<line x1="343.4063636363637" y1="231" x2="343.4063636363637" y2="245" stroke="#476177" stroke-width="2" stroke-dasharray="none"/>
+<line x1="450.77818181818185" y1="231" x2="450.77818181818185" y2="245" stroke="#476177" stroke-width="2" stroke-dasharray="none"/>
+<circle cx="385.13272727272727" cy="238" r="10" fill="white"/>
+<circle cx="385.13272727272727" cy="238" r="7" fill="#476177"/>
+<text x="703" y="244" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="end" fill="#476177">1916.2</text>
+<text x="892" y="244" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="400" text-anchor="end" fill="#476177">[1860.9, 2003.2]</text>
+<text x="4" y="293" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#476177">RDBLearn (Dec 4)</text>
+<line x1="305.75454545454545" y1="287" x2="456.3618181818181" y2="287" stroke="#476177" stroke-width="3" stroke-dasharray="none"/>
+<line x1="305.75454545454545" y1="280" x2="305.75454545454545" y2="294" stroke="#476177" stroke-width="2" stroke-dasharray="none"/>
+<line x1="456.3618181818181" y1="280" x2="456.3618181818181" y2="294" stroke="#476177" stroke-width="2" stroke-dasharray="none"/>
+<circle cx="368.98545454545456" cy="287" r="10" fill="white"/>
+<circle cx="368.98545454545456" cy="287" r="7" fill="#476177"/>
+<text x="703" y="293" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="end" fill="#476177">1894.8</text>
+<text x="892" y="293" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="400" text-anchor="end" fill="#476177">[1811.0, 2010.6]</text>
+</svg>

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="286" viewBox="0 0 900 286"><title>A grouped link preserves repeated visits without expanding a second history</title><rect width="900" height="286" fill="white"/>
+<rect x="0" y="0" width="230" height="36" rx="0" fill="#15334A"/>
+<text x="12" y="25" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="white">Visible visits</text>
+<rect x="0" y="36" width="230" height="201" rx="0" fill="#F0F5F8"/>
+<rect x="267" y="0" width="304" height="36" rx="0" fill="#15334A"/>
+<text x="279" y="25" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="white">Link to store history</text>
+<rect x="267" y="36" width="304" height="201" rx="0" fill="#F0F5F8"/>
+<rect x="609" y="0" width="291" height="36" rx="0" fill="#15334A"/>
+<text x="621" y="25" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="white">Customer features</text>
+<rect x="609" y="36" width="291" height="201" rx="0" fill="#F0F5F8"/>
+<line x1="233" y1="134" x2="263" y2="134" stroke="#00756C" stroke-width="2.4" stroke-dasharray="none"/>
+<polygon points="263,134 253.0,139.0 253.0,129.0" fill="#00756C"/>
+<line x1="574" y1="134" x2="604" y2="134" stroke="#00756C" stroke-width="2.4" stroke-dasharray="none"/>
+<polygon points="604,134 594.0,139.0 594.0,129.0" fill="#00756C"/>
+<text x="18" y="68" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#476177">Day</text>
+<text x="102" y="68" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#476177">Store</text>
+<text x="284" y="68" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#476177">Store</text>
+<text x="367" y="68" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#476177">Visits</text>
+<text x="452" y="68" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#476177">Rate</text>
+<text x="18" y="111" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" text-anchor="start" fill="#15334A">1</text>
+<text x="102" y="111" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#325E99">A</text>
+<line x1="16" y1="125" x2="209" y2="125" stroke="#CDDBE3" stroke-width="1" stroke-dasharray="none"/>
+<text x="18" y="157" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" text-anchor="start" fill="#15334A">3</text>
+<text x="102" y="157" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#325E99">A</text>
+<line x1="16" y1="171" x2="209" y2="171" stroke="#CDDBE3" stroke-width="1" stroke-dasharray="none"/>
+<text x="18" y="203" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" text-anchor="start" fill="#15334A">6</text>
+<text x="102" y="203" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#00756C">B</text>
+<text x="284" y="111" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#325E99">A</text>
+<text x="367" y="111" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" text-anchor="start" fill="#15334A">2</text>
+<text x="452" y="111" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" text-anchor="start" fill="#15334A">0.30</text>
+<text x="284" y="157" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#00756C">B</text>
+<text x="367" y="157" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" text-anchor="start" fill="#15334A">1</text>
+<text x="452" y="157" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" text-anchor="start" fill="#15334A">0.90</text>
+<text x="284" y="212" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#476177">3 visits reach 2 stores</text>
+<text x="628" y="72" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#00756C">Visit-weighted mean</text>
+<text x="628" y="109" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" text-anchor="start" fill="#15334A">(2 × 0.30 + 0.90) / 3</text>
+<text x="628" y="158" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="39" font-weight="700" text-anchor="start" fill="#00756C">0.50</text>
+<text x="628" y="208" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#476177">Equal store weights give 0.60</text>
+<text x="0" y="271" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#476177">Illustrative values   /   store rates use only outcomes available before the customer forecast.</text>
+</svg>

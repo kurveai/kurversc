@@ -187,10 +187,12 @@ exact reported run requires those inputs and the matching engine checkout.
 
 ## Reading the benchmark
 
-The December 20 run used KurveRSC
-[`4ca7ecb`](https://github.com/kurveai/kurversc/commit/4ca7ecba5a34850f0124e39c7540efba29591c32)
-and GraphReduce [`4eff8df`](https://github.com/wesmadrigal/GraphReduce/commit/4eff8df9e00209ee95fe8fe9666c58c9f0205574).
-Both revisions are pinned for reproduction.
+The December 21 run used KurveRSC
+[`da4b17c`](https://github.com/kurveai/kurversc/commit/da4b17cf5a33361fc63425daf13ad18125e58480)
+and GraphReduce [`a863801`](https://github.com/wesmadrigal/GraphReduce/commit/a863801d20ec3c76bc4c5932591f84ab93bbcefd).
+These revisions identify the source files used in the run. The later
+GraphReduce 1.10.25 release changed version metadata and the changelog.
+KurveRSC updated the corresponding dependency message and run guide.
 
 The GraphReduce source hashes, library versions and flags are recorded in
 [environment.json](environment.json). Each of the 21 workers ran on Apple
@@ -211,32 +213,16 @@ comparisons with TabPFN-Rel 4 and 318 of 378 against the other 18 methods.
 TabPFN-Rel 4 won 11 and 316, respectively. That leaves a one-win advantage
 across the field. A one-place drop on a single task could erase it.
 
-### Changes since the preceding run
+### Reading the per-task results
 
-The [earlier revision](https://github.com/kurveai/kurversc/commit/62da841e2fbb81d834d64e0af53376fce5486bc6)
-with GraphReduce `4129d00` scored 2,026.4 Elo. The new run improved
-three scores, matched 17 and regressed on one. The following comparisons use
-1,000 paired bootstrap draws by entity. Positive values favor the new
-run. Each interval covers one task, conditional on the fitted models.
-It does not account for repeated research on this benchmark.
+The [0.3.0 report](../../output/pdf/kurversc-0.3.0-technical-report.pdf)
+lists all 21 scores on page 15 and resource measurements on page 17.
+The [editable source](../../output/pdf/kurversc-0.3.0-source.zip) includes
+the comparison data and figure code.
 
-| Task | Metric | Earlier | Current | Gain | 95% interval for gain |
-|---|---|---:|---:|---:|---:|
-| rel-amazon / item-ltv | MAE | 41.265210 | 41.184625 | +0.080585 | +0.018214 to +0.154049 |
-| rel-avito / ad-ctr | MAE | 0.032002 | 0.032111 | -0.000108 | -0.000252 to +0.000048 |
-| rel-avito / user-visits | AUROC | 0.673374 | 0.673455 | +0.000081 | -0.000139 to +0.000280 |
-| rel-event / user-attendance | MAE | 0.244652 | 0.241573 | +0.003079 | -0.005294 to +0.011039 |
-
-The attendance model reduced its selected feature count from 879 to 128.
-The interval for the held-out gain includes zero. In a separate check before
-the constant-group correction, the validation rule kept the control forecast
-at seeds 1 and 2. On three earlier dates, selecting 128 columns by occurrence
-beat selecting 128 by target magnitude twice. The mean gain was 0.000746 MAE,
-with a 95% interval of −0.002558 to +0.004049 clustered by entity.
-
-For ad-ctr, the selected models and weights were unchanged. In a replay,
-correcting a tiny numerical error in the standard deviation of nine
-constant groups reproduced the new predictions exactly.
+Twenty prediction files matched the December 20 run byte for byte. Amazon
+item-ltv MAE improved from 41.184625 to 41.167818 without changing its
+position in the field. The local Elo estimate stayed at 2,050.0.
 
 ### Measuring runtime and RAM
 
@@ -246,10 +232,9 @@ to [the local run](benchmark.csv) by dataset and task. The arithmetic means
 use one successful run per task per version. The original run used
 application time and Slurm MaxRSS on 48-core or 96-vCPU hosts. The local run
 used prediction worker time and sampled resident memory. The workers took
-2 h 38 min 12 s in total, including 35.8 minutes generating historical evidence.
+2 h 39 min 13 s in total, including 35.9 minutes generating historical evidence.
 The `history_seconds` column is part of `worker_seconds`. Data export, system
-sleep and external scoring are excluded. Other experiments ran on the same
-machine during parts of the benchmark.
+sleep and external scoring are excluded.
 
 The figures compare observed resource use across environments. They cannot
 attribute the full difference to the algorithm.
@@ -262,7 +247,4 @@ the chart. PNG export requires `rsvg-convert`.
 - [Workflow comparison](../../output/figures/kurversc-workflow-comparison.svg) · [Execution and architecture PDF](../../output/pdf/kurversc-execution-and-architecture.pdf)
 - [GraphReduce diagram](../../output/figures/kurversc-graphreduce.svg) · [GraphReduce PDF](../../output/pdf/kurversc-graphreduce.pdf)
 - [Architecture design 1](../../output/figures/kurversc-dense-architecture-v1/kurversc-dense-architecture-v1.png) · [Architecture design 2](../../output/figures/kurversc-dense-architecture-v2/kurversc-dense-architecture-v2.png)
-- [Earlier white paper draft](../../output/pdf/kurversc-0.3.0-draft.pdf) · [Paper figures](../../output/figures/paper/)
-
-The earlier diagrams and draft describe experiments at the time they were
-written. The README tables report the December 20 run.
+- [0.3.0 technical report](../../output/pdf/kurversc-0.3.0-technical-report.pdf) · [Editable sources](../../output/pdf/kurversc-0.3.0-source.zip) · [Report figures](../../output/figures/paper/)

@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="480" viewBox="0 0 900 480"><title>From a masked request to a frozen outer forecast</title><rect width="900" height="480" fill="white"/>
+<rect x="0" y="0" width="900" height="35" rx="0" fill="#15334A"/>
+<text x="13" y="24" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="white">01   Define the request</text>
+<text x="884" y="24" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end" fill="white">KurveRSC    /    entity, origin, horizon and label availability</text>
+<rect x="0" y="35" width="280" height="68" rx="0" fill="#F0F5F8"/>
+<text x="140" y="62" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#15334A">Schema and clocks</text>
+<text x="140" y="88" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#476177">Relations and identifiers</text>
+<line x1="282" y1="69" x2="307" y2="69" stroke="#00756C" stroke-width="2.4" stroke-dasharray="none"/>
+<polygon points="307,69 297.0,74.0 297.0,64.0" fill="#00756C"/>
+<rect x="310" y="35" width="280" height="68" rx="0" fill="#F0F5F8"/>
+<text x="450" y="62" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#15334A">Training ledger</text>
+<text x="450" y="88" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#476177">Only released responses</text>
+<line x1="592" y1="69" x2="617" y2="69" stroke="#00756C" stroke-width="2.4" stroke-dasharray="none"/>
+<polygon points="617,69 607.0,74.0 607.0,64.0" fill="#00756C"/>
+<rect x="620" y="35" width="280" height="68" rx="0" fill="#F0F5F8"/>
+<text x="760" y="62" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#15334A">Masked queries</text>
+<text x="760" y="88" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#476177">One key per prediction</text>
+<line x1="450" y1="104" x2="450" y2="122" stroke="#00756C" stroke-width="2.4" stroke-dasharray="none"/>
+<polygon points="450,122 445.0,112.0 455.0,112.0" fill="#00756C"/>
+<rect x="0" y="124" width="900" height="35" rx="0" fill="#00756C"/>
+<text x="13" y="148" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="white">02   Reduce visible history</text>
+<text x="884" y="148" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end" fill="white">GraphReduce    /    one shared frame per compatible context</text>
+<rect x="0" y="159" width="280" height="68" rx="0" fill="#E3F3F0"/>
+<text x="140" y="186" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#00756C">Filter by cutoff</text>
+<text x="140" y="212" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#476177">Check parent availability</text>
+<line x1="282" y1="193" x2="307" y2="193" stroke="#00756C" stroke-width="2.4" stroke-dasharray="none"/>
+<polygon points="307,193 297.0,198.0 297.0,188.0" fill="#00756C"/>
+<rect x="310" y="159" width="280" height="68" rx="0" fill="#E3F3F0"/>
+<text x="450" y="186" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#00756C">Reduce by key</text>
+<text x="450" y="212" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#476177">Pool events and neighbors</text>
+<line x1="592" y1="193" x2="617" y2="193" stroke="#00756C" stroke-width="2.4" stroke-dasharray="none"/>
+<polygon points="617,193 607.0,198.0 607.0,188.0" fill="#00756C"/>
+<rect x="620" y="159" width="280" height="68" rx="0" fill="#E3F3F0"/>
+<text x="760" y="186" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#00756C">Project the union</text>
+<text x="760" y="212" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#476177">Index rows and columns</text>
+<line x1="450" y1="228" x2="450" y2="246" stroke="#00756C" stroke-width="2.4" stroke-dasharray="none"/>
+<polygon points="450,246 445.0,236.0 455.0,236.0" fill="#00756C"/>
+<rect x="0" y="248" width="900" height="35" rx="0" fill="#15334A"/>
+<text x="13" y="272" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="white">03   Select a forecast</text>
+<text x="884" y="272" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end" fill="white">KurveRSC    /    downstream learner behind a common interface</text>
+<rect x="0" y="283" width="280" height="68" rx="0" fill="#F0F5F8"/>
+<text x="140" y="310" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#15334A">Screen candidates</text>
+<text x="140" y="336" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#476177">Views × training windows</text>
+<line x1="282" y1="317" x2="307" y2="317" stroke="#00756C" stroke-width="2.4" stroke-dasharray="none"/>
+<polygon points="307,317 297.0,322.0 297.0,312.0" fill="#00756C"/>
+<rect x="310" y="283" width="280" height="68" rx="0" fill="#F0F5F8"/>
+<text x="450" y="310" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#15334A">Check finalists</text>
+<text x="450" y="336" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#476177">Paired validation by entity</text>
+<line x1="592" y1="317" x2="617" y2="317" stroke="#00756C" stroke-width="2.4" stroke-dasharray="none"/>
+<polygon points="617,317 607.0,322.0 607.0,312.0" fill="#00756C"/>
+<rect x="620" y="283" width="280" height="68" rx="0" fill="#F0F5F8"/>
+<text x="760" y="310" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#15334A">Check history</text>
+<text x="760" y="336" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#476177">Replay and support rules</text>
+<line x1="450" y1="352" x2="450" y2="370" stroke="#00756C" stroke-width="2.4" stroke-dasharray="none"/>
+<polygon points="450,370 445.0,360.0 455.0,360.0" fill="#00756C"/>
+<rect x="0" y="372" width="900" height="35" rx="0" fill="#15334A"/>
+<text x="13" y="396" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="white">04   Refit and issue</text>
+<text x="884" y="396" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end" fill="white">KurveRSC    /    independent scoring after predictions are sealed</text>
+<rect x="0" y="407" width="280" height="68" rx="0" fill="#F0F5F8"/>
+<text x="140" y="434" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#15334A">Freeze the plan</text>
+<text x="140" y="460" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#476177">Columns, window, weights</text>
+<line x1="282" y1="441" x2="307" y2="441" stroke="#00756C" stroke-width="2.4" stroke-dasharray="none"/>
+<polygon points="307,441 297.0,446.0 297.0,436.0" fill="#00756C"/>
+<rect x="310" y="407" width="280" height="68" rx="0" fill="#F0F5F8"/>
+<text x="450" y="434" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#15334A">Rebuild at query time</text>
+<text x="450" y="460" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#476177">Refit on mature outcomes</text>
+<line x1="592" y1="441" x2="617" y2="441" stroke="#00756C" stroke-width="2.4" stroke-dasharray="none"/>
+<polygon points="617,441 607.0,446.0 607.0,436.0" fill="#00756C"/>
+<rect x="620" y="407" width="280" height="68" rx="0" fill="#F0F5F8"/>
+<text x="760" y="434" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#15334A">Emit predictions</text>
+<text x="760" y="460" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#476177">Restore request order</text>
+</svg>

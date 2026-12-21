@@ -28,7 +28,7 @@
     "--auto-history"
   ],
   "graphreduce_sha256": {
-    "graphreduce/__init__.py": "f1192ee9dce7a5e2b9d2c2d98c73c71d3140c7af5efd63bde187b314a138ec02",
+    "graphreduce/__init__.py": "c0a7a362421f6e283ecbf6f7f93dbb9c9d3c94a4994244f4c839a854dfed7e14",
     "graphreduce/__main__.py": "c2bec9d492d8c06d4e8fe689e6806496fa554df3e9c09b65f3ec088cfc3f125f",
     "graphreduce/activity_runs.py": "c7360b71033ff009936ea0a9ef15a22499285c86562a67591127328af13316b6",
     "graphreduce/base_distribution.py": "400741695fa9c658722b0ef00e125b135c74cbee3bf324f2a79ae90e38514d63",
@@ -57,12 +57,12 @@
     "graphreduce/recurrence.py": "e791302a652ae141585d7285407fd78e81c5dba1dc38dc2ce6d90a908a0acab3",
     "graphreduce/redshift_overflow.py": "f7ac9b24007dbb4947a3c01260b7d75f6db7e029a4875a4778ad0687ee749bb4",
     "graphreduce/relationship_state.py": "67bb665dffa676a0a4bb1676eac919692a747cab402a160595cffad9a6e2256e",
-    "graphreduce/request_events.py": "43fe2a184f20df52aacf8039d0205ca86c1957b286586c5f68e136e4b4cc0bfd",
+    "graphreduce/request_events.py": "414ebfe4b55d1d0be65c807eb7c0aabe02a0983665426ee1a850e272c0916452",
     "graphreduce/request_families.py": "c5fc6cc221b1c603cebba9312f7f1c43982d8ac826a1db1fa2bad1f5adacfe39",
     "graphreduce/request_features.py": "9ccddf74ff5b7057e230069db8a3720c8ded4eda79da5d8e1dcbd513b27cf9e3",
     "graphreduce/request_graph.py": "9b8a4c2229a4886bb9e65d1679d84fd8481376e625b656fbde7fd297f9481183",
     "graphreduce/request_payloads.py": "3bea3b87b844b6ab6451eeefcd2a2cbea4cf3954908eff7e00bf0ae5529e9ad7",
-    "graphreduce/request_propagation.py": "12a8e16d0cdc64a7aca63ca972fa10018f94f973106bb1e5d1a5386aff33a118",
+    "graphreduce/request_propagation.py": "2e3cc4960cfcdd609082a5c47d045520541bfb108628783b3a045c852acaa0db",
     "graphreduce/request_rates.py": "5b4915a24d2e64de1493a6d7388879b3930273391ebb7783101c79ac61ff97d8",
     "graphreduce/request_reduction.py": "b1c77aada190502588a635e98d9424095859a30a706fad1c660f0c5ae70af0df",
     "graphreduce/request_relationships.py": "d994aeb7d0f1b169d9d37f970aac291607848a49652365540db48eb0aa409d4d",
@@ -72,6 +72,6 @@
     "graphreduce/storage.py": "f50b4a8abfe439bd62c9a3731cda85094d519244e4ea2238898990b2c1afc73e",
     "graphreduce/stypes.py": "dc41eb1fa634c63ed99373b3bc94de5a54fabe8b6b5ef1165d9359884bd27b79"
   },
-  "kurversc_commit": "4ca7ecba5a34850f0124e39c7540efba29591c32",
-  "graphreduce_commit": "4eff8df9e00209ee95fe8fe9666c58c9f0205574"
+  "kurversc_commit": "da4b17cf5a33361fc63425daf13ad18125e58480",
+  "graphreduce_commit": "a863801d20ec3c76bc4c5932591f84ab93bbcefd"
 }

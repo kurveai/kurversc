@@ -150,7 +150,7 @@ def render(rows):
     text(
         52,
         1081,
-        "0.3.0   December 20, 2026  ·  Mac, four threads  ·  worker time and sampled peak RSS",
+        "0.3.0   December 21, 2026  ·  Mac, four threads  ·  worker time and sampled peak RSS",
         17,
         NEW_COLOR,
         True,

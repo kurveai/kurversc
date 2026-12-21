@@ -2,17 +2,17 @@
 
 [![How KurveRSC changed from 0.2.0 to 0.3.0. The new workflow shares relational features across candidates and refits the selected model.](output/figures/kurversc-workflow-comparison.png)](output/figures/kurversc-workflow-comparison.svg)
 
-[Workflow PDF](output/pdf/kurversc-execution-and-architecture.pdf) · [0.3.0 run guide](docs/kurversc-0.3.0/README.md) · [Task scores](#per-task-comparison) · [Runtime and RAM chart](#measured-resources)
+[0.3.0 technical report](output/pdf/kurversc-0.3.0-technical-report.pdf) · [Workflow PDF](output/pdf/kurversc-execution-and-architecture.pdf) · [0.3.0 run guide](docs/kurversc-0.3.0/README.md) · [Task scores](#per-task-comparison) · [Runtime and RAM chart](#measured-resources)
 
-**KurveRSC 0.3.0** improved on 0.2.0 on **16 of 21 tasks**. In a local
+**KurveRSC 0.3.0** beat 0.2.0 on **16 of 21 tasks**. In a local
 replay of the archived 20-method RelArena field, it ranked first by **3.1 Elo**.
 The uncertainty ranges overlap. This release has yet to be submitted to RelArena.
 
-On a Mac with four CPU threads per task, the workers took **2 h 38 min 12 s**
-in total, including **35.8 minutes** to generate historical forecasts.
-The highest sampled worker RSS was **19.24 GiB**.
+On a Mac with four CPU threads per task, the workers took **2 h 39 min 13 s**
+in total, including **35.9 minutes** to generate historical forecasts.
+The highest sampled worker RSS was **17.87 GiB**.
 
-The [measured revision](https://github.com/kurveai/kurversc/commit/4ca7ecba5a34850f0124e39c7540efba29591c32)
+The [measured revision](https://github.com/kurveai/kurversc/commit/da4b17cf5a33361fc63425daf13ad18125e58480)
 uses [GraphReduce #42](https://github.com/wesmadrigal/GraphReduce/pull/42)
 to select relational fields within a fixed budget. KurveRSC checks historical
 support across seeds and tests corrections after a timing model passes
@@ -146,7 +146,7 @@ learned relational program at new cutoff dates.
 
 ## RelArena performance
 
-All 21 tasks ran on December 20, 2026 with the [same configuration](docs/kurversc-0.3.0/environment.json),
+All 21 tasks ran on December 21, 2026 with the [same configuration](docs/kurversc-0.3.0/environment.json),
 CatBoost, seed 0 and automatically generated historical evidence.
 KurveRSC won **10** direct comparisons and TabPFN-Rel 4 won **11**.
 Across all 399 comparisons per method, KurveRSC won **328** and TabPFN-Rel 4
@@ -154,9 +154,8 @@ won **327**. KurveRSC ranked first at **2,050.0 Elo** and TabPFN-Rel 4
 second at **2,046.9**. The margin is small relative to the
 [uncertainty in both ratings](docs/kurversc-0.3.0/README.md#reading-the-benchmark).
 
-The change in Elo came from user-attendance. Its MAE improved from
-0.244652 to 0.241573, moving it from 14th to 7th on that task. In a
-three-seed check, the validation rule selected the new model only at seed 0.
+The [technical report](output/pdf/kurversc-0.3.0-technical-report.pdf) shows each score change
+alongside its runtime ratio.
 
 For this replay we replaced the published KurveRSC scores in the
 [RelArena archive](https://github.com/PriorLabs/relarena/blob/80788a220d846011a4e5e7f8e873673f4aea2b91/baseline_results/results.csv)
@@ -172,7 +171,7 @@ previous release for context. [Download all scores and measurements](docs/kurver
 | Dataset | Task | Metric | 0.2.0 | 0.3.0 | TabPFN-Rel 4 |
 |---|---|:---:|---:|---:|---:|
 | rel-amazon | item-churn | AUROC ↑ | 0.828712 | 0.829113 | **0.832503** |
-| rel-amazon | item-ltv | MAE ↓ | 42.382802 | 41.184625 | **38.802721** |
+| rel-amazon | item-ltv | MAE ↓ | 42.382802 | 41.167818 | **38.802721** |
 | rel-amazon | user-churn | AUROC ↑ | 0.712558 | 0.711801 | **0.715092** |
 | rel-amazon | user-ltv | MAE ↓ | 13.989374 | **13.762786** | 13.767461 |
 | rel-avito | ad-ctr | MAE ↓ | 0.033258 | 0.032111 | **0.030966** |
@@ -195,10 +194,10 @@ previous release for context. [Download all scores and measurements](docs/kurver
 
 ### Measured resources
 
-[![Per-task runtime and peak RAM for both releases. Mean runtime fell from 253.7 to 7.5 minutes and mean peak RSS fell from 129.9 to 10.6 GiB.](output/figures/kurversc-task-resources.png)](output/figures/kurversc-task-resources.svg)
+[![Per-task runtime and peak RAM for both releases. Mean runtime fell from 253.7 to 7.6 minutes and mean peak RSS fell from 129.9 to 9.8 GiB.](output/figures/kurversc-task-resources.png)](output/figures/kurversc-task-resources.svg)
 
 Across all 21 tasks, **mean runtime fell 97.0%** and **mean peak RAM fell
-91.8%**. Each task has equal weight. These are observations from two runs on
+92.5%**. Each task has equal weight. These are observations from two runs on
 different hardware. The [0.2.0 reproduction](docs/kurversc-staged-resources.md)
 reported application time and Slurm MaxRSS on CPU hosts. We measured 0.3.0
 worker time and sampled peak RSS on a Mac. The comparison cannot isolate the
@@ -206,34 +205,35 @@ effect of the software changes.
 
 The 0.3.0 worker times include feature computation, search, historical
 forecast generation, validation, refitting and writing predictions. They
-exclude one-time data export, system sleep and external scoring. Separate
-experiments shared the Mac during parts of this run. Peak RSS is the
+exclude one-time data export, system sleep and external scoring. Peak RSS is the
 largest sampled resident memory of the prediction worker.
-The archived TabPFN-Rel 4 rows omit these measurements.
+The archived TabPFN-Rel 4 rows report four timing components. The
+[report](output/pdf/kurversc-0.3.0-technical-report.pdf) lists their sum
+separately because total time and peak memory are unavailable.
 
 | Dataset | Task | 0.2.0 time (h:mm:ss) | 0.3.0 time (m:ss) | 0.2.0 GiB | 0.3.0 GiB |
 |---|---|---:|---:|---:|---:|
-| rel-amazon | item-churn | 3:16:55 | 9:45 | 364 | 16.16 |
-| rel-amazon | item-ltv | 6:26:35 | 5:55 | 202 | 17.11 |
-| rel-amazon | user-churn | 4:56:50 | 20:58 | 262 | 16.86 |
-| rel-amazon | user-ltv | 8:49:08 | 4:32 | 327 | 15.29 |
-| rel-avito | ad-ctr | 0:41:48 | 0:54 | 34 | 4.67 |
-| rel-avito | user-clicks | 1:12:12 | 4:35 | 51 | 11.81 |
-| rel-avito | user-visits | 1:07:57 | 7:32 | 64 | 12.24 |
-| rel-event | user-attendance | 3:20:17 | 1:42 | 46 | 3.62 |
-| rel-event | user-ignore | 1:48:56 | 4:29 | 283 | 4.76 |
-| rel-event | user-repeat | 1:42:30 | 1:51 | 44 | 3.59 |
-| rel-f1 | driver-dnf | 5:52:38 | 1:35 | 6 | 3.45 |
-| rel-f1 | driver-position | 4:52:28 | 1:08 | 4 | 2.58 |
-| rel-f1 | driver-top3 | 3:55:39 | 1:14 | 4 | 1.71 |
-| rel-hm | item-sales | 3:27:28 | 9:53 | 27 | 18.93 |
-| rel-hm | user-churn | 1:37:50 | 5:28 | 21 | 17.35 |
-| rel-stack | post-votes | 10:35:19 | 11:31 | 257 | 14.43 |
-| rel-stack | user-badge | 10:22:19 | 24:16 | 370 | 19.24 |
-| rel-stack | user-engagement | 4:21:06 | 28:15 | 219 | 18.34 |
-| rel-trial | site-success | 1:43:29 | 5:47 | 89 | 10.41 |
-| rel-trial | study-adverse | 6:21:23 | 2:32 | 30 | 6.82 |
-| rel-trial | study-outcome | 2:15:39 | 4:19 | 23 | 3.33 |
+| rel-amazon | item-churn | 3:16:55 | 9:54 | 364 | 13.54 |
+| rel-amazon | item-ltv | 6:26:35 | 5:56 | 202 | 16.12 |
+| rel-amazon | user-churn | 4:56:50 | 21:05 | 262 | 13.27 |
+| rel-amazon | user-ltv | 8:49:08 | 4:38 | 327 | 14.73 |
+| rel-avito | ad-ctr | 0:41:48 | 0:52 | 34 | 4.50 |
+| rel-avito | user-clicks | 1:12:12 | 4:35 | 51 | 11.12 |
+| rel-avito | user-visits | 1:07:57 | 7:35 | 64 | 11.26 |
+| rel-event | user-attendance | 3:20:17 | 1:43 | 46 | 3.43 |
+| rel-event | user-ignore | 1:48:56 | 4:27 | 283 | 4.51 |
+| rel-event | user-repeat | 1:42:30 | 1:51 | 44 | 3.83 |
+| rel-f1 | driver-dnf | 5:52:38 | 1:32 | 6 | 3.51 |
+| rel-f1 | driver-position | 4:52:28 | 1:04 | 4 | 2.55 |
+| rel-f1 | driver-top3 | 3:55:39 | 1:11 | 4 | 1.64 |
+| rel-hm | item-sales | 3:27:28 | 9:59 | 27 | 17.65 |
+| rel-hm | user-churn | 1:37:50 | 5:35 | 21 | 14.09 |
+| rel-stack | post-votes | 10:35:19 | 11:38 | 257 | 14.59 |
+| rel-stack | user-badge | 10:22:19 | 24:23 | 370 | 17.87 |
+| rel-stack | user-engagement | 4:21:06 | 28:40 | 219 | 13.93 |
+| rel-trial | site-success | 1:43:29 | 5:51 | 89 | 13.61 |
+| rel-trial | study-adverse | 6:21:23 | 2:29 | 30 | 6.43 |
+| rel-trial | study-outcome | 2:15:39 | 4:14 | 23 | 3.45 |
 
 The totals above use unrounded times. See [run conditions and limitations](docs/kurversc-0.3.0/README.md)
 and [0.2.0 resource measurements](docs/kurversc-staged-resources.md).
