@@ -28,7 +28,7 @@
     "--auto-history"
   ],
   "graphreduce_sha256": {
-    "graphreduce/__init__.py": "ac6694a1ce267bec349f1cfb833712759945c3f5ea8e07e15332eec754a51dd3",
+    "graphreduce/__init__.py": "f1192ee9dce7a5e2b9d2c2d98c73c71d3140c7af5efd63bde187b314a138ec02",
     "graphreduce/__main__.py": "c2bec9d492d8c06d4e8fe689e6806496fa554df3e9c09b65f3ec088cfc3f125f",
     "graphreduce/activity_runs.py": "c7360b71033ff009936ea0a9ef15a22499285c86562a67591127328af13316b6",
     "graphreduce/base_distribution.py": "400741695fa9c658722b0ef00e125b135c74cbee3bf324f2a79ae90e38514d63",
@@ -59,8 +59,8 @@
     "graphreduce/relationship_state.py": "67bb665dffa676a0a4bb1676eac919692a747cab402a160595cffad9a6e2256e",
     "graphreduce/request_events.py": "43fe2a184f20df52aacf8039d0205ca86c1957b286586c5f68e136e4b4cc0bfd",
     "graphreduce/request_families.py": "c5fc6cc221b1c603cebba9312f7f1c43982d8ac826a1db1fa2bad1f5adacfe39",
-    "graphreduce/request_features.py": "18f31737d40b37dfeecb45b6ade87e14c651e500706f80190db5622cf738a8f8",
-    "graphreduce/request_graph.py": "557d4ec01dc245ac103fc52daf6d4ed96bba3f3902edea7b314eb83d3cdaa1c3",
+    "graphreduce/request_features.py": "9ccddf74ff5b7057e230069db8a3720c8ded4eda79da5d8e1dcbd513b27cf9e3",
+    "graphreduce/request_graph.py": "9b8a4c2229a4886bb9e65d1679d84fd8481376e625b656fbde7fd297f9481183",
     "graphreduce/request_payloads.py": "3bea3b87b844b6ab6451eeefcd2a2cbea4cf3954908eff7e00bf0ae5529e9ad7",
     "graphreduce/request_propagation.py": "12a8e16d0cdc64a7aca63ca972fa10018f94f973106bb1e5d1a5386aff33a118",
     "graphreduce/request_rates.py": "5b4915a24d2e64de1493a6d7388879b3930273391ebb7783101c79ac61ff97d8",
@@ -72,6 +72,6 @@
     "graphreduce/storage.py": "f50b4a8abfe439bd62c9a3731cda85094d519244e4ea2238898990b2c1afc73e",
     "graphreduce/stypes.py": "dc41eb1fa634c63ed99373b3bc94de5a54fabe8b6b5ef1165d9359884bd27b79"
   },
-  "kurversc_commit": "abd3cfb494cc07c1224e27873114ba6dfecac203",
-  "graphreduce_commit": "0f46f060f4b29838c41d297d40f80e3d926d1f20"
+  "kurversc_commit": "4ca7ecba5a34850f0124e39c7540efba29591c32",
+  "graphreduce_commit": "4eff8df9e00209ee95fe8fe9666c58c9f0205574"
 }

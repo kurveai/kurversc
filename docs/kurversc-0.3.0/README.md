@@ -116,11 +116,12 @@ exact reported run requires those inputs and the matching engine checkout.
 
 ## Reading the benchmark
 
-The completed December 20 benchmark predates adaptive field coverage and
-the two-seed support checks. To reproduce those tables use KurveRSC
-[`abd3cfb`](https://github.com/kurveai/kurversc/commit/abd3cfb494cc07c1224e27873114ba6dfecac203)
-and GraphReduce [`0f46f06`](https://github.com/wesmadrigal/GraphReduce/commit/0f46f060f4b29838c41d297d40f80e3d926d1f20).
-The full dependency hashes and flags are recorded in
+The December 20 run used KurveRSC
+[`4ca7ecb`](https://github.com/kurveai/kurversc/commit/4ca7ecba5a34850f0124e39c7540efba29591c32)
+and GraphReduce [`4eff8df`](https://github.com/wesmadrigal/GraphReduce/commit/4eff8df9e00209ee95fe8fe9666c58c9f0205574).
+Both revisions are pinned for reproduction.
+
+The GraphReduce source hashes, library versions and flags are recorded in
 [environment.json](environment.json). Each of the 21 workers ran on Apple
 silicon with CatBoost, seed 0 and four CPU threads. The worker generated
 its own historical evidence using the masked input. A separate process
@@ -132,8 +133,41 @@ The local 20-method Elo replay replaces the score vector of
 `kurversc-2026-10-22` in the [archived field](https://github.com/PriorLabs/relarena/blob/80788a220d846011a4e5e7f8e873673f4aea2b91/baseline_results/results.csv).
 The comparison uses the selected seed-zero rows of
 `tabpfn-rel-client-2026-12-01` with `tabpfn-v4-api-simple`.
-The archived field gives KurveRSC 2,016.5 Elo (−67.4, +97.7) and
-TabPFN-Rel 4 2,046.1 (−107.5, +149.2). The uncertainty ranges overlap.
+The archived field gives KurveRSC 2,050.0 Elo (−57.0, +90.2) and
+TabPFN-Rel 4 2,046.9 (−107.9, +150.3). These ranges overlap.
+Each method faces 19 others on 21 tasks. KurveRSC won 10 of its 21 direct
+comparisons with TabPFN-Rel 4 and 318 of 378 against the other 18 methods.
+TabPFN-Rel 4 won 11 and 316, respectively. That leaves a one-win advantage
+across the field. A one-place drop on a single task could erase it.
+
+### Changes since the preceding run
+
+The [earlier revision](https://github.com/kurveai/kurversc/commit/62da841e2fbb81d834d64e0af53376fce5486bc6)
+with GraphReduce `4129d00` scored 2,026.4 Elo. The new run improved
+three scores, matched 17 and regressed on one. The following comparisons use
+1,000 paired bootstrap draws by entity. Positive values favor the new
+run. Each interval covers one task, conditional on the fitted models.
+It does not account for repeated research on this benchmark.
+
+| Task | Metric | Earlier | Current | Gain | 95% interval for gain |
+|---|---|---:|---:|---:|---:|
+| rel-amazon / item-ltv | MAE | 41.265210 | 41.184625 | +0.080585 | +0.018214 to +0.154049 |
+| rel-avito / ad-ctr | MAE | 0.032002 | 0.032111 | -0.000108 | -0.000252 to +0.000048 |
+| rel-avito / user-visits | AUROC | 0.673374 | 0.673455 | +0.000081 | -0.000139 to +0.000280 |
+| rel-event / user-attendance | MAE | 0.244652 | 0.241573 | +0.003079 | -0.005294 to +0.011039 |
+
+The attendance model reduced its selected feature count from 879 to 128.
+The interval for the held-out gain includes zero. In a separate check before
+the constant-group correction, the validation rule kept the control forecast
+at seeds 1 and 2. On three earlier dates, selecting 128 columns by occurrence
+beat selecting 128 by target magnitude twice. The mean gain was 0.000746 MAE,
+with a 95% interval of −0.002558 to +0.004049 clustered by entity.
+
+For ad-ctr, the selected models and weights were unchanged. In a replay,
+correcting a tiny numerical error in the standard deviation of nine
+constant groups reproduced the new predictions exactly.
+
+### Measuring runtime and RAM
 
 The [resource chart](../../output/figures/kurversc-task-resources.svg) joins
 the [November 5 reproduction](../assets/kurversc-relarena-reproduction-20261105.json)
@@ -141,10 +175,11 @@ to [the local run](benchmark.csv) by dataset and task. The arithmetic means
 use one successful run per task per version. The original run used
 application time and Slurm MaxRSS on 48-core or 96-vCPU hosts. The local run
 used prediction worker time and sampled resident memory. The workers took
-2 h 38 min 44 s in total, including 35.3 minutes generating historical evidence.
+2 h 38 min 12 s in total, including 35.8 minutes generating historical evidence.
 The `history_seconds` column is part of `worker_seconds`. Data export, system
 sleep and external scoring are excluded. Other experiments ran on the same
-machine during user-engagement and user-badge.
+machine during parts of the benchmark.
+
 The figures compare observed resource use across environments. They cannot
 attribute the full difference to the algorithm.
 

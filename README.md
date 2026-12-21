@@ -4,17 +4,20 @@
 
 [Workflow PDF](output/pdf/kurversc-execution-and-architecture.pdf) · [0.3.0 run guide](docs/kurversc-0.3.0/README.md) · [Task scores](#per-task-comparison) · [Runtime and RAM chart](#measured-resources)
 
-The **KurveRSC 0.3.0** benchmark reported below improved on 0.2.0 on **15 of 21 tasks**.
-On a Mac with four CPU threads per task, the workers took **2 h 38 min 44 s**
-in total, including **35.3 minutes** to generate historical forecasts.
-The highest sampled worker RSS was **19.11 GiB**.
+**KurveRSC 0.3.0** improved on 0.2.0 on **16 of 21 tasks**. In a local
+replay of the archived 20-method RelArena field, it ranked first by **3.1 Elo**.
+The uncertainty ranges overlap. This release has yet to be submitted to RelArena.
 
-The current revision adds adaptive field selection through [GraphReduce #42](https://github.com/wesmadrigal/GraphReduce/pull/42),
-checks historical support across seeds and tests corrections after a timing
-model passes validation. For sparse regression it can [select features that
-predict a positive outcome](docs/kurversc-0.3.0/README.md#selecting-features-for-sparse-regression).
-The 21-task tables and resource figure below cover
-the [previous measured revision](https://github.com/kurveai/kurversc/commit/abd3cfb494cc07c1224e27873114ba6dfecac203).
+On a Mac with four CPU threads per task, the workers took **2 h 38 min 12 s**
+in total, including **35.8 minutes** to generate historical forecasts.
+The highest sampled worker RSS was **19.24 GiB**.
+
+The [measured revision](https://github.com/kurveai/kurversc/commit/4ca7ecba5a34850f0124e39c7540efba29591c32)
+uses [GraphReduce #42](https://github.com/wesmadrigal/GraphReduce/pull/42)
+to select relational fields within a fixed budget. KurveRSC checks historical
+support across seeds and tests corrections after a timing model passes
+validation. For sparse regression it can [rank features by how well they predict
+a positive outcome](docs/kurversc-0.3.0/README.md#selecting-features-for-sparse-regression).
 
 KurveRSC is an integrated relational representation and model-selection
 system. It uses [GraphReduce](https://github.com/wesmadrigal/graphreduce) as
@@ -143,16 +146,17 @@ learned relational program at new cutoff dates.
 
 ## RelArena performance
 
-The scores below come from the December 20 run recorded in
-[environment.json](docs/kurversc-0.3.0/environment.json). The new adaptive
-revision is under evaluation.
+All 21 tasks ran on December 20, 2026 with the [same configuration](docs/kurversc-0.3.0/environment.json),
+CatBoost, seed 0 and automatically generated historical evidence.
+KurveRSC won **10** direct comparisons and TabPFN-Rel 4 won **11**.
+Across all 399 comparisons per method, KurveRSC won **328** and TabPFN-Rel 4
+won **327**. KurveRSC ranked first at **2,050.0 Elo** and TabPFN-Rel 4
+second at **2,046.9**. The margin is small relative to the
+[uncertainty in both ratings](docs/kurversc-0.3.0/README.md#reading-the-benchmark).
 
-All 21 tasks used the same CatBoost configuration with seed 0 and automatic
-historical evidence generation. KurveRSC won **9** head-to-head comparisons and
-TabPFN-Rel 4 won **12**. Across the archived 20-method field, KurveRSC placed
-second at **2,016.5 Elo**, **29.6 points** behind TabPFN-Rel 4 at **2,046.1**.
-The uncertainty intervals overlap. The [earlier research run](https://github.com/kurveai/kurversc/blob/abd3cfb494cc07c1224e27873114ba6dfecac203/README.md#relarena-performance)
-used a different GraphReduce snapshot and precomputed forecasts.
+The change in Elo came from user-attendance. Its MAE improved from
+0.244652 to 0.241573, moving it from 14th to 7th on that task. In a
+three-seed check, the validation rule selected the new model only at seed 0.
 
 For this replay we replaced the published KurveRSC scores in the
 [RelArena archive](https://github.com/PriorLabs/relarena/blob/80788a220d846011a4e5e7f8e873673f4aea2b91/baseline_results/results.csv)
@@ -167,16 +171,16 @@ previous release for context. [Download all scores and measurements](docs/kurver
 
 | Dataset | Task | Metric | 0.2.0 | 0.3.0 | TabPFN-Rel 4 |
 |---|---|:---:|---:|---:|---:|
-| rel-amazon | item-churn | AUROC ↑ | 0.828712 | 0.829084 | **0.832503** |
-| rel-amazon | item-ltv | MAE ↓ | 42.382802 | 41.254715 | **38.802721** |
+| rel-amazon | item-churn | AUROC ↑ | 0.828712 | 0.829113 | **0.832503** |
+| rel-amazon | item-ltv | MAE ↓ | 42.382802 | 41.184625 | **38.802721** |
 | rel-amazon | user-churn | AUROC ↑ | 0.712558 | 0.711801 | **0.715092** |
 | rel-amazon | user-ltv | MAE ↓ | 13.989374 | **13.762786** | 13.767461 |
-| rel-avito | ad-ctr | MAE ↓ | 0.033258 | 0.032002 | **0.030966** |
+| rel-avito | ad-ctr | MAE ↓ | 0.033258 | 0.032111 | **0.030966** |
 | rel-avito | user-clicks | AUROC ↑ | 0.660062 | 0.661687 | **0.665545** |
-| rel-avito | user-visits | AUROC ↑ | 0.672515 | **0.673374** | 0.671935 |
-| rel-event | user-attendance | MAE ↓ | 0.234934 | 0.247008 | **0.241755** |
-| rel-event | user-ignore | AUROC ↑ | 0.850888 | **0.850253** | 0.835232 |
-| rel-event | user-repeat | AUROC ↑ | 0.782152 | **0.783690** | 0.773797 |
+| rel-avito | user-visits | AUROC ↑ | 0.672515 | **0.673455** | 0.671935 |
+| rel-event | user-attendance | MAE ↓ | 0.234934 | **0.241573** | 0.241755 |
+| rel-event | user-ignore | AUROC ↑ | 0.850888 | **0.857391** | 0.835232 |
+| rel-event | user-repeat | AUROC ↑ | 0.782152 | **0.785896** | 0.773797 |
 | rel-f1 | driver-dnf | AUROC ↑ | 0.722017 | **0.752608** | 0.716430 |
 | rel-f1 | driver-position | MAE ↓ | 4.060516 | 3.752661 | **3.705230** |
 | rel-f1 | driver-top3 | AUROC ↑ | 0.834154 | **0.809110** | 0.786319 |
@@ -184,14 +188,14 @@ previous release for context. [Download all scores and measurements](docs/kurver
 | rel-hm | user-churn | AUROC ↑ | 0.707174 | **0.712062** | 0.709245 |
 | rel-stack | post-votes | MAE ↓ | 0.062864 | 0.062465 | **0.062207** |
 | rel-stack | user-badge | AUROC ↑ | 0.876020 | **0.889761** | 0.887843 |
-| rel-stack | user-engagement | AUROC ↑ | 0.903861 | 0.906739 | **0.909456** |
+| rel-stack | user-engagement | AUROC ↑ | 0.903861 | 0.907320 | **0.909456** |
 | rel-trial | site-success | MAE ↓ | 0.398749 | **0.347160** | 0.386141 |
 | rel-trial | study-adverse | MAE ↓ | 33.175026 | 33.625519 | **27.023389** |
 | rel-trial | study-outcome | AUROC ↑ | 0.760476 | 0.757377 | **0.772632** |
 
 ### Measured resources
 
-[![Per-task runtime and peak RAM for both releases. Mean runtime fell from 253.7 to 7.6 minutes and mean peak RSS fell from 129.9 to 10.7 GiB.](output/figures/kurversc-task-resources.png)](output/figures/kurversc-task-resources.svg)
+[![Per-task runtime and peak RAM for both releases. Mean runtime fell from 253.7 to 7.5 minutes and mean peak RSS fell from 129.9 to 10.6 GiB.](output/figures/kurversc-task-resources.png)](output/figures/kurversc-task-resources.svg)
 
 Across all 21 tasks, **mean runtime fell 97.0%** and **mean peak RAM fell
 91.8%**. Each task has equal weight. These are observations from two runs on
@@ -203,33 +207,33 @@ effect of the software changes.
 The 0.3.0 worker times include feature computation, search, historical
 forecast generation, validation, refitting and writing predictions. They
 exclude one-time data export, system sleep and external scoring. Separate
-experiments shared the Mac during the last two Stack tasks. Peak RSS is the
+experiments shared the Mac during parts of this run. Peak RSS is the
 largest sampled resident memory of the prediction worker.
 The archived TabPFN-Rel 4 rows omit these measurements.
 
 | Dataset | Task | 0.2.0 time (h:mm:ss) | 0.3.0 time (m:ss) | 0.2.0 GiB | 0.3.0 GiB |
 |---|---|---:|---:|---:|---:|
-| rel-amazon | item-churn | 3:16:55 | 8:53 | 364 | 17.54 |
-| rel-amazon | item-ltv | 6:26:35 | 5:54 | 202 | 18.18 |
-| rel-amazon | user-churn | 4:56:50 | 18:13 | 262 | 18.25 |
-| rel-amazon | user-ltv | 8:49:08 | 4:30 | 327 | 15.67 |
-| rel-avito | ad-ctr | 0:41:48 | 0:54 | 34 | 4.51 |
-| rel-avito | user-clicks | 1:12:12 | 3:43 | 51 | 10.99 |
-| rel-avito | user-visits | 1:07:57 | 6:41 | 64 | 12.88 |
-| rel-event | user-attendance | 3:20:17 | 2:07 | 46 | 3.92 |
-| rel-event | user-ignore | 1:48:56 | 3:00 | 283 | 4.05 |
-| rel-event | user-repeat | 1:42:30 | 1:38 | 44 | 3.44 |
-| rel-f1 | driver-dnf | 5:52:38 | 1:36 | 6 | 3.41 |
-| rel-f1 | driver-position | 4:52:28 | 1:08 | 4 | 2.81 |
-| rel-f1 | driver-top3 | 3:55:39 | 0:59 | 4 | 1.77 |
-| rel-hm | item-sales | 3:27:28 | 9:43 | 27 | 19.11 |
-| rel-hm | user-churn | 1:37:50 | 5:00 | 21 | 15.84 |
-| rel-stack | post-votes | 10:35:19 | 11:42 | 257 | 14.49 |
-| rel-stack | user-badge | 10:22:19 | 24:25 | 370 | 17.34 |
-| rel-stack | user-engagement | 4:21:06 | 36:00 | 219 | 16.89 |
-| rel-trial | site-success | 1:43:29 | 5:47 | 89 | 13.48 |
-| rel-trial | study-adverse | 6:21:23 | 2:33 | 30 | 6.48 |
-| rel-trial | study-outcome | 2:15:39 | 4:16 | 23 | 3.39 |
+| rel-amazon | item-churn | 3:16:55 | 9:45 | 364 | 16.16 |
+| rel-amazon | item-ltv | 6:26:35 | 5:55 | 202 | 17.11 |
+| rel-amazon | user-churn | 4:56:50 | 20:58 | 262 | 16.86 |
+| rel-amazon | user-ltv | 8:49:08 | 4:32 | 327 | 15.29 |
+| rel-avito | ad-ctr | 0:41:48 | 0:54 | 34 | 4.67 |
+| rel-avito | user-clicks | 1:12:12 | 4:35 | 51 | 11.81 |
+| rel-avito | user-visits | 1:07:57 | 7:32 | 64 | 12.24 |
+| rel-event | user-attendance | 3:20:17 | 1:42 | 46 | 3.62 |
+| rel-event | user-ignore | 1:48:56 | 4:29 | 283 | 4.76 |
+| rel-event | user-repeat | 1:42:30 | 1:51 | 44 | 3.59 |
+| rel-f1 | driver-dnf | 5:52:38 | 1:35 | 6 | 3.45 |
+| rel-f1 | driver-position | 4:52:28 | 1:08 | 4 | 2.58 |
+| rel-f1 | driver-top3 | 3:55:39 | 1:14 | 4 | 1.71 |
+| rel-hm | item-sales | 3:27:28 | 9:53 | 27 | 18.93 |
+| rel-hm | user-churn | 1:37:50 | 5:28 | 21 | 17.35 |
+| rel-stack | post-votes | 10:35:19 | 11:31 | 257 | 14.43 |
+| rel-stack | user-badge | 10:22:19 | 24:16 | 370 | 19.24 |
+| rel-stack | user-engagement | 4:21:06 | 28:15 | 219 | 18.34 |
+| rel-trial | site-success | 1:43:29 | 5:47 | 89 | 10.41 |
+| rel-trial | study-adverse | 6:21:23 | 2:32 | 30 | 6.82 |
+| rel-trial | study-outcome | 2:15:39 | 4:19 | 23 | 3.33 |
 
 The totals above use unrounded times. See [run conditions and limitations](docs/kurversc-0.3.0/README.md)
 and [0.2.0 resource measurements](docs/kurversc-staged-resources.md).

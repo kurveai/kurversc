@@ -10,12 +10,12 @@
 <text x="50" y="128" fill="#455E6E" font-size="15" font-weight="700" text-anchor="start">MEAN RUNTIME</text>
 <text x="50" y="174" fill="#9C4528" font-size="36" font-weight="700" text-anchor="start">253.7</text>
 <text x="164" y="172" fill="#455E6E" font-size="30" font-weight="400" text-anchor="start">→</text>
-<text x="210" y="174" fill="#006B62" font-size="36" font-weight="700" text-anchor="start">7.6 min</text>
+<text x="210" y="174" fill="#006B62" font-size="36" font-weight="700" text-anchor="start">7.5 min</text>
 <text x="522" y="171" fill="#006B62" font-size="19" font-weight="700" text-anchor="end">97.0% lower</text>
 <text x="585" y="128" fill="#455E6E" font-size="15" font-weight="700" text-anchor="start">MEAN PEAK RAM</text>
 <text x="585" y="174" fill="#9C4528" font-size="36" font-weight="700" text-anchor="start">129.9</text>
 <text x="699" y="172" fill="#455E6E" font-size="30" font-weight="400" text-anchor="start">→</text>
-<text x="745" y="174" fill="#006B62" font-size="36" font-weight="700" text-anchor="start">10.7 GiB</text>
+<text x="745" y="174" fill="#006B62" font-size="36" font-weight="700" text-anchor="start">10.6 GiB</text>
 <text x="1057" y="171" fill="#006B62" font-size="19" font-weight="700" text-anchor="end">91.8% lower</text>
 <text x="30" y="240" fill="#132D42" font-size="17" font-weight="700" text-anchor="start">Dataset</text>
 <text x="122" y="240" fill="#132D42" font-size="17" font-weight="700" text-anchor="start">Task</text>
@@ -71,111 +71,111 @@
 <text x="485.95" y="270" fill="#455E6E" font-size="14" font-weight="400" text-anchor="middle">250</text>
 <path d="M520.0,284 L520.0,1019" stroke="#E3EBEE" stroke-width="1"/>
 <text x="520.0" y="270" fill="#455E6E" font-size="14" font-weight="400" text-anchor="middle">800</text>
-<path d="M478.96,301 L388.25,301" stroke="#9DB3BA" stroke-width="3"/>
+<path d="M478.96,301 L390.98,301" stroke="#9DB3BA" stroke-width="3"/>
 <rect x="473.96" y="296" width="10" height="10" rx="1" fill="#9C4528"/>
-<circle cx="388.25" cy="301" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
+<circle cx="390.98" cy="301" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
 <text x="590" y="307" fill="#9C4528" font-size="17" font-weight="400" text-anchor="end">196.9</text>
-<text x="667" y="307" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">8.89</text>
-<path d="M498.71,336 L376.23,336" stroke="#9DB3BA" stroke-width="3"/>
+<text x="667" y="307" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">9.75</text>
+<path d="M498.71,336 L376.34,336" stroke="#9DB3BA" stroke-width="3"/>
 <rect x="493.71" y="331" width="10" height="10" rx="1" fill="#9C4528"/>
-<circle cx="376.23" cy="336" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
+<circle cx="376.34" cy="336" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
 <text x="590" y="342" fill="#9C4528" font-size="17" font-weight="400" text-anchor="end">386.6</text>
-<text x="667" y="342" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">5.89</text>
-<path d="M490.97,371 L409.27,371" stroke="#9DB3BA" stroke-width="3"/>
+<text x="667" y="342" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">5.92</text>
+<path d="M490.97,371 L413.39,371" stroke="#9DB3BA" stroke-width="3"/>
 <rect x="485.97" y="366" width="10" height="10" rx="1" fill="#9C4528"/>
-<circle cx="409.27" cy="371" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
+<circle cx="413.39" cy="371" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
 <text x="590" y="377" fill="#9C4528" font-size="17" font-weight="400" text-anchor="end">296.8</text>
-<text x="667" y="377" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">18.22</text>
-<path d="M507.9,406 L368.38,406" stroke="#9DB3BA" stroke-width="3"/>
+<text x="667" y="377" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">20.97</text>
+<path d="M507.9,406 L368.57,406" stroke="#9DB3BA" stroke-width="3"/>
 <rect x="502.9" y="401" width="10" height="10" rx="1" fill="#9C4528"/>
-<circle cx="368.38" cy="406" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
+<circle cx="368.57" cy="406" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
 <text x="590" y="412" fill="#9C4528" font-size="17" font-weight="400" text-anchor="end">529.1</text>
-<text x="667" y="412" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">4.51</text>
-<path d="M433.58,441 L321.39,441" stroke="#9DB3BA" stroke-width="3"/>
+<text x="667" y="412" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">4.54</text>
+<path d="M433.58,441 L320.96,441" stroke="#9DB3BA" stroke-width="3"/>
 <rect x="428.58" y="436" width="10" height="10" rx="1" fill="#9C4528"/>
-<circle cx="321.39" cy="441" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
+<circle cx="320.96" cy="441" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
 <text x="590" y="447" fill="#9C4528" font-size="17" font-weight="400" text-anchor="end">41.8</text>
-<text x="667" y="447" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">0.91</text>
-<path d="M449.59,476 L362.74,476" stroke="#9DB3BA" stroke-width="3"/>
+<text x="667" y="447" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">0.89</text>
+<path d="M449.59,476 L368.91,476" stroke="#9DB3BA" stroke-width="3"/>
 <rect x="444.59" y="471" width="10" height="10" rx="1" fill="#9C4528"/>
-<circle cx="362.74" cy="476" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
+<circle cx="368.91" cy="476" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
 <text x="590" y="482" fill="#9C4528" font-size="17" font-weight="400" text-anchor="end">72.2</text>
-<text x="667" y="482" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">3.72</text>
-<path d="M447.81,511 L379.94,511" stroke="#9DB3BA" stroke-width="3"/>
+<text x="667" y="482" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">4.59</text>
+<path d="M447.81,511 L383.42,511" stroke="#9DB3BA" stroke-width="3"/>
 <rect x="442.81" y="506" width="10" height="10" rx="1" fill="#9C4528"/>
-<circle cx="379.94" cy="511" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
+<circle cx="383.42" cy="511" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
 <text x="590" y="517" fill="#9C4528" font-size="17" font-weight="400" text-anchor="end">68.0</text>
-<text x="667" y="517" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">6.69</text>
-<path d="M479.45,546 L346.31,546" stroke="#9DB3BA" stroke-width="3"/>
+<text x="667" y="517" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">7.54</text>
+<path d="M479.45,546 L339.95,546" stroke="#9DB3BA" stroke-width="3"/>
 <rect x="474.45" y="541" width="10" height="10" rx="1" fill="#9C4528"/>
-<circle cx="346.31" cy="546" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
+<circle cx="339.95" cy="546" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
 <text x="590" y="552" fill="#9C4528" font-size="17" font-weight="400" text-anchor="end">200.3</text>
-<text x="667" y="552" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">2.12</text>
-<path d="M461.63,581 L356.5,581" stroke="#9DB3BA" stroke-width="3"/>
+<text x="667" y="552" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">1.71</text>
+<path d="M461.63,581 L368.17,581" stroke="#9DB3BA" stroke-width="3"/>
 <rect x="456.63" y="576" width="10" height="10" rx="1" fill="#9C4528"/>
-<circle cx="356.5" cy="581" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
+<circle cx="368.17" cy="581" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
 <text x="590" y="587" fill="#9C4528" font-size="17" font-weight="400" text-anchor="end">108.9</text>
-<text x="667" y="587" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">3.00</text>
-<path d="M459.84,616 L338.78,616" stroke="#9DB3BA" stroke-width="3"/>
+<text x="667" y="587" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">4.48</text>
+<path d="M459.84,616 L342.34,616" stroke="#9DB3BA" stroke-width="3"/>
 <rect x="454.84" y="611" width="10" height="10" rx="1" fill="#9C4528"/>
-<circle cx="338.78" cy="616" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
+<circle cx="342.34" cy="616" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
 <text x="590" y="622" fill="#9C4528" font-size="17" font-weight="400" text-anchor="end">102.5</text>
-<text x="667" y="622" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">1.64</text>
-<path d="M496.02,651 L338.03,651" stroke="#9DB3BA" stroke-width="3"/>
+<text x="667" y="622" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">1.85</text>
+<path d="M496.02,651 L337.81,651" stroke="#9DB3BA" stroke-width="3"/>
 <rect x="491.02" y="646" width="10" height="10" rx="1" fill="#9C4528"/>
-<circle cx="338.03" cy="651" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
+<circle cx="337.81" cy="651" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
 <text x="590" y="657" fill="#9C4528" font-size="17" font-weight="400" text-anchor="end">352.6</text>
-<text x="667" y="657" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">1.60</text>
-<path d="M490.54,686 L327.92,686" stroke="#9DB3BA" stroke-width="3"/>
+<text x="667" y="657" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">1.59</text>
+<path d="M490.54,686 L327.89,686" stroke="#9DB3BA" stroke-width="3"/>
 <rect x="485.54" y="681" width="10" height="10" rx="1" fill="#9C4528"/>
-<circle cx="327.92" cy="686" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
+<circle cx="327.89" cy="686" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
 <text x="590" y="692" fill="#9C4528" font-size="17" font-weight="400" text-anchor="end">292.5</text>
 <text x="667" y="692" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">1.13</text>
-<path d="M484.22,721 L323.82,721" stroke="#9DB3BA" stroke-width="3"/>
+<path d="M484.22,721 L330.48,721" stroke="#9DB3BA" stroke-width="3"/>
 <rect x="479.22" y="716" width="10" height="10" rx="1" fill="#9C4528"/>
-<circle cx="323.82" cy="721" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
+<circle cx="330.48" cy="721" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
 <text x="590" y="727" fill="#9C4528" font-size="17" font-weight="400" text-anchor="end">235.7</text>
-<text x="667" y="727" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">0.98</text>
-<path d="M480.49,756 L390.86,756" stroke="#9DB3BA" stroke-width="3"/>
+<text x="667" y="727" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">1.24</text>
+<path d="M480.49,756 L391.35,756" stroke="#9DB3BA" stroke-width="3"/>
 <rect x="475.49" y="751" width="10" height="10" rx="1" fill="#9C4528"/>
-<circle cx="390.86" cy="756" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
+<circle cx="391.35" cy="756" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
 <text x="590" y="762" fill="#9C4528" font-size="17" font-weight="400" text-anchor="end">207.5</text>
-<text x="667" y="762" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">9.72</text>
-<path d="M458.48,791 L371.4,791" stroke="#9DB3BA" stroke-width="3"/>
+<text x="667" y="762" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">9.88</text>
+<path d="M458.48,791 L374.02,791" stroke="#9DB3BA" stroke-width="3"/>
 <rect x="453.48" y="786" width="10" height="10" rx="1" fill="#9C4528"/>
-<circle cx="371.4" cy="791" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
+<circle cx="374.02" cy="791" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
 <text x="590" y="797" fill="#9C4528" font-size="17" font-weight="400" text-anchor="end">97.8</text>
-<text x="667" y="797" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">5.00</text>
-<path d="M513.25,826 L396.3,826" stroke="#9DB3BA" stroke-width="3"/>
+<text x="667" y="797" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">5.47</text>
+<path d="M513.25,826 L395.84,826" stroke="#9DB3BA" stroke-width="3"/>
 <rect x="508.25" y="821" width="10" height="10" rx="1" fill="#9C4528"/>
-<circle cx="396.3" cy="826" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
+<circle cx="395.84" cy="826" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
 <text x="590" y="832" fill="#9C4528" font-size="17" font-weight="400" text-anchor="end">635.3</text>
-<text x="667" y="832" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">11.70</text>
-<path d="M512.65,861 L417.85,861" stroke="#9DB3BA" stroke-width="3"/>
+<text x="667" y="832" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">11.52</text>
+<path d="M512.65,861 L417.67,861" stroke="#9DB3BA" stroke-width="3"/>
 <rect x="507.65" y="856" width="10" height="10" rx="1" fill="#9C4528"/>
-<circle cx="417.85" cy="861" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
+<circle cx="417.67" cy="861" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
 <text x="590" y="867" fill="#9C4528" font-size="17" font-weight="400" text-anchor="end">622.3</text>
-<text x="667" y="867" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">24.42</text>
-<path d="M487.22,896 L429.21,896" stroke="#9DB3BA" stroke-width="3"/>
+<text x="667" y="867" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">24.27</text>
+<path d="M487.22,896 L422.11,896" stroke="#9DB3BA" stroke-width="3"/>
 <rect x="482.22" y="891" width="10" height="10" rx="1" fill="#9C4528"/>
-<circle cx="429.21" cy="896" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
+<circle cx="422.11" cy="896" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
 <text x="590" y="902" fill="#9C4528" font-size="17" font-weight="400" text-anchor="end">261.1</text>
-<text x="667" y="902" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">36.00</text>
-<path d="M460.12,931 L375.64,931" stroke="#9DB3BA" stroke-width="3"/>
+<text x="667" y="902" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">28.25</text>
+<path d="M460.12,931 L375.66,931" stroke="#9DB3BA" stroke-width="3"/>
 <rect x="455.12" y="926" width="10" height="10" rx="1" fill="#9C4528"/>
-<circle cx="375.64" cy="931" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
+<circle cx="375.66" cy="931" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
 <text x="590" y="937" fill="#9C4528" font-size="17" font-weight="400" text-anchor="end">103.5</text>
 <text x="667" y="937" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">5.78</text>
-<path d="M498.31,966 L351.74,966" stroke="#9DB3BA" stroke-width="3"/>
+<path d="M498.31,966 L351.59,966" stroke="#9DB3BA" stroke-width="3"/>
 <rect x="493.31" y="961" width="10" height="10" rx="1" fill="#9C4528"/>
-<circle cx="351.74" cy="966" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
+<circle cx="351.59" cy="966" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
 <text x="590" y="972" fill="#9C4528" font-size="17" font-weight="400" text-anchor="end">381.4</text>
-<text x="667" y="972" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">2.55</text>
-<path d="M468.05,1001 L366.72,1001" stroke="#9DB3BA" stroke-width="3"/>
+<text x="667" y="972" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">2.54</text>
+<path d="M468.05,1001 L367.07,1001" stroke="#9DB3BA" stroke-width="3"/>
 <rect x="463.05" y="996" width="10" height="10" rx="1" fill="#9C4528"/>
-<circle cx="366.72" cy="1001" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
+<circle cx="367.07" cy="1001" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
 <text x="590" y="1007" fill="#9C4528" font-size="17" font-weight="400" text-anchor="end">135.6</text>
-<text x="667" y="1007" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">4.26</text>
+<text x="667" y="1007" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">4.31</text>
 <path d="M723.0,284 L723.0,1019" stroke="#E3EBEE" stroke-width="1"/>
 <text x="723.0" y="270" fill="#455E6E" font-size="14" font-weight="400" text-anchor="middle">1</text>
 <path d="M771.0,284 L771.0,1019" stroke="#E3EBEE" stroke-width="1"/>
@@ -188,111 +188,111 @@
 <text x="906.45" y="270" fill="#455E6E" font-size="14" font-weight="400" text-anchor="middle">200</text>
 <path d="M939.0,284 L939.0,1019" stroke="#E3EBEE" stroke-width="1"/>
 <text x="939.0" y="270" fill="#455E6E" font-size="14" font-weight="400" text-anchor="middle">512</text>
-<path d="M927.19,301 L822.17,301" stroke="#9DB3BA" stroke-width="3"/>
+<path d="M927.19,301 L819.35,301" stroke="#9DB3BA" stroke-width="3"/>
 <rect x="922.19" y="296" width="10" height="10" rx="1" fill="#9C4528"/>
-<circle cx="822.17" cy="301" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
+<circle cx="819.35" cy="301" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
 <text x="1005" y="307" fill="#9C4528" font-size="17" font-weight="400" text-anchor="end">364</text>
-<text x="1082" y="307" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">17.54</text>
-<path d="M906.8,336 L823.42,336" stroke="#9DB3BA" stroke-width="3"/>
+<text x="1082" y="307" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">16.16</text>
+<path d="M906.8,336 L821.31,336" stroke="#9DB3BA" stroke-width="3"/>
 <rect x="901.8" y="331" width="10" height="10" rx="1" fill="#9C4528"/>
-<circle cx="823.42" cy="336" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
+<circle cx="821.31" cy="336" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
 <text x="1005" y="342" fill="#9C4528" font-size="17" font-weight="400" text-anchor="end">202</text>
-<text x="1082" y="342" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">18.18</text>
-<path d="M915.8,371 L823.56,371" stroke="#9DB3BA" stroke-width="3"/>
+<text x="1082" y="342" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">17.11</text>
+<path d="M915.8,371 L820.8,371" stroke="#9DB3BA" stroke-width="3"/>
 <rect x="910.8" y="366" width="10" height="10" rx="1" fill="#9C4528"/>
-<circle cx="823.56" cy="371" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
+<circle cx="820.8" cy="371" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
 <text x="1005" y="377" fill="#9C4528" font-size="17" font-weight="400" text-anchor="end">262</text>
-<text x="1082" y="377" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">18.25</text>
-<path d="M923.48,406 L818.27,406" stroke="#9DB3BA" stroke-width="3"/>
+<text x="1082" y="377" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">16.86</text>
+<path d="M923.48,406 L817.43,406" stroke="#9DB3BA" stroke-width="3"/>
 <rect x="918.48" y="401" width="10" height="10" rx="1" fill="#9C4528"/>
-<circle cx="818.27" cy="406" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
+<circle cx="817.43" cy="406" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
 <text x="1005" y="412" fill="#9C4528" font-size="17" font-weight="400" text-anchor="end">327</text>
-<text x="1082" y="412" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">15.67</text>
-<path d="M845.1,441 L775.15,441" stroke="#9DB3BA" stroke-width="3"/>
+<text x="1082" y="412" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">15.29</text>
+<path d="M845.1,441 L776.39,441" stroke="#9DB3BA" stroke-width="3"/>
 <rect x="840.1" y="436" width="10" height="10" rx="1" fill="#9C4528"/>
-<circle cx="775.15" cy="441" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
+<circle cx="776.39" cy="441" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
 <text x="1005" y="447" fill="#9C4528" font-size="17" font-weight="400" text-anchor="end">34</text>
-<text x="1082" y="447" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">4.51</text>
-<path d="M859.14,476 L806.0,476" stroke="#9DB3BA" stroke-width="3"/>
+<text x="1082" y="447" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">4.67</text>
+<path d="M859.14,476 L808.47,476" stroke="#9DB3BA" stroke-width="3"/>
 <rect x="854.14" y="471" width="10" height="10" rx="1" fill="#9C4528"/>
-<circle cx="806.0" cy="476" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
+<circle cx="808.47" cy="476" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
 <text x="1005" y="482" fill="#9C4528" font-size="17" font-weight="400" text-anchor="end">51</text>
-<text x="1082" y="482" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">10.99</text>
-<path d="M867.0,511 L811.48,511" stroke="#9DB3BA" stroke-width="3"/>
+<text x="1082" y="482" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">11.81</text>
+<path d="M867.0,511 L809.72,511" stroke="#9DB3BA" stroke-width="3"/>
 <rect x="862.0" y="506" width="10" height="10" rx="1" fill="#9C4528"/>
-<circle cx="811.48" cy="511" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
+<circle cx="809.72" cy="511" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
 <text x="1005" y="517" fill="#9C4528" font-size="17" font-weight="400" text-anchor="end">64</text>
-<text x="1082" y="517" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">12.88</text>
-<path d="M855.57,546 L770.32,546" stroke="#9DB3BA" stroke-width="3"/>
+<text x="1082" y="517" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">12.24</text>
+<path d="M855.57,546 L767.52,546" stroke="#9DB3BA" stroke-width="3"/>
 <rect x="850.57" y="541" width="10" height="10" rx="1" fill="#9C4528"/>
-<circle cx="770.32" cy="546" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
+<circle cx="767.52" cy="546" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
 <text x="1005" y="552" fill="#9C4528" font-size="17" font-weight="400" text-anchor="end">46</text>
-<text x="1082" y="552" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">3.92</text>
-<path d="M918.47,581 L771.47,581" stroke="#9DB3BA" stroke-width="3"/>
+<text x="1082" y="552" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">3.62</text>
+<path d="M918.47,581 L777.04,581" stroke="#9DB3BA" stroke-width="3"/>
 <rect x="913.47" y="576" width="10" height="10" rx="1" fill="#9C4528"/>
-<circle cx="771.47" cy="581" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
+<circle cx="777.04" cy="581" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
 <text x="1005" y="587" fill="#9C4528" font-size="17" font-weight="400" text-anchor="end">283</text>
-<text x="1082" y="587" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">4.05</text>
-<path d="M854.03,616 L765.74,616" stroke="#9DB3BA" stroke-width="3"/>
+<text x="1082" y="587" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">4.76</text>
+<path d="M854.03,616 L767.28,616" stroke="#9DB3BA" stroke-width="3"/>
 <rect x="849.03" y="611" width="10" height="10" rx="1" fill="#9C4528"/>
-<circle cx="765.74" cy="616" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
+<circle cx="767.28" cy="616" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
 <text x="1005" y="622" fill="#9C4528" font-size="17" font-weight="400" text-anchor="end">44</text>
-<text x="1082" y="622" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">3.44</text>
-<path d="M785.04,651 L765.44,651" stroke="#9DB3BA" stroke-width="3"/>
+<text x="1082" y="622" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">3.59</text>
+<path d="M785.04,651 L765.84,651" stroke="#9DB3BA" stroke-width="3"/>
 <rect x="780.04" y="646" width="10" height="10" rx="1" fill="#9C4528"/>
-<circle cx="765.44" cy="651" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
+<circle cx="765.84" cy="651" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
 <text x="1005" y="657" fill="#9C4528" font-size="17" font-weight="400" text-anchor="end">6</text>
-<text x="1082" y="657" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">3.41</text>
-<path d="M771.0,686 L758.76,686" stroke="#9DB3BA" stroke-width="3"/>
+<text x="1082" y="657" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">3.45</text>
+<path d="M771.0,686 L755.78,686" stroke="#9DB3BA" stroke-width="3"/>
 <rect x="766.0" y="681" width="10" height="10" rx="1" fill="#9C4528"/>
-<circle cx="758.76" cy="686" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
+<circle cx="755.78" cy="686" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
 <text x="1005" y="692" fill="#9C4528" font-size="17" font-weight="400" text-anchor="end">4</text>
-<text x="1082" y="692" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">2.81</text>
-<path d="M771.0,721 L742.83,721" stroke="#9DB3BA" stroke-width="3"/>
+<text x="1082" y="692" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">2.58</text>
+<path d="M771.0,721 L741.66,721" stroke="#9DB3BA" stroke-width="3"/>
 <rect x="766.0" y="716" width="10" height="10" rx="1" fill="#9C4528"/>
-<circle cx="742.83" cy="721" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
+<circle cx="741.66" cy="721" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
 <text x="1005" y="727" fill="#9C4528" font-size="17" font-weight="400" text-anchor="end">4</text>
-<text x="1082" y="727" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">1.77</text>
-<path d="M837.12,750 L825.16,762" stroke="#9DB3BA" stroke-width="3"/>
-<rect x="832.12" y="745" width="10" height="10" rx="1" fill="#9C4528"/>
-<circle cx="825.16" cy="762" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
+<text x="1082" y="727" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">1.71</text>
+<path d="M837.12,756 L824.83,756" stroke="#9DB3BA" stroke-width="3"/>
+<rect x="832.12" y="751" width="10" height="10" rx="1" fill="#9C4528"/>
+<circle cx="824.83" cy="756" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
 <text x="1005" y="762" fill="#9C4528" font-size="17" font-weight="400" text-anchor="end">27</text>
-<text x="1082" y="762" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">19.11</text>
-<path d="M828.42,785 L818.64,797" stroke="#9DB3BA" stroke-width="3"/>
+<text x="1082" y="762" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">18.93</text>
+<path d="M828.42,785 L821.8,797" stroke="#9DB3BA" stroke-width="3"/>
 <rect x="823.42" y="780" width="10" height="10" rx="1" fill="#9C4528"/>
-<circle cx="818.64" cy="797" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
+<circle cx="821.8" cy="797" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
 <text x="1005" y="797" fill="#9C4528" font-size="17" font-weight="400" text-anchor="end">21</text>
-<text x="1082" y="797" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">15.84</text>
-<path d="M915.13,826 L815.57,826" stroke="#9DB3BA" stroke-width="3"/>
+<text x="1082" y="797" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">17.35</text>
+<path d="M915.13,826 L815.42,826" stroke="#9DB3BA" stroke-width="3"/>
 <rect x="910.13" y="821" width="10" height="10" rx="1" fill="#9C4528"/>
-<circle cx="815.57" cy="826" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
+<circle cx="815.42" cy="826" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
 <text x="1005" y="832" fill="#9C4528" font-size="17" font-weight="400" text-anchor="end">257</text>
-<text x="1082" y="832" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">14.49</text>
-<path d="M927.75,861 L821.78,861" stroke="#9DB3BA" stroke-width="3"/>
+<text x="1082" y="832" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">14.43</text>
+<path d="M927.75,861 L825.38,861" stroke="#9DB3BA" stroke-width="3"/>
 <rect x="922.75" y="856" width="10" height="10" rx="1" fill="#9C4528"/>
-<circle cx="821.78" cy="861" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
+<circle cx="825.38" cy="861" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
 <text x="1005" y="867" fill="#9C4528" font-size="17" font-weight="400" text-anchor="end">370</text>
-<text x="1082" y="867" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">17.34</text>
-<path d="M909.59,896 L820.88,896" stroke="#9DB3BA" stroke-width="3"/>
+<text x="1082" y="867" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">19.24</text>
+<path d="M909.59,896 L823.72,896" stroke="#9DB3BA" stroke-width="3"/>
 <rect x="904.59" y="891" width="10" height="10" rx="1" fill="#9C4528"/>
-<circle cx="820.88" cy="896" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
+<circle cx="823.72" cy="896" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
 <text x="1005" y="902" fill="#9C4528" font-size="17" font-weight="400" text-anchor="end">219</text>
-<text x="1082" y="902" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">16.89</text>
-<path d="M878.42,931 L813.06,931" stroke="#9DB3BA" stroke-width="3"/>
+<text x="1082" y="902" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">18.34</text>
+<path d="M878.42,931 L804.11,931" stroke="#9DB3BA" stroke-width="3"/>
 <rect x="873.42" y="926" width="10" height="10" rx="1" fill="#9C4528"/>
-<circle cx="813.06" cy="931" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
+<circle cx="804.11" cy="931" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
 <text x="1005" y="937" fill="#9C4528" font-size="17" font-weight="400" text-anchor="end">89</text>
-<text x="1082" y="937" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">13.48</text>
-<path d="M840.77,966 L787.7,966" stroke="#9DB3BA" stroke-width="3"/>
+<text x="1082" y="937" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">10.41</text>
+<path d="M840.77,966 L789.49,966" stroke="#9DB3BA" stroke-width="3"/>
 <rect x="835.77" y="961" width="10" height="10" rx="1" fill="#9C4528"/>
-<circle cx="787.7" cy="966" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
+<circle cx="789.49" cy="966" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
 <text x="1005" y="972" fill="#9C4528" font-size="17" font-weight="400" text-anchor="end">30</text>
-<text x="1082" y="972" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">6.48</text>
-<path d="M831.57,1001 L765.31,1001" stroke="#9DB3BA" stroke-width="3"/>
+<text x="1082" y="972" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">6.82</text>
+<path d="M831.57,1001 L764.64,1001" stroke="#9DB3BA" stroke-width="3"/>
 <rect x="826.57" y="996" width="10" height="10" rx="1" fill="#9C4528"/>
-<circle cx="765.31" cy="1001" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
+<circle cx="764.64" cy="1001" r="6" stroke="white" stroke-width="1" fill="#006B62"/>
 <text x="1005" y="1007" fill="#9C4528" font-size="17" font-weight="400" text-anchor="end">23</text>
-<text x="1082" y="1007" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">3.39</text>
+<text x="1082" y="1007" fill="#006B62" font-size="17" font-weight="700" text-anchor="end">3.33</text>
 <path d="M28,284 L1092,284" stroke="#D9E4E7" stroke-width="1"/>
 <path d="M28,1019 L1092,1019" stroke="#D9E4E7" stroke-width="1"/>
 <rect x="30" y="1040" width="11" height="11" fill="#9C4528"/>
