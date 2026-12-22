@@ -58,7 +58,7 @@ def run_staged_task(context, *, output,model_backend=learners.DEFAULT_BACKEND,ta
     try:
         import psutil
     except ImportError as error:
-        raise ImportError("Install kurversc[staged] for the supervised complete pipeline") from error
+        raise ImportError("The staged pipeline requires psutil. Run 'pip install --upgrade kurversc'.") from error
     if model_backend not in learners.CORE_BACKENDS:
         raise ValueError("Subprocess execution needs a named model_backend")
     output = Path(output).resolve()
