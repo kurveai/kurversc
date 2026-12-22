@@ -23,11 +23,11 @@ from test_protocol_context_20261020 import definition, splits
 
 @pytest.fixture(autouse=True)
 def no_catboost(monkeypatch):
-    # Also run against a regular development install with the extra present.
+    # Simulate an unavailable native library even when CatBoost is installed.
     monkeypatch.setitem(sys.modules, "catboost", None)
 
 
-def test_only_optional_adapter_imports_native_package():
+def test_only_catboost_adapter_imports_native_package():
     root = Path(__file__).resolve().parents[1]
     sources = [*(root / "kurversc").rglob("*.py"), *stage_sources(root)]
     for path in sources:
@@ -180,7 +180,7 @@ def test_weights_and_specialized_heads_do_not_substitute_a_learner():
         ExposureScaledRegressor(learner=Plain()).fit(x, x.v, x[["v"]])
     with pytest.raises(learners.UnsupportedObjective, match="quantiles"):
         JointQuantileRegressor(learner=small).fit(x, x.v, cat_features=[1])
-    with pytest.raises(ImportError, match=r"kurversc\[catboost\]"):
+    with pytest.raises(ImportError, match="pip install --upgrade kurversc"):
         learners.resolve("catboost").fit(
             x, x.v, kind="regression", categorical=[1], seed=0
         )

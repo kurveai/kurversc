@@ -6,15 +6,14 @@
 
 **KurveRSC 0.3.0** beat 0.2.0 on **16 of 21 tasks**. In a local
 replay of the archived 20-method RelArena field, it ranked first by **3.1 Elo**.
-The uncertainty ranges overlap. This release has yet to be submitted to RelArena.
+The uncertainty ranges overlap. The [RelArena submission](https://github.com/PriorLabs/relarena/pull/101) awaits independent reproduction.
 
 On a Mac with four CPU threads per task, the workers took **2 h 39 min 13 s**
 in total, including **35.9 minutes** to generate historical forecasts.
 The highest sampled worker RSS was **17.87 GiB**.
 
-The [measured revision](https://github.com/kurveai/kurversc/commit/da4b17cf5a33361fc63425daf13ad18125e58480)
-uses [GraphReduce #42](https://github.com/wesmadrigal/GraphReduce/pull/42)
-to select relational fields within a fixed budget. KurveRSC checks historical
+KurveRSC uses GraphReduce to select relational fields within a fixed budget.
+It checks historical
 support across seeds and tests corrections after a timing model passes
 validation. For sparse regression it can [rank features by how well they predict
 a positive outcome](docs/kurversc-0.3.0/README.md#selecting-features-for-sparse-regression).
@@ -83,6 +82,19 @@ GraphReduce feature families, staged graph search, shared selection rules,
 strict temporal boundaries, frozen-plan lifecycle, maintainer-reproduced results
 and measured resources for this release.
 
+## Installation
+
+With Python 3.10–3.12, one command installs GraphReduce, the default CatBoost
+learner and the prediction worker.
+
+```bash
+pip install kurversc
+```
+
+To install directly from this checkout, run `pip install .` in the repository
+root. The worker and the native API share the same installation. Other
+downstream learners remain optional.
+
 ## Optimized workflow (0.3.0)
 
 KurveRSC builds a shared feature matrix for each time split. It screens
@@ -91,8 +103,8 @@ finalists on a larger population. Historical forecasts can support a second
 fit when the same learner improves across earlier periods. The worker writes
 predictions before a separate evaluator sees the test labels.
 
-The [run guide](docs/kurversc-0.3.0/README.md) explains the GraphReduce source
-dependency. Use `--auto-history` with `--portable-challengers` to build
+The [run guide](docs/kurversc-0.3.0/README.md) covers the worker and its inputs.
+Use `--auto-history` with `--portable-challengers` to build
 [historical comparisons](kurversc/history_generation.py) directly from a masked
 context. The worker records the periods, decisions and additional runtime.
 See the [execution diagram](output/figures/kurversc-workflow.png),
@@ -115,11 +127,7 @@ See [the published procedure](docs/staged-release.md),
 The native graph-fitting API is one function. The complete
 [0.2.0 staged procedure](docs/staged-release.md) includes temporal-policy and
 readout selection. For the native API, give `fit` an entity table, a
-label table, their join keys, target, and authoritative train/validation split:
-
-```bash
-pip install ".[catboost,relbench]"  # from this checkout, omit relbench for ordinary tables
-```
+label table, their join keys, target, and authoritative train/validation split.
 
 ```python
 import kurversc

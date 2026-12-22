@@ -4,24 +4,18 @@
 
 ## Running the optimized worker
 
-The native API, the earlier staged pipeline and the optimized worker have separate entry points.
-CatBoost is the default learner and is now an optional installation extra.
-For the native quickstart, run `python -m pip install ".[catboost]"` from the repository root.
-
-**The optimized worker requires the companion GraphReduce implementation.**
-The current revision uses [GraphReduce commit 833f707](https://github.com/wesmadrigal/GraphReduce/commit/833f7072f44fdc56de9ff5a63923519286f4548a)
-from [GraphReduce #42](https://github.com/wesmadrigal/GraphReduce/pull/42).
-GraphReduce `1.10.25` keeps the standard deviation
-of constant payload groups at zero across parallel reductions.
-The public 1.10.24 wheel lacks the request APIs. The native quickstart and
-the staged pipeline keep their previous dependency requirements.
-
-In a clean environment, run the following commands from this checkout.
-The optimized entry point checks for the required modules before fitting.
+Install KurveRSC in a clean Python 3.10–3.12 environment. The default
+installation includes CatBoost, GraphReduce and the dependencies for both
+the native API and the prediction worker.
 
 ```bash
-python -m pip install "graphreduce[point-in-time] @ git+https://github.com/wesmadrigal/GraphReduce.git@833f7072f44fdc56de9ff5a63923519286f4548a" ".[optimized,catboost]"
-python -c 'from kurversc.submission import require_engine; require_engine()'
+pip install kurversc
+```
+
+For a source checkout, run `pip install .` at the repository root.
+Run the worker on a masked context with a fresh output directory.
+
+```bash
 kurversc-optimized --context ./context --output ./predictions \
   --seed 0 --model-backend catboost --threads 4 --memory 12GiB \
   --portable --text-ensemble --context-search --portable-challengers --auto-history
@@ -183,16 +177,13 @@ instead of generating new evidence. It is mutually exclusive with
 
 The repository includes aggregate results. Input datasets, row-level
 forecasts and fitted caches stay outside the repository. Reproducing the
-exact reported run requires those inputs and the matching engine checkout.
+exact reported run requires the same inputs and library versions.
 
 ## Reading the benchmark
 
-The December 21 run used KurveRSC
-[`da4b17c`](https://github.com/kurveai/kurversc/commit/da4b17cf5a33361fc63425daf13ad18125e58480)
-and GraphReduce [`a863801`](https://github.com/wesmadrigal/GraphReduce/commit/a863801d20ec3c76bc4c5932591f84ab93bbcefd).
-These revisions identify the source files used in the run. The later
-GraphReduce 1.10.25 release changed version metadata and the changelog.
-KurveRSC updated the corresponding dependency message and run guide.
+The December 21 run used the same prediction logic as KurveRSC 0.3.0
+and GraphReduce 1.10.25. The source identifiers in the run record document
+the benchmark environment.
 
 The GraphReduce source hashes, library versions and flags are recorded in
 [environment.json](environment.json). Each of the 21 workers ran on Apple

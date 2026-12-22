@@ -1,4 +1,4 @@
-"""Optional CatBoost adapter. Importing this module never loads native code."""
+"""CatBoost adapter. Importing this module never loads native code."""
 
 from __future__ import annotations
 
@@ -16,7 +16,8 @@ def _types():
         from catboost import CatBoostClassifier, CatBoostRegressor
     except ImportError as exc:
         raise ImportError(
-            "The selected CatBoost adapter requires pip install 'kurversc[catboost]'"
+            "CatBoost could not be imported. Run "
+            "'python -m pip install --upgrade kurversc' to install its dependencies."
         ) from exc
     return CatBoostClassifier, CatBoostRegressor
 

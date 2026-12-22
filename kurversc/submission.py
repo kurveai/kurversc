@@ -35,8 +35,8 @@ def require_engine():
     missing = [name for name in modules if find_spec(f"graphreduce.{name}") is None]
     if missing:
         raise ImportError(
-            "The optimized worker needs the GraphReduce research source described "
-            "in docs/kurversc-0.3.0/README.md. Missing modules: " + ", ".join(missing)
+            "The worker needs GraphReduce 1.10.25 or later. "
+            "Run 'python -m pip install --upgrade kurversc'. Missing modules: " + ", ".join(missing)
         )
 
 
