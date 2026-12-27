@@ -1,4 +1,6 @@
 include staged_build.py
+include docs/inductive.md
+include examples/inductive_forecast.py
 include TECH_DEBT.txt
 include docs/staged-release.md
 include docs/staged-validation.json

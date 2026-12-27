@@ -1,12 +1,36 @@
 # KurveRSC
 
+**KurveRSC 0.3.1** runs the full inductive forecast from your own tables.
+Install with `python -m pip install kurversc` on Python 3.10–3.12.
+[Run the standalone example](https://github.com/kurveai/kurversc/blob/v0.3.1/examples/inductive_forecast.py)
+or follow the [input and learner guide](https://github.com/kurveai/kurversc/blob/v0.3.1/docs/inductive.md).
+
+```python
+from kurversc import run_inductive_task
+
+# context is a TaskContext containing observations and target-free requests.
+predictions = context.request_keys.assign(prediction=run_inductive_task(context))
+```
+
+KurveRSC owns schema planning, graph search, validation, refit and prediction.
+RelArena supplies masked inputs and scores the returned predictions. The
+default installation needs neither RelArena nor RelBench. One learner handles
+all supervised fits. Pass `model_backend="sklearn"` or a trusted installed
+factory to replace CatBoost for the whole run.
+
+## Historical results for 0.3.0
+
+The diagrams, scores and resource measurements below describe the earlier
+December 21 procedure. The [current submission](https://github.com/PriorLabs/relarena/pull/101)
+uses the inductive worker in 0.3.1.
+
 [![How KurveRSC changed from 0.2.0 to 0.3.0. The new workflow shares relational features across candidates and refits the selected model.](output/figures/kurversc-workflow-comparison.png)](output/figures/kurversc-workflow-comparison.svg)
 
 [0.3.0 technical report](output/pdf/kurversc-0.3.0-technical-report.pdf) · [Workflow PDF](output/pdf/kurversc-execution-and-architecture.pdf) · [0.3.0 run guide](docs/kurversc-0.3.0/README.md) · [RelArena scores](#per-task-comparison) · [RelBench v2 results](#relbench-v2-results) · [Runtime and RAM chart](#measured-resources)
 
 **KurveRSC 0.3.0** beat 0.2.0 on **16 of 21 tasks**. In a local
 replay of the archived 20-method RelArena field, it ranked first by **3.1 Elo**.
-The uncertainty ranges overlap. The [RelArena submission](https://github.com/PriorLabs/relarena/pull/101) awaits independent reproduction.
+The uncertainty ranges overlap.
 
 On a Mac with four CPU threads per task, the workers took **2 h 39 min 13 s**
 in total, including **35.9 minutes** to generate historical forecasts.
@@ -95,6 +119,9 @@ To install directly from this checkout, run `pip install .` in the repository
 root. The worker and the native API share the same installation. Other
 downstream learners remain optional.
 
+For current predictions, use [the 0.3.1 API](docs/inductive.md).
+The `kurversc-optimized` and `kurversc-staged` commands preserve the earlier workflows.
+
 ## Optimized workflow (0.3.0)
 
 KurveRSC builds a shared feature matrix for each time split. It screens
@@ -152,7 +179,7 @@ GraphReduce feature-operation plan, downstream learner, feature schema, and
 validation metadata. Pass it to `kurversc.predict(...)` to replay the exact
 learned relational program at new cutoff dates.
 
-## RelArena performance
+## RelArena performance (0.3.0)
 
 All 21 tasks ran on December 21, 2026 with the [same configuration](docs/kurversc-0.3.0/environment.json),
 CatBoost, seed 0 and automatically generated historical evidence.

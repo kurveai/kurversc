@@ -57,6 +57,7 @@ from .search import (
 )
 from .specs import GraphLabels, Labels, Relationship, Table
 from .task_context import PredictionTask, SourceTable, TaskContext
+from .forecast import prepare_inductive_context, run_inductive_task
 from .staged import run_staged_task, StagedTaskResult
 from .temporal_policy import (
     SelectedTemporalEstimator,
@@ -65,7 +66,7 @@ from .temporal_policy import (
     select_and_fit_temporal_policy,
 )
 
-__version__ = "0.3.0"
+__version__ = "0.3.1"
 
 __all__ = [
     "COMPACT_MODERN_FAMILY_TEMPLATES",
@@ -97,6 +98,8 @@ __all__ = [
     "PredictionTask",
     "SourceTable",
     "TaskContext",
+    "prepare_inductive_context",
+    "run_inductive_task",
     "run_staged_task",
     "StagedTaskResult",
     "SemanticPayloadFamily",

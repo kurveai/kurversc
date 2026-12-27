@@ -39,7 +39,10 @@ def check(root):
         check_modules(names)
         metadata_name, = (name for name in names if name.endswith('.dist-info/METADATA'))
         metadata = BytesParser().parsebytes(archive.read(metadata_name))
-        assert metadata['Version'] == '0.3.0'
+        assert metadata['Version'] == '0.3.1'
+        assert {'kurversc/' + module + '.py' for module in (
+            'forecast', 'backend', 'inductive', 'portfolio', 'vintage'
+        )} <= names
         for file in (root/'kurversc').rglob('*.py'):
             if '_staged' in file.parts:
                 continue
@@ -56,7 +59,7 @@ def check(root):
         prefix = members[0].split('/')[0]+'/'
         names = {name.removeprefix(prefix) for name in members}
         check_modules(names)
-        assert 'staged_build.py' in names
+        assert {'staged_build.py', 'examples/inductive_forecast.py', 'docs/inductive.md'} <= names
         assert all(str(file.relative_to(root)) in names for file in stages)
         assert not any(name.startswith(('results/', 'data/', 'catboost_info/')) for name in names)
     return dict(status='passed', version=metadata['Version'], stage_modules=len(stages),

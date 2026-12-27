@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "kurversc"
-version = "0.3.0"
+version = "0.3.1"
 description = "Validation-guided configuration search for GraphReduce"
 authors = [{ name = "KurveAI" }]
 readme = "README.md"
@@ -46,7 +46,7 @@ staged = [
 Homepage = "https://kurve.ai/research"
 Blog = "https://kurve.ai/blog/kurversc-learning-the-shape-of-relational-signal"
 Repository = "https://github.com/kurveai/kurversc"
-Documentation = "https://github.com/kurveai/kurversc/blob/main/docs/kurversc-0.3.0/README.md"
+Documentation = "https://github.com/kurveai/kurversc/blob/main/docs/inductive.md"
 Issues = "https://github.com/kurveai/kurversc/issues"
 
 [project.scripts]
