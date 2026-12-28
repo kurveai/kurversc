@@ -1,0 +1,208 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[margin=0.86in,top=0.96in,bottom=0.92in,headheight=19pt,headsep=18pt,footskip=30pt]{geometry}
+\usepackage{fontspec}
+\setmainfont{texgyrepagella}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\setmonofont{lmmono10-regular.otf}[Scale=0.96]
+\usepackage{fix-cm}
+\usepackage{amsmath,booktabs,graphicx,fancyhdr,array,tabularx,ragged2e}
+\usepackage[table]{xcolor}
+\definecolor{ink}{HTML}{14354B}
+\definecolor{signal}{HTML}{006D64}
+\definecolor{muted}{HTML}{435C6E}
+\definecolor{ruleline}{HTML}{B6CBCD}
+\definecolor{mist}{HTML}{EFF6F5}
+\usepackage[unicode,colorlinks,urlcolor=signal,linkcolor=signal,pdftitle={KurveRSC 0.3.1 | Inductive forecasts across relational databases},pdfauthor={Wes Madrigal},pdfsubject={RelArena and RelBench v2 experiments with CatBoost}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{ink}\bfseries KURVE\hspace{1.3em}\normalfont\sffamily\footnotesize\color{muted}Research \quad / \quad Relational learning}
+\fancyhead[R]{\sffamily\footnotesize\color{muted}KurveRSC \hspace{.45em} 0.3.1}
+\fancyfoot[L]{\sffamily\footnotesize\color{muted}Technical report \quad / \quad December 2026}
+\fancyfoot[R]{\sffamily\footnotesize\color{ink}\bfseries \thepage\quad\textcolor{muted}{/}\quad\pageref*{lastpage}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{ruleline}\leaders\hrule height .45pt\hfill}}
+\renewcommand{\footrulewidth}{0pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\linespread{1.12}\raggedbottom\emergencystretch=2em
+\newcommand{\capline}[1]{{\sffamily\fontsize{9}{12}\selectfont\bfseries\color{signal}#1\par}}
+\newcommand{\page}[3]{\clearpage\phantomsection\pdfbookmark[1]{#3}{s#1}\capline{#1\hspace{1em}/\hspace{1em}#2}\vspace{1pt}{\sffamily\bfseries\color{ink}\fontsize{21}{24}\selectfont #3\par}\vspace{3pt}}
+\newcommand{\sub}[1]{\par\vspace{5pt}{\sffamily\bfseries\fontsize{12}{14}\selectfont\color{ink}#1\par}\nopagebreak}
+\newcommand{\smallnote}[1]{\par{\fontsize{8.9}{11.5}\selectfont\color{muted}#1\par}}
+\newcommand{\lead}[1]{{\fontsize{11.3}{14.1}\selectfont\color{ink}#1\par}}
+\newcommand{\resultvalue}[1]{\textcolor{signal}{\textbf{#1}}}
+\newcommand{\markref}[1]{\hyperlink{ref#1}{[#1]}}
+\newcommand{\refentry}[2]{\par\hypertarget{ref#1}{}\hangindent=1.8em\makebox[1.8em][l]{\sffamily\bfseries\color{signal}[#1]}#2\par}
+\newcommand{\src}[2]{\href{https://github.com/kurveai/kurversc/blob/c97daeb8a0e6702ce137d5b373ddf5e174821eac/kurversc/#1.py}{#2}}
+\newcommand{\auditlink}[1]{\href{https://github.com/wesmadrigal/relarena/blob/c9462576823003bc950e91a9dae9a4cd1095de52/README.md}{#1}}
+\newcommand{\paperlink}[1]{\href{https://arxiv.org/pdf/2602.12606v2\#page=20}{#1}}
+\newcommand{\comparison}[1]{\href{https://github.com/kurveai/kurversc/blob/main/docs/kurversc-0.3.1/comparison.md}{#1}}
+\newcommand{\resultlink}[1]{\href{https://github.com/kurveai/kurversc/tree/main/docs/kurversc-0.3.1}{#1}}
+\newenvironment{sheet}[2][9.1]{\par\smallskip\begingroup\sffamily\fontsize{#1}{11.35}\selectfont\renewcommand{\arraystretch}{1.14}\setlength{\tabcolsep}{2.5pt}\arrayrulecolor{ruleline}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}#2@{}}\toprule\rowcolor{mist}}{\bottomrule\end{tabular*}\par\endgroup}
+\newcommand{\hd}[1]{\textbf{\textcolor{ink}{#1}}}
+\newcommand{\rulegap}{\noalign{\vskip 2pt}\midrule}
+\input{measures.tex}
+\begin{document}
+\color{ink}
+\pdfbookmark[1]{Overview}{start}
+\vspace*{1.5mm}
+\capline{KURVERSC 0.3.1\hspace{1em}/\hspace{1em}TECHNICAL REPORT}
+\vspace{6pt}
+{\sffamily\bfseries\fontsize{28}{31}\selectfont Inductive forecasts across\\relational databases\par}
+\vspace{2pt}
+{\sffamily\color{muted}Wes Madrigal \quad · \quad Kurve, Inc. \quad · \quad December 28, 2026\par}
+\vspace{9pt}
+\lead{Can the same procedure choose useful relational features when the database changes? We ran KurveRSC on the 21 RelArena tasks and six additional forecasts from RelBench v2. All 27 forecasts used one CatBoost learner binding and the same selection rule. The largest RateBeer joins exceeded the registered resource budget.}
+\sub{What transferred}
+\input{conclusion.tex}
+\sub{Which results answer the question?}
+\begin{sheet}{llr}
+\hd{Evaluation} & \hd{Procedure} & \hd{Scored}\\\midrule
+RelArena repeat & Submitted worker on seven databases & 21 / 21\\
+Additional binary and numeric forecasts & Same selection rule on arXiv and RateBeer & 6 / 6\\
+Additional clinical forecast & Required database unavailable & 0 / 1\\
+Multiclass forecast & Native KurveRSC interface & 1 / 1\\
+Autocomplete & Masked rows with one-hop features & 23 / 23\\
+Recommendation & Separate CatBoost ranking diagnostic & 14 / 14\\
+\midrule
+\hd{RelBench 2.1.2, native databases} & \hd{All task families} & \hd{65 / 66}\\
+\end{sheet}
+\smallnote{Thirty tasks carry over from the first benchmark \markref{2}. Thirty-six are additions in v2. The 21 RelArena tasks are part of this inventory and count once. Only their scores enter the local Elo calculation.}
+\sub{What changed since 0.3.0}
+The installable package now owns the forecast from schema planning to refit. A single learner supplies every supervised fit, including screening and the final models. The worker compares a single proposal against a fixed reference on separate confirmation entities. It uses each request's own clock and never adjusts a prediction using the other test rows.
+\par\vfill
+{\sffamily\small\resultlink{Results and report source}\quad / \quad\href{https://pypi.org/project/kurversc/0.3.1/}{Package}\quad / \quad\auditlink{Submission audit}\quad / \quad\href{https://github.com/PriorLabs/relarena/pull/101}{RelArena PR 101}\par}
+
+\page{01}{TRANSFER}{Six forecasts beyond the RelArena panel}
+\lead{We refit KurveRSC at seed zero on each task using that database's history. Three tasks ran at the registered settings. The remaining three required local resource changes, which we report separately on page 6.}
+\sub{Held-out results}
+\begin{sheet}[9.1]{llrrrr}
+\hd{Database and task} & \hd{Metric} & \hd{Rows} & \hd{LightGBM} & \hd{GNN} & \hd{KurveRSC}\\\midrule
+\input{transfer.tex}
+\end{sheet}
+\smallnote{An asterisk marks a local resource change. LightGBM and GNN are five-run test means from Gu and colleagues \markref{1}, Tables 16, 18 and 19. AUROC is on a 0--100 scale. Higher AUROC and $R^2$ are better. Lower mean absolute error (MAE) is better. The worker selects on MAE for regression. The paper emphasizes $R^2$, so we show both. Each task gets one vote for the AUROC/MAE count.}
+\sub{How far apart were the scores?}
+\includegraphics[width=\linewidth]{transfer.pdf}
+\smallnote{The zero line is the published GNN mean. Positive differences favor KurveRSC. Lines show the middle 95\% of 1,000 test-entity bootstrap samples from fixed predictions, with one test row per entity. They omit baseline uncertainty, retraining variance and dependence between connected entities. They cannot establish a significant difference between methods.}
+\sub{Scope of the evidence}
+The six tasks cover only two databases. The two user forecasts on RateBeer even share the same test entities. Earlier KurveRSC experiments included arXiv and RateBeer, and the 0.3.0 report published both arXiv results \markref{5}. This comparison does not establish performance on a previously unseen domain. No new forecast contributes to Elo.
+
+\page{02}{METHOD}{From a snapshot to one prediction}
+\lead{Given a database of related tables, a forecast asks for an outcome for an entity at a time. KurveRSC searches over ways of summarizing the history that was available at that time.}
+\sub{The information boundary}
+Let $t$ be the request time, $b$ the snapshot boundary and $h>0$ the prediction horizon. A dated event must precede the observation time $\min(t,b)$. An earlier label can enter a fit only once its outcome window has closed and the label is available. A timeless attribute is safe only when the caller knows it throughout the relevant history.
+\par\medskip
+\includegraphics[width=\linewidth]{clocks.pdf}
+\smallnote{In the inner stage, validation outcomes measure the candidate forecasts. At the outer boundary, mature validation outcomes can join the fit. Only the evaluator receives test outcomes. The diagram shows the ordinary case with one validation horizon.}
+\sub{A fixed description of the database}
+The \src{forecast}{package entry point} derives table aliases and field order from the inner snapshot. It reuses that mapping at refit. Primary and foreign keys route records through the graph. The planner can use schema, support and observed field properties. A schema change or a name that resolves a structural tie can still affect the plan.
+\sub{Shared features, one learner}
+GraphReduce supplies relational operations. The \src{inductive}{worker} materializes compatible summaries together, including event histories, paths through neighbors and timing information. Candidates reuse those blocks with different windows, columns and objectives. The worker retains the selected fields and verifies the schema again at refit.
+
+For example, two entities may have the same number of past interactions but one may repeatedly contact the same neighbor. A graph representation can distinguish their histories using the spread of attributes over eligible neighbors. The inner planner prefers a path with more eligible terminal attributes, breaking ties by fewer joins and broader historical coverage. The selected path and field list remain fixed in the outer stage.
+
+Every supervised fit uses the same \src{backend}{learner binding}. CatBoost \markref{4} handled this run. A caller can replace it for a whole run by supplying a factory or adapter. Multiple fits can use different losses or training windows. The selected predictions may average several such fits. Optional objectives depend on the supplied adapter's capabilities.
+\sub{The role of the harness}
+RelArena \markref{3} provides the censored splits, masked requests and time limit. Its adapter calls the installed package, aligns predictions and hands them back for scoring. The standalone API accepts the same information through a task context without either benchmark installed.
+
+\page{03}{SELECTION}{One proposal, two validation checks}
+\lead{Validation serves two purposes. One set of entities chooses a proposal. The remaining entities check whether that proposal improves on a reference fixed before selection.}
+\sub{The reference forecast}
+The \src{vintage}{reference} builds histories at three observation ages. For up to 16,384 sampled training labels, it uses the original time, half a snapshot interval earlier and one full interval earlier. Two fits use all three ages and two fits use only the original time. Call their respective means $A$ and $F$. Let $D$ be a direct forecast trained on pooled history. For the delay $d=(t-b)/h$ of a request at or after the snapshot, the reference is
+\[
+ R(d)=\frac{\sqrt{1+d}\,A + F + 2D}{\sqrt{1+d}+3}.
+\]
+At the boundary, $D$ receives half the weight and $A$ and $F$ each receive one quarter. As the snapshot gets older, $A$ receives more weight. The square root encodes a modeling assumption. No part of the weight depends on the number, order or predictions of other requests.
+\sub{Choosing and checking the proposal}
+\textbf{1. Nominate.} The \src{fast_selection}{split} assigns about one third of distinct validation entities to calibration using seed 42. The \src{portfolio}{search} screens eligible feature sets and time windows, scores finalists and tries up to four votes with replacement. A vote is added only if the calibration score improves. The best candidate or combination becomes the only nominee.
+
+\textbf{2. Confirm.} For classification, the gain is the nominee's AUROC minus the reference AUROC. For regression, it is the reference MAE minus the nominee MAE. The worker resamples whole entities on the other two thirds of validation. The paired interval uses 1,000 draws and a 95\% percentile range. The lower bound must be positive.
+
+\textbf{3. Check and refit.} The same condition must hold on all validation entities. Lack of support, no gain or an inconclusive bound retains the reference. The worker freezes the resulting choice, columns and weights, then refits on mature labels before returning predictions in request order.
+\sub{Observed decisions}
+\input{admissions.tex}
+\begin{sheet}[8.8]{llrrl}
+\hd{Additional task} & \hd{Gain unit} & \hd{Confirmation} & \hd{Full validation} & \hd{Selected}\\\midrule
+\input{bounds.tex}
+\end{sheet}
+\smallnote{Numbers are lower bounds for the paired gain. A dash means the worker did not estimate an interval, for example after a nonpositive point gain.}
+\smallnote{Full validation overlaps confirmation. Repeated development on the original panel further limits inference. These intervals govern selection and differ from the descriptive test intervals on page 2.}
+
+\page{04}{RELARENA}{Repeating the 21 original forecasts}
+\lead{The local replay gave KurveRSC \resultvalue{\localelo{} Elo}, \localrank{} of 21, against the 20 entries in the frozen RelArena results file. The top other entry scored \leaderelo{}. This is a local estimate. Official placement requires a maintainer run.}
+\begin{sheet}[9.0]{llrrrl}
+\hd{Database} & \hd{Forecast} & \hd{Test rows} & \hd{AUROC} & \hd{MAE} & \hd{Selection}\\\midrule
+\input{inherited.tex}
+\end{sheet}
+\smallnote{AUROC is a percentage. MAE is in outcome units. The last column shows whether the nominee replaced the reference. The \resultlink{task file} includes full-precision scores, $R^2$ for every regression, the selected proposals and the validation bounds.}
+\sub{What the rank means}
+The local replay adds one dated score vector to the archived field \markref{6}. The October system remains in the field. KurveRSC recorded \wins{} of 420 possible task comparisons against those opponents. The 0.3.0 report used a different field and a different forecast. Subtracting its Elo from this rating would mix both changes.
+\sub{Repeatability}
+\input{repeat.tex}
+\smallnote{The sole difference in the selection files was the calibration MAE of a rejected histogram candidate on H\&M item sales. It shifted from 0.08072023 to 0.08069442. Both runs selected the same hurdle forecast. The cause of this small variation is unresolved.}
+
+\page{05}{DIAGNOSTICS}{Where the evidence stops}
+\lead{A good result on another database can support the overall procedure while leaving an individual rule untested. Request delay is the clearest example in this run.}
+\sub{Timing on Formula 1}
+Among the 27 forecasts, only the three Formula 1 tasks have requests after the outer cutoff. The driver-position forecast kept the reference and scored \resultvalue{\positionmae{} MAE}. In a separate check of the submitted implementation, 200 shuffled driver-position requests retained the same predictions when the other 560 requests were removed. The reference uses no cohort adjustment.
+
+The \auditlink{earlier sensitivity study} changed the delay weighting while holding final selections fixed. Equal weighting of the fresh and multi-age fits reduced the local estimate by 47.2 Elo. This measures sensitivity conditional on the selected models. Rerunning selection might change that estimate. A training-only stress test favored the deployed weighting on 11 of 21 tasks and two of seven database means.
+
+All six new forecasts have a single test timestamp at the boundary, so $d=0$. Evaluating the weighting rule itself requires other databases with genuinely delayed requests or a prospective test across several snapshot ages.
+\sub{Changes after review}
+The submission omits cohort calibration, snapshot replay, ordered-event ratings, the bounded regression challenger and size-band resampling. All proposals share the decision rule on page 4. The author's \auditlink{submission audit} documents 123 rules, their observed coverage and nine additional checks covering 40,961 comparisons, some overlapping. This audit concerns the submitted worker. The auxiliary experiments on pages 7 and 8 use separate procedures.
+\sub{Compute on the measurement host}
+\begin{sheet}{lrrrr}
+\hd{Forecast panel} & \hd{Fits} & \hd{System hours} & \hd{Peak RSS} & \hd{Peak scratch}\\\midrule
+\input{resources.tex}
+\end{sheet}
+\smallnote{Summed system times exclude external scoring, queue waits and failed attempts. Peak process-tree resident memory and allocated scratch are sampled in GiB about every two seconds. They can miss short peaks and process sums can count shared pages twice. Jobs overlapped and the host suspended overnight. Timings do not support a speed comparison.}
+\sub{Resource limits and retries}
+\input{resource-note.tex}
+
+\page{06}{AUTOCOMPLETE}{Predicting a missing field on an observed row}
+\lead{Autocomplete exposes the other permitted attributes of the query row. We ran all 23 tasks with the native KurveRSC API and a one-hop graph, separately from the forecasting submission.}
+\begin{sheet}[8.7]{llrrrr}
+\hd{Database} & \hd{Masked field} & \hd{Test rows} & \hd{Metric} & \hd{Local} & \hd{Paper best}\\\midrule
+\input{autocomplete.tex}
+\end{sheet}
+\smallnote{Accuracy and AUROC are percentages. MAE uses each target's units. The final column gives the strongest test value in Tables 12, 13 and 15 \markref{1}. The \comparison{task comparison} names each method. With $R^2$ in place of MAE, four local scores lead, two tie at published precision and 17 trail.}
+\sub{Masking and compute limits}
+We removed each target and the registered companion exclusions, disabled label history and prohibited a path back to the source table. Related history used the beginning of each time block, with up to 15 training blocks and four validation blocks. Test blocks spanned 90 days from the test boundary. The query row itself was observable with its masked fields removed.
+
+At seed 42, binary and numeric tasks used up to one million training rows and 200,000 validation rows with 100 iterations. Multiclass tasks used up to 20,000 and 5,000 rows with 40 iterations at depth four. These caps bound training cost. Every test row was scored. Five of nine multiclass fits predicted one class for every request. On shipping point, the fit returned just two of 60 observed classes. We used frequency counters for categorical features. A future comparison could test class frequencies from earlier labels before sampling.
+
+\page{07}{ADDITIONAL TASKS}{Multiclass forecasting and recommendation}
+\sub{Author category}
+On arXiv, the native multiclass interface achieved \resultvalue{\categoryaccuracy{}\% accuracy} on 39,655 authors. The published GNN mean was 50.74\% and the majority baseline was 9.09\% \markref{1}. This is a separate 53-class forecast. The submitted worker accepts binary and numeric targets.
+
+We kept the original forecast clock, used a schema depth of up to two, disabled target history and searched base features on a 10,000-row screening budget. The final CatBoost fit used 100 iterations at seed 42. We checked the probability sums and took the highest-probability class.
+\sub{A separate ranking experiment}
+The 14 link tasks require a ranked list of destinations. We used the package's CatBoost adapter with a separate historical candidate generator. These scores characterize that diagnostic and carry no weight in the transfer count or RelArena ranking.
+\begin{sheet}[9.0]{llrrrr}
+\hd{Database} & \hd{Recommendation task} & \hd{Test sources} & \hd{$K$} & \hd{Local} & \hd{Paper best}\\\midrule
+\input{links.tex}
+\end{sheet}
+\smallnote{The last columns compare mean average precision at $K$ on a 0--100 scale with the best result in Table 20 \markref{1}. Three local scores lead. The \comparison{task comparison} lists each baseline and its layer count.}
+\sub{Candidate generation limits recall}
+For each source we combined up to $\max(32,2K)$ historically popular destinations with up to that many of the source's own past destinations. Only completed link windows were eligible. The two most recent mature anchors supplied training examples. We capped sources per anchor at the smaller of 8,192 and $\lfloor400{,}000/\max(32,2K)\rfloor$.
+
+The binary scorer used 19 frequency, recency and affinity features, 120 iterations, depth six, learning rate 0.08 and seed zero. A relevant item outside the candidate set cannot be recovered. This matters for first-time links and sparse preference histories.
+
+\page{08}{REPRODUCTION}{Versions, scoring and sources}
+\sub{Pinned environment}
+We used Python 3.12.10, KurveRSC 0.3.1, GraphReduce 1.10.25, CatBoost 1.2.10, RelBench 2.1.2, pandas 2.3.3, NumPy 1.26.4, PyArrow 20.0.0, DuckDB 1.2.2 and scikit-learn 1.6.1. The \href{https://github.com/kurveai/kurversc/tree/c97daeb8a0e6702ce137d5b373ddf5e174821eac}{package source} and \href{https://github.com/wesmadrigal/relarena/blob/7932789bbfe94ce66f739d2cfa8e545064019d38/docs/models/kurversc-optimized.md}{harness instructions} identify the exact revisions. The dated registration is \texttt{kurversc-2026-12-26}.
+
+\textbf{Forecast rerun.} Use \texttt{replicate/forecast.py} in the \resultlink{report directory}. It calls the registered system at seed zero or uses the recorded local resource settings. Use the official cached splits. The harness removes noncanonical fields, including six RateBeer user aggregates derived from full histories. It returns predictions for independent scoring. The \comparison{comparison table} links every available reference score to the corresponding page.
+
+\textbf{Verification.} We matched the forecast outputs to the scored requests by entity and time, checked the stored file hashes and recomputed AUROC, MAE and $R^2$ as appropriate. We checked every recorded supervised fit for its learner identity. For native tasks and ranking, a separate scoring step verified the saved predictions against the held-out keys before evaluating them.
+
+\textbf{Clinical data.} The MIMIC-IV database was unavailable. Local split counts also differed from the paper's 13,816 training, 2,699 validation and 2,445 test rows. We excluded the task. The inventory contains the published counts and no local score. No patient-level data appear in this report.
+\sub{References and archived evidence}
+{\fontsize{8.9}{11.4}\selectfont
+\refentry{1}{Justin Gu, Rishabh Ranjan, Charilaos Kanatsoulis, Haiming Tang, Martin Jurkovic, Valter Hudovernik, Mark Znidar, Pranshu Chaturvedi, Parth Shroff, Fengyu Li and Jure Leskovec. \href{https://arxiv.org/pdf/2602.12606v2}{RelBench v2: A Large-Scale Benchmark and Repository for Relational Data}. DATA-FM, ICLR 2026. Tables 12--20.}
+\refentry{2}{Joshua Robinson, Rishabh Ranjan, Weihua Hu, Kexin Huang, Jiaqi Han, Alejandro Dobles, Matthias Fey, Jan Eric Lenssen, Yiwen Yuan, Zecheng Zhang, Xinwei He and Jure Leskovec. \href{https://arxiv.org/abs/2407.20060}{RelBench: A Benchmark for Deep Learning on Relational Databases}. NeurIPS, 2024.}
+\refentry{3}{Adrian Hayler, Klemens Flöge, Alan Arazi, Rishabh Ranjan, Jure Leskovec, Felix Birkel, Brendan Roof, Anurag Garg, Kristina Collins, Lydia Sidhoum, Jonas Kübler, Siyuan Guo, Oscar Key, Jan Hendrik Metzen, Rylee Grace, David Salinas, Arthur Cahu, Simon Bing, Benjamin Jäger, Tuana Çelik, Mihir Manium, Vitor Monteiro, Jake Robertson, Jerry Chen, Eliott Kalfon, Tomás Pereda, Lilly Wehrhahn, Dominik Safaric, Tobias Schroeder, Georg Grab, Diana Kriuchkova, Clara Cornu, Philipp Singer, Nick Erickson, Vahid Balazadeh, Marie Salmon, Simone Alessi, Kürşat Kaya, Philipp Jund, Léo Grinsztajn, Yann LeCun, Bernhard Schölkopf, Madelon Hulsebos, Lennart Purucker, Sauraj Gambhir, Frank Hutter and Noah Hollmann. \href{https://arxiv.org/abs/2608.16319v2}{Advancing Open and Reproducible Relational Learning: RelArena-alpha, TabPFN-Rel and RPI}. 2026.}
+\refentry{4}{Liudmila Prokhorenkova, Gleb Gusev, Aleksandr Vorobev, Anna Veronika Dorogush and Andrey Gulin. \href{https://arxiv.org/abs/1706.09516}{CatBoost: Unbiased Boosting with Categorical Features}. NeurIPS, 2018.}
+\refentry{5}{Wes Madrigal. \href{https://github.com/kurveai/kurversc/blob/v0.3.1/output/pdf/kurversc-0.3.0-technical-report.pdf}{KurveRSC 0.3.0: Task-Conditioned Relational Signal Compression}. Kurve, Inc., December 21, 2026. Appendix A.}
+\refentry{6}{RelArena. \href{https://github.com/PriorLabs/relarena/blob/80788a220d846011a4e5e7f8e873673f4aea2b91/baseline_results/results.csv}{Archived task scores, revision 80788a2}. See also the \auditlink{author's audit and validation records} for the submitted worker.}
+}
+\label{lastpage}
+\end{document}

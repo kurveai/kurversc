@@ -1,0 +1,67 @@
+dataset,task,protocol,train_rows,val_rows,test_rows,metric,seed,duckdb_memory,threads,request_batch,peer_date_partition
+rel-amazon,item-churn,inherited,2536014,177689,166842,AUROC,0,20GiB,4,40000,above_500000
+rel-amazon,item-ltv,inherited,2707679,166978,178334,MAE,0,20GiB,4,40000,above_500000
+rel-amazon,user-churn,inherited,4708383,409792,351885,AUROC,0,20GiB,4,40000,above_500000
+rel-amazon,user-ltv,inherited,4708383,409792,351885,MAE,0,20GiB,4,40000,above_500000
+rel-avito,ad-ctr,inherited,5100,1766,1816,MAE,0,20GiB,4,40000,above_500000
+rel-avito,user-clicks,inherited,59454,21183,47996,AUROC,0,20GiB,4,40000,above_500000
+rel-avito,user-visits,inherited,86619,29979,36129,AUROC,0,20GiB,4,40000,above_500000
+rel-event,user-attendance,inherited,19239,2013,1958,MAE,0,20GiB,4,40000,above_500000
+rel-event,user-ignore,inherited,19239,2013,1958,AUROC,0,20GiB,4,40000,above_500000
+rel-event,user-repeat,inherited,3842,268,246,AUROC,0,20GiB,4,40000,above_500000
+rel-f1,driver-dnf,inherited,11411,566,702,AUROC,0,20GiB,4,40000,above_500000
+rel-f1,driver-position,inherited,7453,499,760,MAE,0,20GiB,4,40000,above_500000
+rel-f1,driver-top3,inherited,1353,588,726,AUROC,0,20GiB,4,40000,above_500000
+rel-hm,item-sales,inherited,5488184,105542,105542,MAE,0,20GiB,4,40000,above_500000
+rel-hm,user-churn,inherited,3832692,76556,74575,AUROC,0,20GiB,4,40000,above_500000
+rel-stack,post-votes,inherited,2453921,156216,160903,MAE,0,20GiB,4,40000,above_500000
+rel-stack,user-badge,inherited,3386276,247398,255360,AUROC,0,20GiB,4,40000,above_500000
+rel-stack,user-engagement,inherited,1360850,85838,88137,AUROC,0,20GiB,4,40000,above_500000
+rel-trial,site-success,inherited,151407,19740,22617,MAE,0,20GiB,4,40000,above_500000
+rel-trial,study-adverse,inherited,43335,3596,3098,MAE,0,20GiB,4,40000,above_500000
+rel-trial,study-outcome,inherited,11994,960,825,AUROC,0,20GiB,4,40000,above_500000
+rel-arxiv,author-publication,transfer,210769,39015,39655,MAE,0,20GiB,4,40000,above_500000
+rel-arxiv,paper-citation,transfer,534233,155845,193696,AUROC,0,20GiB,4,40000,above_500000
+rel-ratebeer,brewer-dormant,transfer,98697,15840,16366,AUROC,0,20GiB,4,40000,above_500000
+rel-ratebeer,user-churn,transfer,373709,19908,9392,AUROC,0,32GiB,1,40000,above_500000
+rel-ratebeer,user-count,transfer,373709,19908,9392,MAE,0,32GiB,1,40000,always
+rel-ratebeer,beer-churn,transfer,2470686,92367,79927,AUROC,0,32GiB,4,40000,above_500000
+rel-arxiv,author-category,multiclass,210769,39015,39655,Accuracy,42,,,,
+rel-amazon,review-rating,autocomplete,11822796,806355,8217532,MAE,42,,,,
+rel-avito,searchinfo-isuserloggedon,autocomplete,1291566,695590,592133,AUROC,42,,,,
+rel-avito,searchstream-click,autocomplete,2212750,1177380,924990,AUROC,42,,,,
+rel-event,event_interest-interested,autocomplete,14442,536,420,AUROC,42,,,,
+rel-event,event_interest-not_interested,autocomplete,14442,536,420,AUROC,42,,,,
+rel-event,users-birthyear,autocomplete,33937,1731,1002,MAE,42,,,,
+rel-f1,qualifying-position,autocomplete,2228,1854,5733,MAE,42,,,,
+rel-f1,results-position,autocomplete,8997,1400,4798,MAE,42,,,,
+rel-hm,transactions-price,autocomplete,14844291,235662,266364,MAE,42,,,,
+rel-ratebeer,beer_ratings-total_score,autocomplete,10620177,1227702,2495360,MAE,42,,,,
+rel-salt,item-incoterms,autocomplete,1622787,293891,402835,Accuracy,42,,,,
+rel-salt,item-plant,autocomplete,1622787,293823,400206,Accuracy,42,,,,
+rel-salt,item-shippoint,autocomplete,1622787,293780,398536,Accuracy,42,,,,
+rel-salt,sales-group,autocomplete,340491,70224,83193,Accuracy,42,,,,
+rel-salt,sales-incoterms,autocomplete,340491,71470,88925,Accuracy,42,,,,
+rel-salt,sales-office,autocomplete,340491,71474,88942,Accuracy,42,,,,
+rel-salt,sales-payterms,autocomplete,340491,71472,88831,Accuracy,42,,,,
+rel-salt,sales-shipcond,autocomplete,340491,71398,88422,Accuracy,42,,,,
+rel-stack,badges-class,autocomplete,448358,15105,127370,Accuracy,42,,,,
+rel-trial,eligibilities-adult,autocomplete,234366,14470,23430,AUROC,42,,,,
+rel-trial,eligibilities-child,autocomplete,234366,14470,23430,AUROC,42,,,,
+rel-trial,studies-enrollment,autocomplete,233072,14470,23430,MAE,42,,,,
+rel-trial,studies-has_dmc,autocomplete,202840,11983,18944,AUROC,42,,,,
+rel-amazon,user-item-purchase,link diagnostic,5112803,351876,393985,MAP@10,0,,,,
+rel-amazon,user-item-rate,link diagnostic,3667157,257939,292609,MAP@10,0,,,,
+rel-amazon,user-item-review,link diagnostic,2324177,116970,127021,MAP@10,0,,,,
+rel-arxiv,paper-paper-cocitation,link diagnostic,246341,71257,82033,MAP@10,0,,,,
+rel-avito,user-ad-visit,link diagnostic,86616,29979,36129,MAP@12,0,,,,
+rel-f1,driver-circuit-compete,link diagnostic,2649,27,27,MAP@10,0,,,,
+rel-hm,user-item-purchase,link diagnostic,3878451,74575,67144,MAP@12,0,,,,
+rel-ratebeer,user-beer-favorite,link diagnostic,1099,1043,499,MAP@10,0,,,,
+rel-ratebeer,user-beer-liked,link diagnostic,150322,5681,2783,MAP@10,0,,,,
+rel-ratebeer,user-place-liked,link diagnostic,38444,547,351,MAP@10,0,,,,
+rel-stack,post-post-related,link diagnostic,5855,226,258,MAP@100,0,,,,
+rel-stack,user-post-comment,link diagnostic,21239,825,758,MAP@100,0,,,,
+rel-trial,condition-sponsor-run,link diagnostic,36934,2081,2057,MAP@10,0,,,,
+rel-trial,site-sponsor-run,link diagnostic,669310,37003,27428,MAP@10,0,,,,
+rel-mimic,patient-iculengthofstay,blocked,13816,2699,2445,AUROC,,,,,

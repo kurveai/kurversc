@@ -1,4 +1,19 @@
-# Building the current technical report
+# Building the KurveRSC reports
+
+## Current report for 0.3.1
+
+The [reproduction guide](kurversc-0.3.1/README.md) covers data, scoring, the
+local ranking and dependencies. From `docs/kurversc-0.3.1/`, run
+`python compare.py` to rebuild the task comparison and `python build.py`
+to build the PDF using the archived results. Copy the reviewed PDF to
+[`output/pdf/`](../output/pdf/kurversc-0.3.1-technical-report.pdf).
+
+## Archive for 0.3.0
+
+The [0.3.0 run guide](kurversc-0.3.0/README.md) accompanies the
+[0.3.0 report](../output/pdf/kurversc-0.3.0-technical-report.pdf).
+
+## Archive for 0.2.0
 
 The KurveRSC 0.2.0 technical report describes published KurveRSC 0.2.0 and
 GraphReduce 1.10.18. Its source and PDF are the canonical report for this release.

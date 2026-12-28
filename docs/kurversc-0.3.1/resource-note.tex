@@ -1,0 +1,3 @@
+The registration specifies 20 GiB for DuckDB and four threads. After allocation failures, beer churn ran at 32 GiB with four threads and user churn at 32 GiB with one. User count required 32 GiB, one thread and GraphReduce's date partitions for every peer-rate join. The failed unpartitioned attempt used over 300 GiB of scratch. The successful run peaked at 115.1 GiB.
+
+The three adjusted runs kept the same inputs, features and selection rule. Their defaults never produced scores, so numerical equivalence remains unknown. We used local storage. NFS cleanup remains untested.

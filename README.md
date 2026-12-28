@@ -18,6 +18,37 @@ default installation needs neither RelArena nor RelBench. One learner handles
 all supervised fits. Pass `model_backend="sklearn"` or a trusted installed
 factory to replace CatBoost for the whole run.
 
+## KurveRSC 0.3.1 on RelBench v2
+
+[Technical report (PDF)](output/pdf/kurversc-0.3.1-technical-report.pdf) · [Task comparison with the paper](docs/kurversc-0.3.1/comparison.md) · [Scores and prediction checksums](docs/kurversc-0.3.1/scores.csv) · [Reproduction guide](docs/kurversc-0.3.1/README.md)
+
+We applied the same feature selection rule and CatBoost learner to six
+additional binary and regression forecasts. One local run beat the strongest
+test mean in the [RelBench v2 paper](https://arxiv.org/pdf/2602.12606v2#page=20)
+on all six. Both regressions also improved on R².
+
+| Dataset | Task | Metric | KurveRSC | Paper best | DuckDB limit |
+|---|---|---|---:|---:|---:|
+| rel-arxiv | author-publication | MAE ↓ | **0.487** | 0.513 | 20 GiB |
+| rel-arxiv | paper-citation | AUROC ↑ | **82.89** | 82.50 | 20 GiB |
+| rel-ratebeer | brewer-dormant | AUROC ↑ | **83.71** | 80.51 | 20 GiB |
+| rel-ratebeer | beer-churn | AUROC ↑ | **82.30** | 78.67 | 32 GiB |
+| rel-ratebeer | user-churn | AUROC ↑ | **97.11** | 94.27 | 32 GiB |
+| rel-ratebeer | user-count | MAE ↓ | **6.085** | 7.374 | 32 GiB |
+
+AUROC is on a 0–100 scale. The paper’s GNN led all six comparisons.
+The first three ran at the registered settings. The last three required more
+memory, and the two user tasks ran with a single thread. User count also
+needed date-partitioned peer joins and used 115.1 GiB of scratch. These are
+single-seed results on two databases used in earlier experiments. All six
+had requests at the snapshot boundary, so delayed forecasting remains open.
+
+The [full comparison](docs/kurversc-0.3.1/comparison.md) separates these
+forecasts from the original 21 tasks, native multiclass and autocomplete
+runs, and an independent recommendation experiment. We scored 65 of the 66
+tasks. The MIMIC-IV database was unavailable. Only the original 21 forecasts
+enter the local RelArena ranking.
+
 ## Historical results for 0.3.0
 
 The diagrams, scores and resource measurements below describe the earlier
@@ -26,7 +57,7 @@ uses the inductive worker in 0.3.1.
 
 [![How KurveRSC changed from 0.2.0 to 0.3.0. The new workflow shares relational features across candidates and refits the selected model.](output/figures/kurversc-workflow-comparison.png)](output/figures/kurversc-workflow-comparison.svg)
 
-[0.3.0 technical report](output/pdf/kurversc-0.3.0-technical-report.pdf) · [Workflow PDF](output/pdf/kurversc-execution-and-architecture.pdf) · [0.3.0 run guide](docs/kurversc-0.3.0/README.md) · [RelArena scores](#per-task-comparison) · [RelBench v2 results](#relbench-v2-results) · [Runtime and RAM chart](#measured-resources)
+[0.3.0 technical report](output/pdf/kurversc-0.3.0-technical-report.pdf) · [Workflow PDF](output/pdf/kurversc-execution-and-architecture.pdf) · [0.3.0 run guide](docs/kurversc-0.3.0/README.md) · [RelArena scores](#per-task-comparison) · [0.3.0 RelBench v2 results](#relbench-v2-results-030) · [Runtime and RAM chart](#measured-resources)
 
 **KurveRSC 0.3.0** beat 0.2.0 on **16 of 21 tasks**. In a local
 replay of the archived 20-method RelArena field, it ranked first by **3.1 Elo**.
@@ -273,7 +304,7 @@ separately because total time and peak memory are unavailable.
 The totals above use unrounded times. See [run conditions and limitations](docs/kurversc-0.3.0/README.md)
 and [0.2.0 resource measurements](docs/kurversc-staged-resources.md).
 
-## RelBench v2 results
+## RelBench v2 results (0.3.0)
 
 We scored **15 tasks** on the RelBench 2.1.2 test splits. Thirteen ask for a
 masked field on an observed row. The two arXiv tasks forecast future outcomes.
